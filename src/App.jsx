@@ -7,6 +7,9 @@ import Dashboard from "./pages/Dashboard";
 import Ramos from "./pages/Ramos/Ramos";
 import PrivateRoute from "./routes/PrivateRoute";
 import MainLayout from "./pages/MainLayout";
+import Roles from "./pages/Roles/Roles";
+import Usuarios from "./pages/Usuarios/Usuarios";
+import TipoDocumento from "./pages/TipoDocumento/TipoDocumento";
 
 function App() {
   const location = useLocation();
@@ -31,6 +34,9 @@ function App() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/companias/ramos" element={<Ramos />} />
+        <Route path="/usuario/roles" element={<Roles />} />
+        <Route path="/usuario/gestion" element={<Usuarios />} />
+        <Route path="/gestion/tipodocumento" element={<TipoDocumento />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

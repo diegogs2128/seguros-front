@@ -29,7 +29,6 @@ export default function Login() {
 
       loginUser(data.data.user, data.data.accessToken, data.data.refreshToken);
       const menuResp = await ApiService.get("/menu");
-      debugger;
       setMenu(menuResp.data);
       navigate("/dashboard");
     } catch (err) {

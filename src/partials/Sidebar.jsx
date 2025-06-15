@@ -3,6 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { buildMenuTree } from "../utils/menuHelpers";
 import SidebarLinkGroup from "./SidebarLinkGroup";
 import { MenuContext } from "../context/MenuContext";
+import { iconMap } from "../utils/iconMap";
 
 function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
   const location = useLocation();
@@ -40,8 +41,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center">
-                    {/* Ícono dinámico */}
-                    <span className="mr-3">{renderIcon(node.icono)}</span>
+                    <span className="mr-2">{renderIcon(node.icono)}</span>
                     <span className="text-sm font-medium">{node.nombre}</span>
                   </div>
                   <div className="flex shrink-0 ml-2">
@@ -90,9 +90,9 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
     }
   }
 
-  function renderIcon(icono) {
-    if (!icono) return null;
-    return <i className={`icon-${icono.toLowerCase()} w-5 h-5`} />;
+  function renderIcon(nombreIcono, className = "w-5 h-5 mr-2") {
+    const Icon = iconMap[nombreIcono];
+    return Icon ? <Icon className={className} /> : null;
   }
 
   useEffect(() => {
