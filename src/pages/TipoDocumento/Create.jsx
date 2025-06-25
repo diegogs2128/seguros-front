@@ -14,12 +14,10 @@ export default function CreateTipoDocumentoModal({ open, onClose, onSaved }) {
     setLoading(true);
     try {
       await ApiService.post("/TipoDocumento/Crear", { nombre });
-      debugger;
       setNombre("");
       onSaved();
       onClose();
     } catch (err) {
-      debugger;
       setError(err.response?.data?.message || "Error al guardar");
     }
     setLoading(false);

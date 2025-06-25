@@ -32,7 +32,7 @@ export default function NuevoUsuarioModal({ open, onClose, onSaved }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-    debugger;
+
     if (!nombre.trim()) return setError("El nombre es obligatorio");
     if (!rolSelected) return setError("Debe seleccionar un rol");
     console.log(rolSelected);

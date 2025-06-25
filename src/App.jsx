@@ -10,6 +10,9 @@ import MainLayout from "./pages/MainLayout";
 import Roles from "./pages/Roles/Roles";
 import Usuarios from "./pages/Usuarios/Usuarios";
 import TipoDocumento from "./pages/TipoDocumento/TipoDocumento";
+import Departamentos from "./pages/Departamento/Departamentos";
+import Provincias from "./pages/Provincia/Provincias";
+import Distritos from "./pages/Distrito/Distritos";
 
 function App() {
   const location = useLocation();
@@ -37,6 +40,9 @@ function App() {
         <Route path="/usuario/roles" element={<Roles />} />
         <Route path="/usuario/gestion" element={<Usuarios />} />
         <Route path="/gestion/tipodocumento" element={<TipoDocumento />} />
+        <Route path="/gestion/departamentos" element={<Departamentos />} />
+        <Route path="/gestion/provincias" element={<Provincias />} />
+        <Route path="/gestion/distrito" element={<Distritos />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

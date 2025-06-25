@@ -50,7 +50,6 @@ export default function Usuarios() {
   };
 
   const handleSaveEdit = async (usuarioData) => {
-    debugger;
     await ApiService.put("/Trabajador/Editar", usuarioData);
     setEditModalOpen(false);
     setSelectedUsuario(null);

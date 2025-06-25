@@ -22,7 +22,6 @@ export default function EditTipoDocumentoModal({
   }, [tipoDocumento, open]);
 
   const handleSubmit = async (e) => {
-    debugger;
     e.preventDefault();
     setError("");
     if (!nombre.trim()) return setError("El nombre es obligatorio");

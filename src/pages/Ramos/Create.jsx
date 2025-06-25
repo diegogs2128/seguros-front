@@ -27,7 +27,6 @@ export default function NuevoRamoModal({ open, onClose, onSaved }) {
       onSaved();
       onClose();
     } catch (err) {
-      debugger;
       setError(err.response.data.message || "Error al guardar");
     }
     setLoading(false);
