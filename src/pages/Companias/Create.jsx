@@ -11,7 +11,12 @@ export default function CreateCompania({ open, onClose, onSaved }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((f) => ({ ...f, [name]: value }));
+    const newValue = name === "ruc" ? value.slice(0, 11) : value;
+
+    setForm((f) => ({
+      ...f,
+      [name]: newValue,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -26,8 +31,7 @@ export default function CreateCompania({ open, onClose, onSaved }) {
       await ApiService.post("/Compania/Crear", {
         RazonSocial: form.razonSocial,
         Ruc: form.ruc,
-        Codigo: form.codigo || null,
-        UsuarioCreacionId: 1, // Ajustar por usuario logueado
+        Codigo: form.codigo || "",
       });
       setForm({ razonSocial: "", ruc: "", codigo: "" });
       onSaved();
@@ -57,6 +61,7 @@ export default function CreateCompania({ open, onClose, onSaved }) {
               onChange={handleChange}
               className="form-input w-full"
               required
+              placeholder="Ingrese razón social"
             />
           </div>
           <div>
@@ -68,6 +73,7 @@ export default function CreateCompania({ open, onClose, onSaved }) {
               onChange={handleChange}
               className="form-input w-full"
               required
+              placeholder="Ingrese número de documento"
             />
           </div>
           <div>
@@ -78,6 +84,7 @@ export default function CreateCompania({ open, onClose, onSaved }) {
               value={form.codigo}
               onChange={handleChange}
               className="form-input w-full"
+              placeholder="Ingrese código"
             />
           </div>
           {error && <div className="text-red-600 text-sm">{error}</div>}

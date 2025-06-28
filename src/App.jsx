@@ -14,6 +14,8 @@ import Departamentos from "./pages/Departamento/Departamentos";
 import Provincias from "./pages/Provincia/Provincias";
 import Distritos from "./pages/Distrito/Distritos";
 import Clientes from "./pages/Clientes/Clientes";
+import Companias from "./pages/Companias/Companias";
+import Productos from "./pages/Productos/Productos";
 
 function App() {
   const location = useLocation();
@@ -45,6 +47,8 @@ function App() {
         <Route path="/gestion/provincias" element={<Provincias />} />
         <Route path="/gestion/distrito" element={<Distritos />} />
         <Route path="/gestion/cliente" element={<Clientes />} />
+        <Route path="/gestion/compania" element={<Companias />} />
+        <Route path="/gestion/productos" element={<Productos />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

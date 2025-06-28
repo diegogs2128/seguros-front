@@ -34,7 +34,7 @@ export default function EditCompania({ open, compania, onClose, onSaved }) {
     setLoading(true);
     try {
       await ApiService.put("/Compania/Editar", {
-        CompaniaId: compania.companiaId,
+        Id: compania.id,
         RazonSocial: form.razonSocial,
         Ruc: form.ruc,
         Codigo: form.codigo || null,

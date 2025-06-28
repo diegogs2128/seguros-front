@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../../services/api";
-import CreateCompaniaModal from "./CreateCompania";
-import EditCompaniaModal from "./EditCompania";
-import ConfirmDeleteModal from "../shared/ConfirmDeleteModal";
+import CreateCompaniaModal from "./Create";
+import EditCompaniaModal from "./Edit";
+import ConfirmDeleteModal from "./Delete";
 import {
   PlusIcon,
   PencilSquareIcon,
@@ -35,10 +35,11 @@ export default function Companias() {
   async function fetchCompanias() {
     setLoading(true);
     try {
-      const { data, total: totalItems } = await ApiService.get(
-        "/Compania/Listar",
-        { page, pageSize, search }
-      );
+      const { data, total: totalItems } = await ApiService.get("/Compania", {
+        page,
+        pageSize,
+        search,
+      });
       setCompanias(data);
       setTotal(totalItems);
     } catch {
@@ -50,9 +51,7 @@ export default function Companias() {
 
   async function handleDelete() {
     if (!companiaToDelete) return;
-    await ApiService.delete(
-      `/Compania/Eliminar/${companiaToDelete.companiaId}`
-    );
+    await ApiService.delete(`/Compania/Eliminar/${companiaToDelete.id}`);
     setDeleteModalOpen(false);
     setCompaniaToDelete(null);
     fetchCompanias();
@@ -139,7 +138,7 @@ export default function Companias() {
             ) : (
               companias.map((compania) => (
                 <tr
-                  key={compania.companiaId}
+                  key={compania.id}
                   className="hover:bg-slate-50 dark:hover:bg-gray-800"
                 >
                   <td className="px-4 py-2">{compania.razonSocial}</td>
