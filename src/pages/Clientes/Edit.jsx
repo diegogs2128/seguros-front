@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import ApiService from "../../services/api";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 
-export default function EditCliente({ open, onClose, onSaved, cliente }) {
+export default function EditCliente({ open, onClose, onSave, cliente }) {
   const [tiposDocumento, setTiposDocumento] = useState([]);
   const [departamentos, setDepartamentos] = useState([]);
   const [provincias, setProvincias] = useState([]);
@@ -38,7 +38,6 @@ export default function EditCliente({ open, onClose, onSaved, cliente }) {
 
   useEffect(() => {
     if (!open || !cliente) return;
-
     cargarTiposDocumento();
     cargarDepartamentos();
     cargarEjecutivos();
@@ -84,7 +83,6 @@ export default function EditCliente({ open, onClose, onSaved, cliente }) {
       `/Cliente/Obtener?clienteId=${clienteId}`
     );
     const resp = result.data;
-    debugger;
     setForm({
       ClienteId: resp.clienteId,
       TipoDocumentoId: resp.tipoDocumentoId ?? "",
@@ -92,9 +90,9 @@ export default function EditCliente({ open, onClose, onSaved, cliente }) {
       RazonSocial: resp.razonSocial ?? "",
       TipoPersona: resp.tipoPersona ?? "",
       Direccion: resp.direccion ?? "",
-      DepartamentoId: resp.departamentoId ?? "",
-      ProvinciaId: resp.provinciaId ?? "",
-      DistritoId: resp.distritoId ?? "",
+      DepartamentoId: resp.departamentoId === 0 ? null : resp.departamentoId,
+      ProvinciaId: resp.provinciaId === 0 ? null : resp.provinciaId,
+      DistritoId: resp.distritoId === 0 ? null : resp.distritoId,
       Telefono: resp.telefono ?? "",
       Email: resp.email ?? "",
       Contacto1: resp.contacto1 ?? "",
@@ -103,9 +101,9 @@ export default function EditCliente({ open, onClose, onSaved, cliente }) {
       Contacto2: resp.contacto2 ?? "",
       EmailContacto2: resp.emailContacto2 ?? "",
       TelefonoContacto2: resp.telefonoContacto2 ?? "",
-      Ejecutivo1Id: resp.ejecutivo1Id ?? "",
-      Ejecutivo2Id: resp.ejecutivo2Id ?? "",
-      SubAgenteId: resp.subAgenteId ?? "",
+      Ejecutivo1Id: resp.ejecutivo1Id === 0 ? null : resp.ejecutivo1Id,
+      Ejecutivo2Id: resp.ejecutivo2Id === 0 ? null : resp.ejecutivo2Id,
+      SubAgenteId: resp.subAgenteId === 0 ? null : resp.subAgenteId,
       Activo: resp.activo ?? true,
     });
   };
@@ -163,10 +161,9 @@ export default function EditCliente({ open, onClose, onSaved, cliente }) {
         Ejecutivo2Id: form.Ejecutivo2Id ? Number(form.Ejecutivo2Id) : null,
         SubAgenteId: form.SubAgenteId ? Number(form.SubAgenteId) : 0,
         Activo: !!form.Activo,
-        UsuarioActualizacionId: 1,
       };
       await ApiService.put("/Cliente/Editar", data);
-      onSaved();
+      onSave();
       onClose();
     } catch (err) {
       setError(err.response?.data?.message || "Error al guardar");

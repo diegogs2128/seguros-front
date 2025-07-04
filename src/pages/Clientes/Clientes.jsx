@@ -108,7 +108,7 @@ export default function Clientes() {
           open={editModalOpen}
           cliente={selectedCliente}
           onClose={() => setEditModalOpen(false)}
-          onSave={handleSaveEdit}
+          onSave={fetchClientes}
         />
       </div>
       {/* Buscador */}
