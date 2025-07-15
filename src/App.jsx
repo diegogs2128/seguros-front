@@ -19,6 +19,7 @@ import Productos from "./pages/Productos/Productos";
 import CompaniaComision from "./pages/CompaniaComision/CompaniaComision";
 import NuevaPolizaPasoCliente from "./pages/Polizas/Create";
 import RepartoGeneralComision from "./pages/RepartoGeneralComisiones/RepartoGeneralComisiones";
+import PolizaList from "./pages/Polizas/PolizaList";
 
 function App() {
   const location = useLocation();
@@ -58,6 +59,7 @@ function App() {
           path="/poliza/repartocomisiones"
           element={<RepartoGeneralComision />}
         />
+        <Route path="/poliza/lista" element={<PolizaList />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
