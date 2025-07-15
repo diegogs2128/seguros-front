@@ -56,8 +56,6 @@ export default function EditComisionModal({
     setError("");
     setLoading(true);
     try {
-      debugger;
-
       const data = {
         Id: comision.id,
         IdCompania: Number(form.companiaId) || 0,

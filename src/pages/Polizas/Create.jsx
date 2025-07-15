@@ -2,38 +2,64 @@ import React, { useState } from "react";
 import PasoCliente from "./PasoCliente";
 import PasoPoliza from "./PasoPoliza";
 import PasoStepper from "../../utils/Stepper";
+import PasoComision from "./PasoComision";
 
-export default function NuevaPolizaWizard() {
+const PASOS = [
+  { label: "CLIENTE" },
+  { label: "PÓLIZA" },
+  { label: "COMISIÓN" },
+  { label: "PRIMAS" },
+  { label: "CUPONES" },
+  { label: "FINAL" },
+];
+
+export default function NuevaPoliza() {
   const [pasoActual, setPasoActual] = useState(0);
-  const [clienteSeleccionado, setClienteSeleccionado] = useState(null);
-  const [datosPoliza, setDatosPoliza] = useState(null);
+  const [clienteData, setClienteData] = useState(null);
+  const [polizaData, setPolizaData] = useState(null);
+  const [comisionData, setComisionData] = useState(null);
 
-  // Avanzar al siguiente paso
-  const handleNext = () => setPasoActual((p) => p + 1);
-  const handleBack = () => setPasoActual((p) => p - 1);
+  const handleBack = () => setPasoActual((p) => (p > 0 ? p - 1 : 0));
 
   return (
-    <div className="max-w-12xl mx-auto py-10 px-4">
+    <div className="py-8 px-4 max-w-12xl mx-auto">
       <h1 className="text-3xl font-bold mb-6">Crear nueva póliza</h1>
-      <PasoStepper pasoActual={pasoActual} />
+      <PasoStepper pasoActual={pasoActual} pasos={PASOS} />
 
-      {pasoActual === 0 && (
-        <PasoCliente
-          clienteSeleccionado={clienteSeleccionado}
-          onClienteSeleccionado={setClienteSeleccionado}
-          onNext={handleNext}
-        />
-      )}
-      {pasoActual === 1 && (
-        <PasoPoliza
-          clienteSeleccionado={clienteSeleccionado}
-          datosPoliza={datosPoliza}
-          onDatosPoliza={setDatosPoliza}
-          onNext={handleNext}
-          onBack={handleBack}
-        />
-      )}
-      {/* ...otros pasos */}
+      <div className="mt-8">
+        {pasoActual === 0 && (
+          <PasoCliente
+            onNext={(data) => {
+              setClienteData(data);
+              setPasoActual(1);
+            }}
+            dataInicial={clienteData}
+          />
+        )}
+
+        {pasoActual === 1 && clienteData && (
+          <PasoPoliza
+            onNext={(data) => {
+              setPolizaData(data);
+              setPasoActual(2);
+            }}
+            onBack={handleBack}
+            dataInicial={polizaData}
+          />
+        )}
+        {pasoActual === 2 && (
+          <PasoComision
+            onNext={(data) => {
+              setComisionData(data);
+              setPasoActual(3);
+            }}
+            onBack={handleBack}
+            dataInicial={comisionData}
+          />
+        )}
+
+        {/* ...continúa los pasos */}
+      </div>
     </div>
   );
 }

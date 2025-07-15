@@ -112,7 +112,6 @@ export default function CreateCliente({ open, onClose, onSaved }) {
     }
     setLoading(true);
     try {
-      debugger;
       const data = {
         TipoDocumentoId: Number(form.tipoDocumentoId) || null,
         NumeroDocumento: form.numeroDocumento || "",

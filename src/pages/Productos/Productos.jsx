@@ -41,7 +41,6 @@ export default function Productos() {
   };
 
   const handleDelete = async () => {
-    debugger;
     if (!productoToDelete) return;
     try {
       await ApiService.delete(`/Producto/Eliminar/${productoToDelete.id}`);

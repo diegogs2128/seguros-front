@@ -40,7 +40,6 @@ export default function CreateComisionModal({ open, onClose, onSaved }) {
     }
     setLoading(true);
     try {
-      debugger;
       await ApiService.post("/CampaniaComision/Crear", {
         Id: Number(form.companiaId),
         IdProducto: Number(form.productoId),

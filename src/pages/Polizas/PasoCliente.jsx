@@ -47,13 +47,13 @@ export default function PasoCliente({
         nroDocumento: numeroDocumento,
         tipoDocumento: tipoDocumento,
       });
-      debugger;
+
       if (!data) {
         setError("No se encontró cliente.");
         setCliente(null);
       } else {
         setCliente(data);
-        onClienteSeleccionado(data);
+        //onClienteSeleccionado(data);
       }
     } catch {
       setError("No se encontró cliente.");
@@ -66,7 +66,7 @@ export default function PasoCliente({
     setNumeroDocumento("");
     setCliente(null);
     setError("");
-    onClienteSeleccionado(null);
+    //onClienteSeleccionado(null);
   }
 
   return (

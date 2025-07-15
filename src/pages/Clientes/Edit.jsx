@@ -42,7 +42,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
     cargarDepartamentos();
     cargarEjecutivos();
     cargarClientes(cliente.clienteId);
-    debugger;
+
     if (cliente.departamentoId) cargarProvincias(cliente.departamentoId);
     if (cliente.provinciaId) cargarDistritos(cliente.provinciaId);
     if (modalRef.current) setTimeout(() => modalRef.current.focus(), 100);

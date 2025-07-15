@@ -38,7 +38,6 @@ export default function EditCompania({ open, compania, onClose, onSaved }) {
         RazonSocial: form.razonSocial,
         Ruc: form.ruc,
         Codigo: form.codigo || null,
-        UsuarioActualizacionId: 1, // Ajustar por usuario logueado
       });
       onSaved();
       onClose();

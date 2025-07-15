@@ -42,7 +42,7 @@ export default function Clientes() {
         pageSize,
         search,
       });
-      debugger;
+
       setClientes(response.data);
       setTotal(response.total);
     } catch (err) {
