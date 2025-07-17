@@ -1,13 +1,18 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../../services/api";
+import AsyncSelect from "react-select/async";
 
-export default function PasoPoliza({ onNext, onBack, dataInicial }) {
+export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
   const [companias, setCompanias] = useState([]);
   const [ramos, setRamos] = useState([]);
   const [productos, setProductos] = useState([]);
   const [ejecutivos, setEjecutivos] = useState([]);
+  const [garantias, setGarantias] = useState([]);
+  const [monedas, setMonedas] = useState([]);
+  const [tipoVigencias, setTipoVigencias] = useState([]);
+  const [selectedPoliza, setSelectedPoliza] = useState(null);
+
   const [ciudades, setCiudades] = useState([]);
-  const [polizasVinculadas, setPolizasVinculadas] = useState([]);
   const [dataList, setDataList] = useState([]);
   const [errors, setErrors] = useState({});
 
@@ -34,25 +39,36 @@ export default function PasoPoliza({ onNext, onBack, dataInicial }) {
 
   useEffect(() => {
     cargarDataInicial();
-    /*    
-    ApiService.get("/Poliza/ObtenerTodas").then((r) =>
-      setPolizasVinculadas(r.data)
-    );
-    */
   }, []);
 
   const cargarDataInicial = async () => {
     try {
-      const [resComerciales, resDepartamentos] = await Promise.all([
+      const [
+        resComerciales,
+        resDepartamentos,
+        resGarantias,
+        resMonedas,
+        resTipoVigencia,
+      ] = await Promise.all([
         ApiService.get("/Trabajador/ObtenerComerciales"),
         ApiService.get("/Departamento/Obtener"),
+        ApiService.get("/Garantia/Obtener"),
+        ApiService.get(`/Moneda/Obtener`),
+        ApiService.get(`/TipoVigencia/Obtener`),
       ]);
-
+      debugger;
+      console.log(clienteId);
       setEjecutivos(resComerciales.data);
       setCiudades(resDepartamentos.data);
+      setGarantias(resGarantias.data);
+      setMonedas(resMonedas.data);
+      setTipoVigencias(resTipoVigencia.data);
     } catch {
       setEjecutivos([]);
       setCiudades([]);
+      setGarantias([]);
+      setMonedas([]);
+      setTipoVigencias([]);
     }
   };
 
@@ -130,7 +146,7 @@ export default function PasoPoliza({ onNext, onBack, dataInicial }) {
       "ramoId",
       "productoId",
       "ejecutivoId",
-      "garantias",
+      "garantiaId",
     ];
     const newErrors = {};
     requiredFields.forEach((field) => {
@@ -138,6 +154,21 @@ export default function PasoPoliza({ onNext, onBack, dataInicial }) {
     });
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
+  };
+
+  const loadOptions = async (inputValue, callback) => {
+    if (!inputValue || inputValue.length < 3) {
+      callback([]);
+      return;
+    }
+    const res = await ApiService.get("/Poliza/Buscar", {
+      numero: inputValue,
+    });
+    const options = res.data.map((p) => ({
+      value: p.id,
+      label: p.numero,
+    }));
+    callback(options);
   };
 
   const handleSubmit = (e) => {
@@ -219,8 +250,12 @@ export default function PasoPoliza({ onNext, onBack, dataInicial }) {
                 onChange={handleChange}
                 className="form-select w-full"
               >
-                <option value="1">SOL(S/.)</option>
-                <option value="2">USD($)</option>
+                <option value="">Seleccione</option>
+                {monedas.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                  </option>
+                ))}
               </select>
               {errors.moneda && (
                 <p className="text-red-600 text-sm">{errors.moneda}</p>
@@ -234,10 +269,12 @@ export default function PasoPoliza({ onNext, onBack, dataInicial }) {
                 onChange={handleChange}
                 className="form-select w-full"
               >
-                <option value="1">Anual</option>
-                <option value="2">Mensual</option>
-                <option value="3">Trimestral</option>
-                <option value="4">Semestral</option>
+                <option value="">Seleccione</option>
+                {tipoVigencias.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                  </option>
+                ))}
               </select>
               {errors.tipoVigencia && (
                 <p className="text-red-600 text-sm">{errors.tipoVigencia}</p>
@@ -378,12 +415,16 @@ export default function PasoPoliza({ onNext, onBack, dataInicial }) {
               <label className="text-sm font-medium">Garantías *</label>
               <select
                 name="garantias"
-                value={form.garantias}
+                value={form.garantiaId}
                 onChange={handleChange}
                 className="form-select w-full"
               >
-                <option value="1">Sin Garantías</option>
-                <option value="2">Con Garantías</option>
+                <option value="">Seleccione</option>
+                {garantias.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                  </option>
+                ))}
               </select>
               {errors.garantias && (
                 <p className="text-red-600 text-sm">{errors.garantias}</p>
@@ -417,19 +458,22 @@ export default function PasoPoliza({ onNext, onBack, dataInicial }) {
             </div>
             <div className="md:col-span-3">
               <label className="text-sm font-medium">Póliza vinculada</label>
-              <select
-                name="polizaVinculadaId"
-                value={form.polizaVinculadaId}
-                onChange={handleChange}
-                className="form-select w-full"
-              >
-                <option value="">Seleccione (opcional)</option>
-                {polizasVinculadas.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.numero} — {p.razonSocial}
-                  </option>
-                ))}
-              </select>
+              <AsyncSelect
+                cacheOptions
+                loadOptions={loadOptions}
+                defaultOptions={false}
+                value={selectedPoliza}
+                onChange={(option) => {
+                  setSelectedPoliza(option);
+                  setForm((f) => ({
+                    ...f,
+                    polizaVinculadaId: option ? option.value : "",
+                  }));
+                }}
+                isClearable
+                placeholder="Buscar póliza vinculada..."
+                noOptionsMessage={() => "No hay pólizas"}
+              />
             </div>
           </div>
         </div>

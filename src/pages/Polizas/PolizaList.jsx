@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from "react";
 import ApiService from "../../services/api";
-//import EditPolizaModal from "./Edit";
-import CreatePolizaModal from "./Create";
+import EditPolizaModal from "./Edit";
+import ViewPolizaModal from "./VerPoliza";
 //import ConfirmDeleteModal from "./Delete";
+import {
+  CurrencyDollarIcon,
+  DocumentTextIcon,
+  FolderIcon,
+  ExclamationTriangleIcon,
+  EyeIcon,
+  PencilSquareIcon,
+  TrashIcon,
+} from "@heroicons/react/24/outline";
 
 export default function PolizaList() {
   const [polizas, setPolizas] = useState([]);
@@ -13,23 +22,24 @@ export default function PolizaList() {
   const [loading, setLoading] = useState(false);
 
   // Modals
-  const [modalOpen, setModalOpen] = useState(false);
+
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedPoliza, setSelectedPoliza] = useState(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [polizaToDelete, setPolizaToDelete] = useState(null);
+  const [polizaLoading, setPolizaLoading] = useState(false);
+  const [viewModalOpen, setViewModalOpen] = useState(false);
 
   const loadPolizas = async () => {
     setLoading(true);
     try {
-      const res = await ApiService.get("/Poliza", {
+      const { data, total: totalItems } = await ApiService.get("/Poliza", {
         page,
         pageSize,
         search,
       });
-      console.log(res.data);
-      setPolizas(res.data);
-      setTotal(res.total || 0);
+      setPolizas(data);
+      setTotal(totalItems);
     } catch {
       setPolizas([]);
       setTotal(0);
@@ -47,6 +57,38 @@ export default function PolizaList() {
     setDeleteModalOpen(false);
     loadPolizas();
   };
+  const handleView = async (p) => {
+    setPolizaLoading(true);
+    try {
+      await ObtenerVerPoliza(p.id);
+      setViewModalOpen(true);
+    } finally {
+      setPolizaLoading(false);
+    }
+  };
+  const ObtenerVerPoliza = async (id) => {
+    const { data } = await ApiService.get("/Poliza/VerPoliza", {
+      Id: id,
+    });
+    setSelectedPoliza(data);
+  };
+  const ObtenerPoliza = async (id) => {
+    const { data } = await ApiService.get("/Poliza/ObtenerPorId", {
+      Id: id,
+    });
+    setSelectedPoliza(data);
+  };
+
+  const handleEdit = async (p) => {
+    setPolizaLoading(true);
+    try {
+      await ObtenerPoliza(p.id);
+      setEditModalOpen(true);
+    } catch (e) {
+      alert("No se pudo cargar la póliza. Intente de nuevo.");
+    }
+    setPolizaLoading(false);
+  };
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-lg">
@@ -54,7 +96,9 @@ export default function PolizaList() {
         <h1 className="text-2xl font-bold">Pólizas</h1>
         <button
           className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-          onClick={() => setModalOpen(true)}
+          onClick={() => {
+            /* lógica de Nuevo */
+          }}
         >
           Nueva Póliza
         </button>
@@ -69,7 +113,7 @@ export default function PolizaList() {
         }}
       />
       <div className="overflow-x-auto rounded-lg shadow">
-        <table className="min-w-full bg-white divide-y divide-gray-200">
+        <table className="min-w-[700px] w-full bg-white divide-y divide-gray-200">
           <thead>
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
@@ -93,9 +137,6 @@ export default function PolizaList() {
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
                 Estado
               </th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
-                Activo
-              </th>
               <th className="px-4 py-2"></th>
             </tr>
           </thead>
@@ -114,7 +155,7 @@ export default function PolizaList() {
               </tr>
             ) : (
               polizas.map((p) => (
-                <tr key={p.polizaId} className="hover:bg-slate-50">
+                <tr key={p.id} className="hover:bg-slate-50">
                   <td className="px-4 py-2">{p.numero}</td>
                   <td className="px-4 py-2">{p.razonSocial}</td>
                   <td className="px-4 py-2">{p.companiaNombre}</td>
@@ -123,37 +164,124 @@ export default function PolizaList() {
                   <td className="px-4 py-2">{p.ejecutivo || "-"}</td>
                   <td className="px-4 py-2">{p.polizaEstado}</td>
                   <td className="px-4 py-2">
-                    <span
-                      className={`inline-block px-2 py-1 text-xs rounded-full font-semibold ${
-                        p.activo
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-200 text-gray-500"
-                      }`}
-                    >
-                      {p.activo ? "Activo" : "Inactivo"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2 flex gap-2">
-                    <button
-                      className="p-1 text-blue-600 hover:bg-blue-100 rounded"
-                      title="Editar"
-                      onClick={() => {
-                        setSelectedPoliza(p);
-                        setEditModalOpen(true);
-                      }}
-                    >
-                      Editar
-                    </button>
-                    <button
-                      className="p-1 text-red-600 hover:bg-red-100 rounded"
-                      title="Eliminar"
-                      onClick={() => {
-                        setPolizaToDelete(p);
-                        setDeleteModalOpen(true);
-                      }}
-                    >
-                      Eliminar
-                    </button>
+                    <div className="flex">
+                      {/* Comisiones */}
+                      <button
+                        className="relative group p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                        onClick={() => {
+                          /* lógica de comisiones */
+                        }}
+                      >
+                        <CurrencyDollarIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap"
+                        >
+                          Comisiones
+                        </span>
+                      </button>
+                      {/* Extractos */}
+                      <button
+                        className="relative group p-1 text-amber-600 hover:bg-amber-50 rounded"
+                        onClick={() => {
+                          /* lógica de extractos */
+                        }}
+                      >
+                        <DocumentTextIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap"
+                        >
+                          Extractos
+                        </span>
+                      </button>
+                      {/* Documentos */}
+                      <button
+                        className="relative group p-1 text-blue-600 hover:bg-blue-50 rounded"
+                        onClick={() => {
+                          /* lógica de documentos */
+                        }}
+                      >
+                        <FolderIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap"
+                        >
+                          Documentos
+                        </span>
+                      </button>
+                      {/* Siniestros */}
+                      <button
+                        className="relative group p-1 text-rose-600 hover:bg-rose-50 rounded"
+                        onClick={() => {
+                          /* lógica de siniestros */
+                        }}
+                      >
+                        <ExclamationTriangleIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap"
+                        >
+                          Siniestros
+                        </span>
+                      </button>
+                      {/* Ver */}
+                      <button
+                        className="relative group p-1 text-gray-600 hover:bg-gray-100 rounded"
+                        onClick={() => handleView(p)}
+                      >
+                        <EyeIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap"
+                        >
+                          Ver
+                        </span>
+                      </button>
+                      {/* Editar */}
+                      <button
+                        className="relative group p-1 text-blue-600 hover:bg-blue-50 rounded"
+                        onClick={() => handleEdit(p)}
+                      >
+                        <PencilSquareIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap"
+                        >
+                          Editar
+                        </span>
+                      </button>
+                      {/* Eliminar */}
+                      <button
+                        className="relative group p-1 text-red-600 hover:bg-red-50 rounded"
+                        onClick={() => {
+                          setPolizaToDelete(p);
+                          setDeleteModalOpen(true);
+                        }}
+                      >
+                        <TrashIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap"
+                        >
+                          Eliminar
+                        </span>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -182,7 +310,24 @@ export default function PolizaList() {
           {">"}
         </button>
       </div>
-
+      <EditPolizaModal
+        open={editModalOpen}
+        poliza={selectedPoliza}
+        onClose={() => setEditModalOpen(false)}
+        onSaved={loadPolizas}
+      />
+      <ViewPolizaModal
+        open={viewModalOpen}
+        poliza={selectedPoliza}
+        onClose={() => setViewModalOpen(false)}
+      />
+      {polizaLoading && (
+        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+          <div className="bg-white px-4 py-2 rounded shadow-lg">
+            Cargando póliza...
+          </div>
+        </div>
+      )}
       {/* 
       <CreatePolizaModal
         open={modalOpen}
@@ -190,12 +335,7 @@ export default function PolizaList() {
         onSaved={loadPolizas}
       />
     
-        <EditPolizaModal
-        open={editModalOpen}
-        poliza={selectedPoliza}
-        onClose={() => setEditModalOpen(false)}
-        onSaved={loadPolizas}
-      />
+        
       <ConfirmDeleteModal
         open={deleteModalOpen}
         title="¿Eliminar póliza?"

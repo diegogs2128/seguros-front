@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
     if (token && userData) {
       setUser(JSON.parse(userData));
     }
-    setLoading(false); // Ya terminó de chequear
+    setLoading(false);
   }, []);
 
   const loginUser = (userData, token, refreshToken) => {

@@ -4,7 +4,7 @@ import { MagnifyingGlassIcon, UserIcon } from "@heroicons/react/24/outline";
 
 export default function PasoCliente({
   clienteSeleccionado,
-  onClienteSeleccionado,
+  //onClienteSeleccionado,
   onNext,
 }) {
   const [tiposDocumento, setTiposDocumento] = useState([]);
@@ -190,7 +190,10 @@ export default function PasoCliente({
       <div className="md:col-span-2 flex justify-end mt-8">
         <button
           className="bg-cyan-600 text-white px-8 py-2 rounded-lg font-semibold shadow-md hover:bg-cyan-700 transition"
-          onClick={onNext}
+          onClick={(e) => {
+            e.preventDefault();
+            onNext(cliente);
+          }}
           disabled={!cliente}
         >
           Siguiente
