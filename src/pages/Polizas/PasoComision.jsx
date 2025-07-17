@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { PlusCircleIcon } from "@heroicons/react/24/outline";
+import { TrashIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
+import ApiService from "../../services/api";
+import ModalSubComision from "./ComisionCompania";
+import CreatableSelect from "react-select/creatable";
 
-// Recibe props: compania, producto, comision, onBack, onNext, dataInicial
 export default function PasoComision({
+  polizaData,
   compania,
   producto,
   comision,
@@ -11,42 +14,165 @@ export default function PasoComision({
   dataInicial = {},
   comisionesDisponibles = [],
 }) {
-  // Subcomisiones: lista de { nroDocumento, colaborador, comision }
+  const [ejecutivosComision, setEjecutivosComisiones] = useState([]);
+  const [comisiones, setComisiones] = useState([]);
+  const [polizaSeleccionada, setPolizaSeleccionada] = useState([]);
+  const [comisionSeleccionada, setComisionSeleccionada] = useState("");
+  const [nuevoMontoComision, setNuevoMontoComision] = useState("");
+  const [productoSeleccionado, setProductoSeleccionado] = useState("");
+  const [companiaSeleccionada, setCompaniaSeleccionado] = useState("");
+  const [error, setError] = useState("");
+  const [options, setOptions] = useState([]);
+  const [loading, setLoading] = useState(false);
+
+  const [modalOpen, setModalOpen] = useState(false);
+
   const [subcomisiones, setSubcomisiones] = useState(
     dataInicial?.subcomisiones ?? []
   );
 
-  const [nuevaSub, setNuevaSub] = useState({
-    nroDocumento: "",
-    colaborador: "",
-    comision: "",
-  });
+  useEffect(() => {
+    if (polizaData) {
+      cargarDataInicial();
+      setPolizaSeleccionada(polizaData);
+    }
+    // eslint-disable-next-line
+  }, [polizaData]);
 
-  // Comisión seleccionada (si es combo)
-  const [comisionSeleccionada, setComisionSeleccionada] = useState(
-    dataInicial?.comisionSeleccionada ?? comision ?? ""
-  );
+  const cargarDataInicial = async () => {
+    try {
+      const [resComercialesComision, resComisiones] = await Promise.all([
+        ApiService.get("/RepartoComisiones/Obtener"),
+        ApiService.get("/CampaniaComision/ObtenerComisionPorProductoCompania", {
+          idProducto: polizaData.productoId,
+          idCompania: polizaData.companiaId,
+        }),
+      ]);
+      setEjecutivosComisiones(resComercialesComision.data);
 
-  // Maneja agregar subagente/colaborador
-  const agregarSub = () => {
-    if (!nuevaSub.nroDocumento || !nuevaSub.colaborador || !nuevaSub.comision)
-      return;
-    setSubcomisiones((prev) => [...prev, nuevaSub]);
-    setNuevaSub({ nroDocumento: "", colaborador: "", comision: "" });
+      setComisiones(resComisiones.data);
+
+      const optionsArr = resComisiones.data.map((c) => ({
+        value: c.id,
+        label: `${c.comision}%`,
+        comision: Number(c.comision),
+      }));
+      setOptions(optionsArr);
+
+      if (resComisiones.data && resComisiones.data.length > 0) {
+        setProductoSeleccionado(resComisiones.data[0].productoNombre);
+        setCompaniaSeleccionado(resComisiones.data[0].companiaNombre);
+        setComisionSeleccionada(resComisiones.data[0].id);
+      } else {
+        setProductoSeleccionado("");
+        setCompaniaSeleccionado("");
+        setComisionSeleccionada("");
+      }
+    } catch {
+      setEjecutivosComisiones([]);
+      setComisiones([]);
+      setOptions([]);
+      setProductoSeleccionado("");
+      setCompaniaSeleccionado("");
+      setComisionSeleccionada("");
+    }
   };
 
-  // Eliminar fila
+  const handleChange = async (option, actionMeta) => {
+    if (actionMeta.action === "create-option") {
+      // Registrar la nueva comisión y refrescar la lista
+      setLoading(true);
+      try {
+        await ApiService.post("/CampaniaComision/Crear", {
+          IdProducto: Number(polizaData.productoId),
+          IdCompania: Number(polizaData.companiaId),
+          Comision: Number(option.label.replace("%", "")),
+        });
+        await cargarDataInicial();
+        // Buscar la nueva opción por valor
+        const nueva = options.find(
+          (c) => c.label === `${option.label.replace("%", "")}%`
+        );
+        setComisionSeleccionada(nueva ? nueva.value : "");
+        setNuevoMontoComision(option.label.replace("%", ""));
+        setError("");
+      } catch (err) {
+        setError(err.response?.data?.message || "Error al guardar");
+      }
+      setLoading(false);
+    } else {
+      setComisionSeleccionada(option?.value || "");
+      setNuevoMontoComision("");
+    }
+  };
+
+  const handleAgregarSubModal = (data) => {
+    setSubcomisiones((prev) => [...prev, data]);
+    setModalOpen(false);
+  };
+
   const eliminarSub = (idx) =>
     setSubcomisiones((prev) => prev.filter((_, i) => i !== idx));
 
-  // Formulario principal
+  // === Validaciones ===
+
+  const comisionActual = (() => {
+    if (nuevoMontoComision) return Number(nuevoMontoComision);
+    const found = options.find((o) => o.value === comisionSeleccionada);
+    if (found) return Number(found.label.replace("%", ""));
+    return 0;
+  })();
+
+  const esComisionPrincipalValida = comisionActual > 0;
+  const haySubcomisionesInvalidas = subcomisiones.some(
+    (s) => !s.colaborador || !s.comision || Number(s.comision) <= 0
+  );
+  // *** OBLIGA a tener al menos un colaborador y todos válidos:
+  const requiereSubcomisiones =
+    subcomisiones.length === 0 || haySubcomisionesInvalidas;
+
+  // === Envío y armado de datos ===
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!esComisionPrincipalValida || requiereSubcomisiones) {
+      setError(
+        !esComisionPrincipalValida
+          ? "La comisión debe ser mayor a 0."
+          : "Debe registrar al menos un agente con comisión válida."
+      );
+      return;
+    }
+    setError(""); // limpia error
+
+    // Construcción de PolizaColaboradorComision
+    const polizaColaboradorComision = subcomisiones.map((s) => ({
+      PolizaId: polizaData?.polizaId,
+      TrabajadorId: s.colaboradorId ?? s.trabajadorId ?? s.id ?? "",
+      PorcentajeComision: Number(s.comision),
+    }));
+
+    // Construcción de PolizaComision
+    const polizaComision = {
+      PolizaId: polizaData?.polizaId,
+      CompaniaId: polizaData?.companiaId ?? compania,
+      ProductoId: polizaData?.productoId ?? producto,
+      PorcentajeComision: comisionActual,
+    };
+
+    const nuevoPolizaData = {
+      ...polizaData,
+      PolizaColaboradorComision: polizaColaboradorComision,
+      PolizaComision: polizaComision,
+    };
+
     onNext({
+      ...nuevoPolizaData,
+      subcomisiones,
+      comision: comisionSeleccionada,
       compania,
       producto,
-      comision: comisionSeleccionada,
-      subcomisiones,
     });
   };
 
@@ -60,7 +186,7 @@ export default function PasoComision({
             <input
               type="text"
               className="form-input w-full"
-              value={compania || ""}
+              value={companiaSeleccionada}
               disabled
             />
           </div>
@@ -69,35 +195,32 @@ export default function PasoComision({
             <input
               type="text"
               className="form-input w-full"
-              value={producto || ""}
+              value={productoSeleccionado}
               disabled
             />
           </div>
           <div>
             <label className="text-sm font-medium mb-1">Comisión</label>
-            <select
-              className="form-select w-full"
-              value={comisionSeleccionada}
-              onChange={(e) => setComisionSeleccionada(e.target.value)}
-              required
-            >
-              <option value="">Seleccione</option>
-              {(comisionesDisponibles.length
-                ? comisionesDisponibles
-                : [comision]
-              ).map((c, idx) => (
-                <option key={idx} value={c}>
-                  {c}%
-                </option>
-              ))}
-            </select>
+            <CreatableSelect
+              isClearable
+              onChange={handleChange}
+              options={options}
+              placeholder="Seleccione..."
+              formatCreateLabel={(inputValue) => `${inputValue} (nuevo)`}
+              value={
+                options.find((o) => o.value === comisionSeleccionada) || null
+              }
+              isDisabled={loading}
+            />
           </div>
         </div>
+        {/* Validaciones */}
+        {error && <div className="text-red-600 text-sm mt-2">{error}</div>}
 
         <div className="mb-2">
           <button
             type="button"
-            onClick={agregarSub}
+            onClick={() => setModalOpen(true)}
             className="text-cyan-700 font-semibold flex items-center gap-1 hover:underline"
           >
             <PlusCircleIcon className="w-5 h-5" />
@@ -105,54 +228,6 @@ export default function PasoComision({
           </button>
         </div>
 
-        {/* Formulario inline para nueva subcomisión */}
-        <div className="grid grid-cols-12 gap-2 mb-2">
-          <div className="col-span-4">
-            <input
-              className="form-input w-full"
-              placeholder="Nro. Documento"
-              value={nuevaSub.nroDocumento}
-              onChange={(e) =>
-                setNuevaSub((s) => ({ ...s, nroDocumento: e.target.value }))
-              }
-            />
-          </div>
-          <div className="col-span-5">
-            <input
-              className="form-input w-full"
-              placeholder="Colaborador"
-              value={nuevaSub.colaborador}
-              onChange={(e) =>
-                setNuevaSub((s) => ({ ...s, colaborador: e.target.value }))
-              }
-            />
-          </div>
-          <div className="col-span-2">
-            <input
-              className="form-input w-full"
-              placeholder="Comisión (%)"
-              type="number"
-              min="0"
-              step="0.01"
-              value={nuevaSub.comision}
-              onChange={(e) =>
-                setNuevaSub((s) => ({ ...s, comision: e.target.value }))
-              }
-            />
-          </div>
-          <div className="col-span-1 flex justify-center items-center">
-            <button
-              type="button"
-              className="text-cyan-600 font-bold hover:underline px-2 py-1"
-              onClick={agregarSub}
-              title="Agregar"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        {/* Tabla de subcomisiones */}
         <div className="overflow-x-auto">
           <table className="min-w-full mt-3 border-t">
             <thead>
@@ -176,7 +251,10 @@ export default function PasoComision({
                 </tr>
               ) : (
                 subcomisiones.map((s, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50">
+                  <tr
+                    key={s.repartocomision || idx}
+                    className="hover:bg-gray-50"
+                  >
                     <td className="py-2 px-2">{s.nroDocumento}</td>
                     <td className="py-2 px-2">{s.colaborador}</td>
                     <td className="py-2 px-2">{s.comision}%</td>
@@ -187,7 +265,7 @@ export default function PasoComision({
                         title="Eliminar"
                         onClick={() => eliminarSub(idx)}
                       >
-                        x
+                        <TrashIcon className="w-5 h-5" />
                       </button>
                     </td>
                   </tr>
@@ -197,6 +275,13 @@ export default function PasoComision({
           </table>
         </div>
       </div>
+
+      <ModalSubComision
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        ejecutivosComision={ejecutivosComision}
+        onSubmit={handleAgregarSubModal}
+      />
 
       <div className="flex justify-between mt-8">
         <button
@@ -209,6 +294,9 @@ export default function PasoComision({
         <button
           type="submit"
           className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold"
+          disabled={
+            !esComisionPrincipalValida || requiereSubcomisiones || loading
+          }
         >
           Siguiente
         </button>

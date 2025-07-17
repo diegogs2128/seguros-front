@@ -11,6 +11,7 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
   const [monedas, setMonedas] = useState([]);
   const [tipoVigencias, setTipoVigencias] = useState([]);
   const [selectedPoliza, setSelectedPoliza] = useState(null);
+  const [idCliente, setIdCliente] = useState(null);
 
   const [ciudades, setCiudades] = useState([]);
   const [dataList, setDataList] = useState([]);
@@ -35,11 +36,13 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
     ciudadId: dataInicial?.ciudadId || "",
     descripcion: dataInicial?.descripcion || "",
     polizaVinculadaId: dataInicial?.polizaVinculadaId || "",
+    clienteId: clienteId || "",
   });
 
   useEffect(() => {
     cargarDataInicial();
-  }, []);
+    setIdCliente(clienteId);
+  }, [idCliente]);
 
   const cargarDataInicial = async () => {
     try {
@@ -56,8 +59,6 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
         ApiService.get(`/Moneda/Obtener`),
         ApiService.get(`/TipoVigencia/Obtener`),
       ]);
-      debugger;
-      console.log(clienteId);
       setEjecutivos(resComerciales.data);
       setCiudades(resDepartamentos.data);
       setGarantias(resGarantias.data);
@@ -146,7 +147,6 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
       "ramoId",
       "productoId",
       "ejecutivoId",
-      "garantiaId",
     ];
     const newErrors = {};
     requiredFields.forEach((field) => {
@@ -173,8 +173,12 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    debugger;
     if (!validate()) return;
-    onNext(form);
+    onNext({
+      ...form,
+      idCliente,
+    });
   };
 
   return (
@@ -427,7 +431,7 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
                 ))}
               </select>
               {errors.garantias && (
-                <p className="text-red-600 text-sm">{errors.garantias}</p>
+                <p className="text-red-600 text-sm">{errors.garantiaId}</p>
               )}
             </div>
             <div>

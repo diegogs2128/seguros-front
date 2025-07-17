@@ -20,7 +20,6 @@ export default function NuevaPoliza() {
   const [comisionData, setComisionData] = useState(null);
 
   const handleBack = () => setPasoActual((p) => (p > 0 ? p - 1 : 0));
-  console.log(clienteData);
   return (
     <div className="py-8 px-4 max-w-12xl mx-auto">
       <h1 className="text-3xl font-bold mb-6">Crear nueva póliza</h1>
@@ -30,7 +29,6 @@ export default function NuevaPoliza() {
         {pasoActual === 0 && (
           <PasoCliente
             onNext={(data) => {
-              debugger;
               setClienteData(data);
               setPasoActual(1);
             }}
@@ -42,7 +40,6 @@ export default function NuevaPoliza() {
           <PasoPoliza
             clienteId={clienteData.clienteId}
             onNext={(data) => {
-              debugger;
               setPolizaData(data);
               setPasoActual(2);
             }}
@@ -58,6 +55,7 @@ export default function NuevaPoliza() {
             }}
             onBack={handleBack}
             dataInicial={comisionData}
+            polizaData={polizaData}
           />
         )}
 

@@ -41,7 +41,6 @@ export default function CreateComisionModal({ open, onClose, onSaved }) {
     setLoading(true);
     try {
       await ApiService.post("/CampaniaComision/Crear", {
-        Id: Number(form.companiaId),
         IdProducto: Number(form.productoId),
         IdCompania: Number(form.companiaId),
         Comision: Number(form.comision),
