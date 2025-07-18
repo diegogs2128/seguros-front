@@ -3,6 +3,8 @@ import PasoCliente from "./PasoCliente";
 import PasoPoliza from "./PasoPoliza";
 import PasoStepper from "../../utils/Stepper";
 import PasoComision from "./PasoComision";
+import PasoPrimas from "./PasoPrimas";
+import PasoCupones from "./PasoCupones";
 
 const PASOS = [
   { label: "CLIENTE" },
@@ -18,8 +20,11 @@ export default function NuevaPoliza() {
   const [clienteData, setClienteData] = useState(null);
   const [polizaData, setPolizaData] = useState(null);
   const [comisionData, setComisionData] = useState(null);
+  const [primasData, setPrimasData] = useState(null);
+  const [cuponesData, setCuponesData] = useState(null);
 
   const handleBack = () => setPasoActual((p) => (p > 0 ? p - 1 : 0));
+
   return (
     <div className="py-8 px-4 max-w-12xl mx-auto">
       <h1 className="text-3xl font-bold mb-6">Crear nueva póliza</h1>
@@ -47,9 +52,11 @@ export default function NuevaPoliza() {
             dataInicial={polizaData}
           />
         )}
-        {pasoActual === 2 && (
+
+        {pasoActual === 2 && polizaData && (
           <PasoComision
             onNext={(data) => {
+              setPolizaData(data); // Importante: polizaData se va llenando
               setComisionData(data);
               setPasoActual(3);
             }}
@@ -59,7 +66,31 @@ export default function NuevaPoliza() {
           />
         )}
 
-        {/* ...continúa los pasos */}
+        {pasoActual === 3 && polizaData && (
+          <PasoPrimas
+            polizaData={polizaData}
+            onNext={(data) => {
+              setPolizaData(data); // Sigue acumulando sobre polizaData
+              setPrimasData(data);
+              setPasoActual(4);
+            }}
+            onBack={handleBack}
+            dataInicial={primasData}
+          />
+        )}
+
+        {pasoActual === 4 && polizaData && (
+          <PasoCupones
+            polizaData={polizaData}
+            onNext={(data) => {
+              setPolizaData(data); // Sigue acumulando
+              setCuponesData(data);
+              setPasoActual(5);
+            }}
+            onBack={handleBack}
+            dataInicial={cuponesData}
+          />
+        )}
       </div>
     </div>
   );

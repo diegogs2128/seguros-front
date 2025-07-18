@@ -1,16 +1,21 @@
 import React, { useState, useEffect } from "react";
-import { TrashIcon } from "@heroicons/react/24/outline";
+import Swal from "sweetalert2";
+import withReactContent from "sweetalert2-react-content";
+
+const MySwal = withReactContent(Swal);
 
 export default function ModalSubComision({
   open,
   onClose,
   ejecutivosComision = [],
   onSubmit,
+  subcomisiones = [], // <-- recibe la lista actual
 }) {
   const [colaborador, setColaborador] = useState("");
   const [nroDocumento, setNroDocumento] = useState("");
   const [comision, setComision] = useState("");
   const [repartocomision, setRepartoComision] = useState("");
+  const [colaboradorId, setColaboradorId] = useState("");
 
   useEffect(() => {
     setColaborador("");
@@ -20,19 +25,38 @@ export default function ModalSubComision({
 
   useEffect(() => {
     const exec = ejecutivosComision.find((x) => x.ejecutivo === colaborador);
-    debugger;
     setNroDocumento(exec?.documento || "");
     setComision(exec?.comision || "");
     setRepartoComision(exec?.id || "");
+    setColaboradorId(exec?.idSubEjecutivo || 0);
   }, [colaborador, ejecutivosComision]);
 
   if (!open) return null;
 
+  const handleAgregar = () => {
+    if (subcomisiones.length >= 1) {
+      MySwal.fire({
+        icon: "error",
+        title: "Mega",
+        text: "Ya existe un colaborador.",
+        confirmButtonColor: "#0e7490",
+      });
+      return;
+    }
+    if (colaborador && nroDocumento && comision) {
+      onSubmit({
+        repartocomision,
+        colaborador,
+        nroDocumento,
+        comision,
+        colaboradorId,
+      });
+    }
+  };
+
   return (
     <div className="fixed z-40 inset-0 flex items-center justify-center">
-      {/* --- Overlay oscuro detrás --- */}
       <div className="absolute inset-0 bg-black opacity-40"></div>
-      {/* --- Modal encima --- */}
       <div className="relative bg-white rounded-lg p-6 w-full max-w-md shadow-lg z-10">
         <button
           onClick={onClose}
@@ -99,16 +123,7 @@ export default function ModalSubComision({
           </button>
           <button
             type="button"
-            onClick={() => {
-              if (colaborador && nroDocumento && comision) {
-                onSubmit({
-                  repartocomision,
-                  colaborador,
-                  nroDocumento,
-                  comision,
-                });
-              }
-            }}
+            onClick={handleAgregar}
             className="px-4 py-2 rounded bg-cyan-600 text-white font-semibold hover:bg-cyan-700"
           >
             Agregar

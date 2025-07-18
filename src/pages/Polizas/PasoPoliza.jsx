@@ -173,7 +173,7 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    debugger;
+
     if (!validate()) return;
     onNext({
       ...form,

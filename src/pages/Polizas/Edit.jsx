@@ -22,8 +22,6 @@ export default function EditPolizaModal({ open, onClose, onSaved, poliza }) {
     garantiaId: "",
     ciudadId: "",
     polizaEstado: "",
-    activo: 1,
-    usuarioActualizacionId: 1, // Aquí va el ID del usuario logueado
   });
 
   const [companias, setCompanias] = useState([]);
@@ -46,7 +44,6 @@ export default function EditPolizaModal({ open, onClose, onSaved, poliza }) {
 
   useEffect(() => {
     if (open && poliza) {
-      debugger;
       setForm({
         numero: poliza.numero || "",
         certificado: poliza.certificado || "",
@@ -66,7 +63,6 @@ export default function EditPolizaModal({ open, onClose, onSaved, poliza }) {
         garantiaId: poliza.idGarantia ?? "",
         ciudadId: poliza.idCiudad ?? "",
         polizaEstado: poliza.idPolizaEstado || "",
-        activo: poliza.activo ? 1 : 0,
       });
       isFirstLoad.current = true;
     }
@@ -89,7 +85,7 @@ export default function EditPolizaModal({ open, onClose, onSaved, poliza }) {
     const companiaRes = await ApiService.get(
       "/Producto/ObtenerProductosCompaniaRamos"
     );
-    debugger;
+
     setDataList(companiaRes.data);
     const uniqueComps = Array.from(
       new Map(
@@ -111,7 +107,7 @@ export default function EditPolizaModal({ open, onClose, onSaved, poliza }) {
     e.preventDefault();
     setError("");
     setLoading(true);
-    debugger;
+
     try {
       const data = {
         IdPoliza: poliza.id,
@@ -133,7 +129,6 @@ export default function EditPolizaModal({ open, onClose, onSaved, poliza }) {
         IdGarantia: form.garantiaId ? Number(form.garantiaId) : null,
         IdCiudad: form.ciudadId ? Number(form.ciudadId) : null,
         IdPolizaEstado: form.polizaEstado ? Number(form.polizaEstado) : null,
-        Activo: !!form.activo,
       };
       await ApiService.put("/Poliza/Editar", data);
 

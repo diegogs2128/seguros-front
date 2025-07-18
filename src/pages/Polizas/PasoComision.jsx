@@ -15,7 +15,6 @@ export default function PasoComision({
   comisionesDisponibles = [],
 }) {
   const [ejecutivosComision, setEjecutivosComisiones] = useState([]);
-  const [comisiones, setComisiones] = useState([]);
   const [polizaSeleccionada, setPolizaSeleccionada] = useState([]);
   const [comisionSeleccionada, setComisionSeleccionada] = useState("");
   const [nuevoMontoComision, setNuevoMontoComision] = useState("");
@@ -36,7 +35,6 @@ export default function PasoComision({
       cargarDataInicial();
       setPolizaSeleccionada(polizaData);
     }
-    // eslint-disable-next-line
   }, [polizaData]);
 
   const cargarDataInicial = async () => {
@@ -49,9 +47,6 @@ export default function PasoComision({
         }),
       ]);
       setEjecutivosComisiones(resComercialesComision.data);
-
-      setComisiones(resComisiones.data);
-
       const optionsArr = resComisiones.data.map((c) => ({
         value: c.id,
         label: `${c.comision}%`,
@@ -70,7 +65,6 @@ export default function PasoComision({
       }
     } catch {
       setEjecutivosComisiones([]);
-      setComisiones([]);
       setOptions([]);
       setProductoSeleccionado("");
       setCompaniaSeleccionado("");
@@ -127,11 +121,8 @@ export default function PasoComision({
   const haySubcomisionesInvalidas = subcomisiones.some(
     (s) => !s.colaborador || !s.comision || Number(s.comision) <= 0
   );
-  // *** OBLIGA a tener al menos un colaborador y todos válidos:
   const requiereSubcomisiones =
     subcomisiones.length === 0 || haySubcomisionesInvalidas;
-
-  // === Envío y armado de datos ===
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -144,16 +135,14 @@ export default function PasoComision({
       );
       return;
     }
-    setError(""); // limpia error
+    setError("");
 
-    // Construcción de PolizaColaboradorComision
     const polizaColaboradorComision = subcomisiones.map((s) => ({
       PolizaId: polizaData?.polizaId,
-      TrabajadorId: s.colaboradorId ?? s.trabajadorId ?? s.id ?? "",
+      TrabajadorId: s?.colaboradorId,
       PorcentajeComision: Number(s.comision),
     }));
 
-    // Construcción de PolizaComision
     const polizaComision = {
       PolizaId: polizaData?.polizaId,
       CompaniaId: polizaData?.companiaId ?? compania,
@@ -281,6 +270,7 @@ export default function PasoComision({
         onClose={() => setModalOpen(false)}
         ejecutivosComision={ejecutivosComision}
         onSubmit={handleAgregarSubModal}
+        subcomisiones={subcomisiones}
       />
 
       <div className="flex justify-between mt-8">
