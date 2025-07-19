@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { TrashIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
-import ApiService from "../../services/api";
-import ModalSubComision from "./ComisionCompania";
+import ApiService from "../../../services/api";
+import ModalSubComision from "../Registro/ComisionCompania";
 import CreatableSelect from "react-select/creatable";
 
 export default function PasoComision({

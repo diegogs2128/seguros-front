@@ -26,6 +26,7 @@ export default function Login() {
         email: username,
         contrasenia: password,
       });
+      debugger;
       loginUser(data.data.user, data.data.accessToken, data.data.refreshToken);
       const menuResp = await ApiService.get("/menu");
       setMenu(menuResp.data);

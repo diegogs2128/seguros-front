@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
-import ApiService from "../../services/api";
-import EditPolizaModal from "./Edit";
+import ApiService from "../../../services/api";
+import EditPolizaModal from "../Registro/Edit";
 import ViewPolizaModal from "./VerPoliza";
-//import ConfirmDeleteModal from "./Delete";
 import {
   CurrencyDollarIcon,
   DocumentTextIcon,
@@ -12,16 +11,16 @@ import {
   PencilSquareIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
+import { useNavigate } from "react-router-dom";
 
 export default function PolizaList() {
+  const navigate = useNavigate();
   const [polizas, setPolizas] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // Modals
 
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedPoliza, setSelectedPoliza] = useState(null);
@@ -57,6 +56,7 @@ export default function PolizaList() {
     setDeleteModalOpen(false);
     loadPolizas();
   };
+
   const handleView = async (p) => {
     setPolizaLoading(true);
     try {
@@ -66,12 +66,14 @@ export default function PolizaList() {
       setPolizaLoading(false);
     }
   };
+
   const ObtenerVerPoliza = async (id) => {
     const { data } = await ApiService.get("/Poliza/VerPoliza", {
       Id: id,
     });
     setSelectedPoliza(data);
   };
+
   const ObtenerPoliza = async (id) => {
     const { data } = await ApiService.get("/Poliza/ObtenerPorId", {
       Id: id,
@@ -88,6 +90,10 @@ export default function PolizaList() {
       alert("No se pudo cargar la póliza. Intente de nuevo.");
     }
     setPolizaLoading(false);
+  };
+
+  const handlePrimas = (poliza) => {
+    navigate(`/polizas/${poliza.id}/primas`);
   };
 
   return (
@@ -168,9 +174,7 @@ export default function PolizaList() {
                       {/* Comisiones */}
                       <button
                         className="relative group p-1 text-emerald-600 hover:bg-emerald-50 rounded"
-                        onClick={() => {
-                          /* lógica de comisiones */
-                        }}
+                        onClick={() => handlePrimas(p)}
                       >
                         <CurrencyDollarIcon className="w-5 h-5" />
                         <span
@@ -179,7 +183,7 @@ export default function PolizaList() {
                       opacity-0 group-hover:opacity-100 pointer-events-none
                       transition-all duration-200 z-10 whitespace-nowrap"
                         >
-                          Comisiones
+                          Primas
                         </span>
                       </button>
                       {/* Extractos */}
@@ -328,25 +332,6 @@ export default function PolizaList() {
           </div>
         </div>
       )}
-      {/* 
-      <CreatePolizaModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSaved={loadPolizas}
-      />
-    
-        
-      <ConfirmDeleteModal
-        open={deleteModalOpen}
-        title="¿Eliminar póliza?"
-        message={
-          polizaToDelete
-            ? `¿Deseas eliminar la póliza N° ${polizaToDelete.numero}?`
-            : ""
-        }
-        onCancel={() => setDeleteModalOpen(false)}
-        onConfirm={handleDelete}
-      />*/}
     </div>
   );
 }

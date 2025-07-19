@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import PasoCliente from "./PasoCliente";
 import PasoPoliza from "./PasoPoliza";
-import PasoStepper from "../../utils/Stepper";
+import PasoStepper from "../../../utils/Stepper";
 import PasoComision from "./PasoComision";
 import PasoPrimas from "./PasoPrimas";
 import PasoCupones from "./PasoCupones";

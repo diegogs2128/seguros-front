@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import ApiService from "../../services/api";
+import ApiService from "../../../services/api";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 
 export default function EditPolizaModal({ open, onClose, onSaved, poliza }) {

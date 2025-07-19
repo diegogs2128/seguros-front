@@ -17,9 +17,10 @@ import Clientes from "./pages/Clientes/Clientes";
 import Companias from "./pages/Companias/Companias";
 import Productos from "./pages/Productos/Productos";
 import CompaniaComision from "./pages/CompaniaComision/CompaniaComision";
-import NuevaPolizaPasoCliente from "./pages/Polizas/Create";
+import NuevaPolizaPasoCliente from "./pages/Polizas/Registro/Create";
 import RepartoGeneralComision from "./pages/RepartoGeneralComisiones/RepartoGeneralComisiones";
-import PolizaList from "./pages/Polizas/PolizaList";
+import PolizaList from "./pages/Polizas/Polizas/PolizaList";
+import DetallePrimas from "./pages/Polizas/Primas/DetallePrimas";
 
 function App() {
   const location = useLocation();
@@ -32,9 +33,7 @@ function App() {
 
   return (
     <Routes>
-      {/* Login fuera del layout */}
       <Route path="/" element={<Login />} />
-      {/* Todo lo interno va bajo el layout */}
       <Route
         element={
           <PrivateRoute>
@@ -55,6 +54,7 @@ function App() {
         <Route path="/gestion/productos" element={<Productos />} />
         <Route path="/gestion/ciacomisiones" element={<CompaniaComision />} />
         <Route path="/poliza/registro" element={<NuevaPolizaPasoCliente />} />
+        <Route path="/polizas/:id/primas" element={<DetallePrimas />} />
         <Route
           path="/poliza/repartocomisiones"
           element={<RepartoGeneralComision />}

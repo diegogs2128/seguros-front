@@ -1,12 +1,8 @@
 import React, { useState, useEffect } from "react";
-import ApiService from "../../services/api";
+import ApiService from "../../../services/api";
 import { MagnifyingGlassIcon, UserIcon } from "@heroicons/react/24/outline";
 
-export default function PasoCliente({
-  clienteSeleccionado,
-  //onClienteSeleccionado,
-  onNext,
-}) {
+export default function PasoCliente({ clienteSeleccionado, onNext }) {
   const [tiposDocumento, setTiposDocumento] = useState([]);
   const [tipoDocumento, setTipoDocumento] = useState("");
   const [numeroDocumento, setNumeroDocumento] = useState("");

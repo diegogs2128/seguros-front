@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import ApiService from "../../services/api";
+import ApiService from "../../../services/api";
 import AsyncSelect from "react-select/async";
 
 export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
@@ -416,7 +416,7 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
               )}
             </div>
             <div>
-              <label className="text-sm font-medium">Garantías *</label>
+              <label className="text-sm font-medium">Garantías </label>
               <select
                 name="garantias"
                 value={form.garantiaId}

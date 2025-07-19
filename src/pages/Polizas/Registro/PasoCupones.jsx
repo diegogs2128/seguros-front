@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import ModalEditarCupon from "./ModalEditarCupon";
+import ModalEditarCupon from "../Registro/ModalEditarCupon";
 import { PencilIcon } from "@heroicons/react/24/outline";
 import Swal from "sweetalert2";
 import withReactContent from "sweetalert2-react-content";
-import ApiService from "../../services/api";
+import ApiService from "../../../services/api";
 const MySwal = withReactContent(Swal);
 
 function sumarMeses(fecha, meses) {
@@ -131,6 +131,7 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
         IdCiudad: toNullableInt(polizaData.ciudadId),
         IdPolizaVinculada: toNullableInt(polizaData.polizaVinculadaId),
         IdPolizaEstado: 1,
+        IdCliente: polizaData.idCliente || polizaData.clienteId,
 
         PolizaColaborador: {
           IdPoliza: 0,
@@ -145,7 +146,7 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
           PorcentajeComision: polizaData.PolizaComision.PorcentajeComision,
         },
         PolizaPrima: {
-          PolizaId: 0,
+          IdPoliza: 0,
           AvisoCobranza: polizaData.PolizaPrima.AvisoCobranza,
           IdTipo: toNullableInt(polizaData.PolizaPrima.PolizaEstadoId),
           NumeroDocumento: polizaData.PolizaPrima.nroDocumento,
@@ -157,7 +158,7 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
           FinVigencia: polizaData.PolizaPrima.FinVigencia,
           FechaEmision: polizaData.PolizaPrima.FechaEmision,
           SumaAsegurada: polizaData.PolizaPrima.SumaAsegurada,
-          FormaPagoId: toNullableInt(polizaData.PolizaPrima.FormaPago),
+          IdFormaPago: toNullableInt(polizaData.PolizaPrima.FormaPago),
           NumeroConvenio: polizaData.PolizaPrima.NroConvenio,
           Motivo: polizaData.PolizaPrima.Motivo,
         },
