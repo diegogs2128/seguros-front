@@ -27,6 +27,85 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
       setMonedas([]);
     }
   };
+  const actualizarAviso = async (form) => {
+    try {
+      debugger;
+      const data = {
+        Id: form.id ?? form.Id ?? 0,
+        IdPoliza: form.idPoliza ?? 0,
+        AvisoCobranza: form.avisoCobranza ?? "",
+        IdTipo: Number(form.idTipo ?? 0),
+        IdMoneda: Number(form.idMoneda ?? 0),
+        NumeroDocumento: form.numeroDocumento ?? "",
+        NumeroCuotas: Number(form.numeroCuotas ?? 1),
+        PrimaNeta: Number(form.primaNeta ?? 0),
+        PrimaComercial: Number(form.primaComercial ?? 0),
+        PrimaTotal: Number(form.primaTotal ?? 0),
+        InicioVigencia: form.inicioVigencia ?? "",
+        FinVigencia: form.finVigencia ?? "",
+        FechaEmision: form.fechaEmision ?? "",
+        SumaAsegurada: Number(form.sumaAsegurada ?? 0),
+        IdFormaPago: Number(form.idFormaPago ?? null),
+        NumeroConvenio: form.numeroConvenio ?? "",
+        Motivo: form.motivo ?? "",
+        FechaRegistro: form.fechaRegistro ?? null,
+        PorcentajeComision: Number(form.porcentajeComision ?? 0),
+        Comision: Number(form.comision ?? 0),
+        FechaSolicitud: form.fechaSolicitud ?? null,
+        FechaEntrega: form.fechaEntrega ?? null,
+        FechaVencimiento: form.fechaVencimiento ?? null,
+        Tasa: Number(form.tasa ?? 0),
+        TotalTrabajadores: Number(form.totalTrabajadores ?? 0),
+      };
+
+      await ApiService.put("/PolizaPrima/Editar", data);
+      return true;
+    } catch (err) {
+      alert("No se pudo actualizar el aviso.");
+      return false;
+    }
+  };
+  const handlePorcentajeComision = (e) => {
+    const porcentajeComision = e.target.value;
+    const primaNeta = parseFloat(form.primaNeta || 0);
+    const comision = (
+      (primaNeta * parseFloat(porcentajeComision || 0)) /
+      100
+    ).toFixed(2);
+    setForm((f) => ({
+      ...f,
+      porcentajeComision,
+      comision: isNaN(comision) ? "" : comision,
+    }));
+  };
+
+  const handleComision = (e) => {
+    const comision = e.target.value;
+    const primaNeta = parseFloat(form.primaNeta || 0);
+    const porcentajeComision =
+      primaNeta > 0
+        ? ((parseFloat(comision || 0) * 100) / primaNeta).toFixed(2)
+        : "";
+    setForm((f) => ({
+      ...f,
+      comision,
+      porcentajeComision: isNaN(porcentajeComision) ? "" : porcentajeComision,
+    }));
+  };
+
+  const handlePrimaNeta = (e) => {
+    const primaNeta = e.target.value;
+    const porcentajeComision = parseFloat(form.porcentajeComision || 0);
+    const comision = (
+      (parseFloat(primaNeta || 0) * porcentajeComision) /
+      100
+    ).toFixed(2);
+    setForm((f) => ({
+      ...f,
+      primaNeta,
+      comision: isNaN(comision) ? "" : comision,
+    }));
+  };
   if (!open) return null;
 
   return (
@@ -43,23 +122,15 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
         </h2>
         <form
           className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            onSave(form);
+            const ok = await actualizarAviso(form);
+            if (ok) {
+              onSave();
+              onClose();
+            }
           }}
         >
-          <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">
-              Solicitud
-            </label>
-            <input
-              className="form-input w-full"
-              value={form.solicitud || ""}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, solicitud: e.target.value }))
-              }
-            />
-          </div>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">
               Aviso Cobro
@@ -81,9 +152,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               step="0.01"
               className="form-input w-full"
               value={form.porcentajeComision || ""}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, porcentajeComision: e.target.value }))
-              }
+              onChange={handlePorcentajeComision}
             />
           </div>
           <div>
@@ -116,9 +185,9 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
             </label>
             <select
               className="form-select w-full"
-              value={form.moneda || ""}
+              value={form.idMoneda || ""}
               onChange={(e) =>
-                setForm((f) => ({ ...f, moneda: e.target.value }))
+                setForm((f) => ({ ...f, idMoneda: e.target.value }))
               }
             >
               {monedas.map((m) => (
@@ -137,9 +206,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               step="0.01"
               className="form-input w-full"
               value={form.primaNeta || ""}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, primaNeta: e.target.value }))
-              }
+              onChange={handlePrimaNeta}
             />
           </div>
           <div>
@@ -172,14 +239,14 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">
-              Financiamiento
+              Comisión
             </label>
             <input
+              type="number"
+              step="0.01"
               className="form-input w-full"
-              value={form.financiamiento || ""}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, financiamiento: e.target.value }))
-              }
+              value={form.comision || ""}
+              onChange={handleComision}
             />
           </div>
           <div>
@@ -188,9 +255,9 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
             </label>
             <select
               className="form-select w-full"
-              value={form.formaPago || ""}
+              value={form.idFormaPago || ""}
               onChange={(e) =>
-                setForm((f) => ({ ...f, formaPago: e.target.value }))
+                setForm((f) => ({ ...f, idFormaPago: e.target.value }))
               }
             >
               {formaPago.map((fp) => (
@@ -199,6 +266,18 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
                 </option>
               ))}
             </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              N° de Convenio
+            </label>
+            <input
+              className="form-input w-full"
+              value={form.numeroConvenio || ""}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, numeroConvenio: e.target.value }))
+              }
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">
@@ -245,9 +324,9 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
             <input
               type="date"
               className="form-input w-full"
-              value={form.solicitada?.substring?.(0, 10) || ""}
+              value={form.fechaSolicitud?.substring?.(0, 10) || ""}
               onChange={(e) =>
-                setForm((f) => ({ ...f, solicitada: e.target.value }))
+                setForm((f) => ({ ...f, fechaSolicitud: e.target.value }))
               }
             />
           </div>
@@ -258,9 +337,9 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
             <input
               type="date"
               className="form-input w-full"
-              value={form.emitida?.substring?.(0, 10) || ""}
+              value={form.fechaEmision?.substring?.(0, 10) || ""}
               onChange={(e) =>
-                setForm((f) => ({ ...f, emitida: e.target.value }))
+                setForm((f) => ({ ...f, fechaEmision: e.target.value }))
               }
             />
           </div>
@@ -271,9 +350,9 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
             <input
               type="date"
               className="form-input w-full"
-              value={form.entregada?.substring?.(0, 10) || ""}
+              value={form.fechaEntrega?.substring?.(0, 10) || ""}
               onChange={(e) =>
-                setForm((f) => ({ ...f, entregada: e.target.value }))
+                setForm((f) => ({ ...f, fechaEntrega: e.target.value }))
               }
             />
           </div>
@@ -284,9 +363,9 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
             <input
               type="date"
               className="form-input w-full"
-              value={form.vencimiento?.substring?.(0, 10) || ""}
+              value={form.fechaVencimiento?.substring?.(0, 10) || ""}
               onChange={(e) =>
-                setForm((f) => ({ ...f, vencimiento: e.target.value }))
+                setForm((f) => ({ ...f, fechaVencimiento: e.target.value }))
               }
             />
           </div>

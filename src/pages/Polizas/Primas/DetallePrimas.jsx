@@ -36,17 +36,15 @@ export default function DetallePrimas() {
   };
 
   const handleEditar = async (idAviso) => {
-    debugger;
-    const { data } = await ApiService.get(
-      "/PolizaPrima/ObtenerPorPolizaPorId",
-      {
-        idPrima: idAviso,
-      }
-    );
+    const { data } = await ApiService.get("/PolizaPrima/ObtenerPrimasPorId", {
+      idPrima: idAviso,
+    });
     setAvisoSeleccionado(data);
     setOpenEditar(true);
   };
-
+  const handleVerCupones = (idAviso) => {
+    navigate(`/cupones/${idAviso}`);
+  };
   if (loading) {
     return (
       <div className="bg-white rounded-2xl p-8 shadow-lg">
@@ -197,7 +195,7 @@ export default function DetallePrimas() {
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-slate-600"
                         title="Ver cupones"
-                        // onClick={() => ... }
+                        onClick={() => handleVerCupones(a.idPolizaPrima)}
                       >
                         <EyeIcon className="w-5 h-5" />
                       </button>
