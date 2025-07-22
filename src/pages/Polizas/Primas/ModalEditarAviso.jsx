@@ -8,7 +8,6 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
 
   useEffect(() => {
     if (open && aviso) {
-      debugger;
       setForm({ ...aviso });
       cargarDataInicial();
     }

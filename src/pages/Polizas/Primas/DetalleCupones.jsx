@@ -1,14 +1,16 @@
-import { useParams, useNavigate } from "react-router-dom";
-import React, { useEffect, useState } from "react";
-import ApiService from "../../../services/api";
 import {
   ArrowLeftIcon,
   PencilSquareIcon,
   TrashIcon,
   PaperClipIcon,
-  EyeIcon,
+  PlusCircleIcon,
 } from "@heroicons/react/24/outline";
+import { useParams, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import ApiService from "../../../services/api";
 import ModalEditarCupon from "./ModalEditarCupon";
+import ModalNuevoCupon from "./ModalNuevoCupon";
+import Swal from "sweetalert2";
 
 export default function DetalleCupones() {
   const { idPoliza, idAviso } = useParams();
@@ -18,6 +20,8 @@ export default function DetalleCupones() {
   const [loading, setLoading] = useState(false);
   const [openEditar, setOpenEditar] = useState(false);
   const [cuponSeleccionado, setCuponSeleccionado] = useState(null);
+  const [openNuevo, setOpenNuevo] = useState(false);
+  const [nuevoCuponNro, setNuevoCuponNro] = useState("");
 
   useEffect(() => {
     loadCupones();
@@ -27,10 +31,9 @@ export default function DetalleCupones() {
     setLoading(true);
     try {
       const { data } = await ApiService.get(
-        "/PolizaCuota/ObtenerCuotasPorAviso",
-        { idPoliza, idAviso }
+        "/PolizaPrimaCuota/ObtenerCuotasPorAviso",
+        { idAviso }
       );
-      debugger;
       setCabecera(data);
       setCupones(data.listaPrimasCuotas ?? []);
     } catch {
@@ -41,9 +44,8 @@ export default function DetalleCupones() {
   };
 
   const handleEditarCupon = async (idPolizaPrimaCuota) => {
-    debugger;
     const { data } = await ApiService.get(
-      "/PolizaCuota/ObtenerPrimaCuotaPorId",
+      "/PolizaPrimaCuota/ObtenerPrimaCuotaPorId",
       {
         idPrimaCuota: idPolizaPrimaCuota,
       }
@@ -52,6 +54,43 @@ export default function DetalleCupones() {
     setOpenEditar(true);
   };
 
+  const handleEliminarCupon = async (idPolizaPrimaCuota) => {
+    const result = await Swal.fire({
+      title: "¿Eliminar cupón?",
+      text: "Esta acción no se puede deshacer.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await ApiService.delete(
+          `/PolizaPrimaCuota/Eliminar/${idPolizaPrimaCuota}`
+        );
+
+        await loadCupones();
+        Swal.fire("Eliminado", "El cupón ha sido eliminado.", "success");
+      } catch (error) {
+        Swal.fire("Error", error.response.data.message, "error");
+      }
+    }
+  };
+
+  const handleNuevoCupon = () => {
+    let correlativo = "";
+    if (cupones.length > 0) {
+      const max = Math.max(...cupones.map((c) => Number(c.numeroCupon) || 0));
+      correlativo = (max + 1).toString();
+    }
+    setNuevoCuponNro(correlativo);
+    setOpenNuevo(true);
+  };
+
+  // --- Render ---
   if (loading) {
     return (
       <div className="bg-white rounded-2xl p-8 shadow-lg">
@@ -91,6 +130,12 @@ export default function DetalleCupones() {
           Cupones Clientes{" "}
           <span className="text-slate-700">– Póliza {cabecera.numero}</span>
         </h2>
+        <button
+          className="ml-auto flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow font-semibold transition"
+          onClick={handleNuevoCupon}
+        >
+          <PlusCircleIcon className="w-5 h-5" /> Nuevo Cupón
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -138,7 +183,7 @@ export default function DetalleCupones() {
           <tbody>
             {cupones.length === 0 ? (
               <tr>
-                <td colSpan={7} className="text-center py-6 text-slate-400">
+                <td colSpan={8} className="text-center py-6 text-slate-400">
                   No hay cupones para este aviso.
                 </td>
               </tr>
@@ -155,7 +200,6 @@ export default function DetalleCupones() {
                     {c.fechaEmision && c.fechaEmision.substring(0, 10)}
                   </td>
                   <td className="px-4 py-3">
-                    {" "}
                     {c.fechaVencimiento && c.fechaVencimiento.substring(0, 10)}
                   </td>
                   <td className="px-4 py-3">{c.estadoPago}</td>
@@ -170,12 +214,12 @@ export default function DetalleCupones() {
                       </span>
                     )}
                   </td>
-
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-blue-600"
                         title="Adjuntar docs"
+                        // onClick={() => ...}
                       >
                         <PaperClipIcon className="w-5 h-5" />
                       </button>
@@ -187,12 +231,15 @@ export default function DetalleCupones() {
                       >
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
-
                       <button
-                        className="p-1 rounded hover:bg-slate-200 text-slate-600"
-                        title="Ver"
+                        type="button"
+                        className="p-1 rounded hover:bg-slate-200 text-red-600"
+                        title="Eliminar"
+                        onClick={() =>
+                          handleEliminarCupon(c.idPolizaPrimaCuota)
+                        }
                       >
-                        <EyeIcon className="w-5 h-5" />
+                        <TrashIcon className="w-5 h-5" />
                       </button>
                     </div>
                   </td>
@@ -202,11 +249,25 @@ export default function DetalleCupones() {
           </tbody>
         </table>
       </div>
+
+      {/* Modal para editar */}
       <ModalEditarCupon
         open={openEditar}
         cupon={cuponSeleccionado}
         onClose={() => setOpenEditar(false)}
         onSave={loadCupones}
+      />
+
+      {/* Modal para nuevo */}
+      <ModalNuevoCupon
+        open={openNuevo}
+        idPolizaPrima={idAviso}
+        nroCorrelativo={nuevoCuponNro}
+        onClose={() => setOpenNuevo(false)}
+        onSave={() => {
+          setOpenNuevo(false);
+          loadCupones();
+        }}
       />
     </div>
   );
