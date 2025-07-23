@@ -22,7 +22,7 @@ function Header({
           {/* Header: Left side */}
           <div className="flex">
 
-            {/* Hamburger button */}
+            {/* Mobile hamburger */}
             <button
               className="text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 lg:hidden"
               aria-controls="sidebar"
@@ -34,6 +34,19 @@ function Header({
                 <rect x="4" y="5" width="16" height="2" />
                 <rect x="4" y="11" width="16" height="2" />
                 <rect x="4" y="17" width="16" height="2" />
+              </svg>
+            </button>
+
+            {/* Desktop toggle */}
+            <button
+              className="hidden lg:flex text-gray-500 hover:text-gray-600 dark:hover:text-gray-400"
+              aria-controls="sidebar"
+              aria-expanded={sidebarOpen}
+              onClick={(e) => { e.stopPropagation(); setSidebarOpen(!sidebarOpen); }}
+            >
+              <span className="sr-only">Toggle sidebar</span>
+              <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10.7 18.7l1.4-1.4L7.8 13H20v-2H7.8l4.3-4.3-1.4-1.4L4 12z" />
               </svg>
             </button>
 
