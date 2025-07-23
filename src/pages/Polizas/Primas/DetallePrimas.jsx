@@ -3,11 +3,13 @@ import {
   PaperClipIcon,
   PencilSquareIcon,
   EyeIcon,
+  PlusCircleIcon,
 } from "@heroicons/react/24/outline";
 import { useParams, useNavigate } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import ApiService from "../../../services/api";
 import ModalEditarAviso from "./ModalEditarAviso";
+import ModalNuevoAviso from "./ModalNuevoAviso";
 
 export default function DetallePrimas() {
   const { id } = useParams();
@@ -16,6 +18,7 @@ export default function DetallePrimas() {
   const [poliza, setPoliza] = useState(null);
   const [loading, setLoading] = useState(false);
   const [openEditar, setOpenEditar] = useState(false);
+  const [openNuevo, setOpenNuevo] = useState(false);
   const [avisoSeleccionado, setAvisoSeleccionado] = useState(null);
   useEffect(() => {
     loadPolizas();
@@ -41,6 +44,9 @@ export default function DetallePrimas() {
     });
     setAvisoSeleccionado(data);
     setOpenEditar(true);
+  };
+  const handleNuevo = () => {
+    setOpenNuevo(true);
   };
   const handleVerCupones = (idAviso) => {
     navigate(`/cupones/${idAviso}`);
@@ -85,6 +91,12 @@ export default function DetallePrimas() {
           Avisos de Cobranza{" "}
           <span className="text-slate-700">– Póliza {poliza.numero}</span>
         </h2>
+        <button
+          className="ml-auto flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow font-semibold transition"
+          onClick={handleNuevo}
+        >
+          <PlusCircleIcon className="w-5 h-5" /> Nuevo Aviso
+        </button>
       </div>
 
       {/* Cabecera tipo cards */}
@@ -213,6 +225,12 @@ export default function DetallePrimas() {
         open={openEditar}
         aviso={avisoSeleccionado}
         onClose={() => setOpenEditar(false)}
+        onSave={loadPolizas}
+      />
+      <ModalNuevoAviso
+        open={openNuevo}
+        idPoliza={id}
+        onClose={() => setOpenNuevo(false)}
         onSave={loadPolizas}
       />
     </div>
