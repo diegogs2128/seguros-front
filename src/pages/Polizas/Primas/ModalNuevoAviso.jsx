@@ -18,6 +18,11 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
     idFormaPago: "",
     numeroConvenio: "",
     motivo: "",
+    porcentajeComision: "",
+    comision: "",
+    fechaSolicitud: "",
+    fechaEntrega: "",
+    fechaVencimiento: "",
   });
   const [monedas, setMonedas] = useState([]);
   const [tipos, setTipos] = useState([]);
@@ -42,6 +47,11 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
         idFormaPago: "",
         numeroConvenio: "",
         motivo: "",
+        porcentajeComision: "",
+        comision: "",
+        fechaSolicitud: "",
+        fechaEntrega: "",
+        fechaVencimiento: "",
       });
     }
   }, [open]);
@@ -81,7 +91,47 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
   };
+  const handlePorcentajeComision = (e) => {
+    const porcentajeComision = e.target.value;
+    const primaNeta = parseFloat(form.primaNeta || 0);
+    const comision = (
+      (primaNeta * parseFloat(porcentajeComision || 0)) /
+      100
+    ).toFixed(2);
+    setForm((f) => ({
+      ...f,
+      porcentajeComision,
+      comision: isNaN(comision) ? "" : comision,
+    }));
+  };
 
+  const handleComision = (e) => {
+    const comision = e.target.value;
+    const primaNeta = parseFloat(form.primaNeta || 0);
+    const porcentajeComision =
+      primaNeta > 0
+        ? ((parseFloat(comision || 0) * 100) / primaNeta).toFixed(2)
+        : "";
+    setForm((f) => ({
+      ...f,
+      comision,
+      porcentajeComision: isNaN(porcentajeComision) ? "" : porcentajeComision,
+    }));
+  };
+
+  const handlePrimaNeta = (e) => {
+    const primaNeta = e.target.value;
+    const porcentajeComision = parseFloat(form.porcentajeComision || 0);
+    const comision = (
+      (parseFloat(primaNeta || 0) * porcentajeComision) /
+      100
+    ).toFixed(2);
+    setForm((f) => ({
+      ...f,
+      primaNeta,
+      comision: isNaN(comision) ? "" : comision,
+    }));
+  };
   const handleGuardar = async (e) => {
     e.preventDefault();
     try {
@@ -89,7 +139,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
         IdPoliza: idPoliza,
         AvisoCobranza: form.avisoCobranza,
         IdTipo: Number(form.idTipo || 0),
-        IdMoneda: form.idMoneda ? Number(form.idMoneda) : null,
+        IdMoneda: Number(form.idMoneda || 0),
         NumeroDocumento: form.numeroDocumento,
         NumeroCuotas: Number(form.numeroCuotas || 1),
         PrimaNeta: Number(form.primaNeta || 0),
@@ -102,6 +152,11 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
         IdFormaPago: Number(form.idFormaPago || 0),
         NumeroConvenio: form.numeroConvenio,
         Motivo: form.motivo,
+        PorcentajeComision: Number(form.porcentajeComision || 0),
+        Comision: Number(form.comision || 0),
+        FechaSolicitud: form.fechaSolicitud || null,
+        FechaEntrega: form.fechaEntrega || null,
+        FechaVencimiento: form.fechaVencimiento || null,
       };
       await ApiService.post("/PolizaPrima/Crear", data);
       onSave();
@@ -122,13 +177,17 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
         >
           ×
         </button>
-        <h2 className="text-2xl font-bold mb-6 text-slate-800">Nuevo Aviso de Cobranza</h2>
+        <h2 className="text-2xl font-bold mb-6 text-slate-800">
+          Nuevo Aviso de Cobranza
+        </h2>
         <form
           className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4"
           onSubmit={handleGuardar}
         >
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Aviso Cobro</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Aviso Cobro
+            </label>
             <input
               className="form-input w-full"
               name="avisoCobranza"
@@ -138,7 +197,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Tipo</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Tipo
+            </label>
             <select
               className="form-select w-full"
               name="idTipo"
@@ -155,7 +216,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">N° Documento</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              N° Documento
+            </label>
             <input
               className="form-input w-full"
               name="numeroDocumento"
@@ -164,7 +227,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">N° Cuotas</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              N° Cuotas
+            </label>
             <input
               type="number"
               min="1"
@@ -175,7 +240,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Moneda</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Moneda
+            </label>
             <select
               className="form-select w-full"
               name="idMoneda"
@@ -191,7 +258,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Prima Total</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Prima Total
+            </label>
             <input
               type="number"
               step="0.01"
@@ -203,7 +272,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Prima Neta</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Prima Neta
+            </label>
             <input
               type="number"
               step="0.01"
@@ -214,7 +285,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Prima Comercial</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Prima Comercial
+            </label>
             <input
               type="number"
               step="0.01"
@@ -225,7 +298,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Inicio Vigencia</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Inicio Vigencia
+            </label>
             <input
               type="date"
               className="form-input w-full"
@@ -235,7 +310,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Fin Vigencia</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Fin Vigencia
+            </label>
             <input
               type="date"
               className="form-input w-full"
@@ -245,7 +322,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Fecha Emisión</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Fecha Emisión
+            </label>
             <input
               type="date"
               className="form-input w-full"
@@ -255,7 +334,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Suma Asegurada</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Suma Asegurada
+            </label>
             <input
               type="number"
               step="0.01"
@@ -266,7 +347,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Forma Pago</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Forma Pago
+            </label>
             <select
               className="form-select w-full"
               name="idFormaPago"
@@ -283,7 +366,9 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">N° Convenio</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              N° Convenio
+            </label>
             <input
               className="form-input w-full"
               name="numeroConvenio"
@@ -292,11 +377,75 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">Motivo</label>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Motivo
+            </label>
             <input
               className="form-input w-full"
               name="motivo"
               value={form.motivo}
+              onChange={handleChange}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              % Comisión
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              className="form-input w-full"
+              name="porcentajeComision"
+              value={form.porcentajeComision}
+              onChange={handlePorcentajeComision}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Comisión
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              className="form-input w-full"
+              name="comision"
+              value={form.comision}
+              onChange={handleComision}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Solicitada
+            </label>
+            <input
+              type="date"
+              className="form-input w-full"
+              name="fechaSolicitud"
+              value={form.fechaSolicitud}
+              onChange={handleChange}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Entregada
+            </label>
+            <input
+              type="date"
+              className="form-input w-full"
+              name="fechaEntrega"
+              value={form.fechaEntrega}
+              onChange={handleChange}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-500 mb-1">
+              Vencimiento
+            </label>
+            <input
+              type="date"
+              className="form-input w-full"
+              name="fechaVencimiento"
+              value={form.fechaVencimiento}
               onChange={handleChange}
             />
           </div>
