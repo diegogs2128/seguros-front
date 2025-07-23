@@ -1,19 +1,43 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   FolderIcon,
   ListBulletIcon,
   ExclamationTriangleIcon,
   ClipboardDocumentListIcon,
 } from "@heroicons/react/24/outline";
-// Puedes cambiar los íconos por los que tú uses
-
+import ApiService from "../../../services/api";
+import { useNavigate } from "react-router-dom";
 export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
   const prima = polizaData?.primas ?? polizaData?.PolizaPrima ?? {};
   const cliente = polizaData?.cliente ?? {};
   const poliza = polizaData ?? {};
+  const navigate = useNavigate();
+  const [resumen, setResumen] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  // Puedes adaptar estos nombres según tus propiedades reales
+  const polizaId = polizaData?.polizaId || polizaData?.PolizaId;
+  useEffect(() => {
+    if (!polizaId) return;
+    ObtenerResumen();
+  }, [polizaId]);
 
+  const ObtenerResumen = async () => {
+    setLoading(true);
+    try {
+      debugger;
+      const { data } = await ApiService.get("/Poliza/ObtenerResumen", {
+        polizaId,
+      });
+      debugger;
+
+      setResumen(data);
+    } catch {
+      setResumen(null);
+    }
+    setLoading(false);
+  };
+
+  debugger;
   const handleGuardar = async (e) => {
     e.preventDefault();
     // Confirmación simple (puedes cambiar por sweetalert2 si prefieres)
@@ -22,7 +46,28 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
       onNext(polizaData); // Siguiente paso (pantalla resumen final, etc.)
     }
   };
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl p-6 shadow">
+        <div className="text-center text-lg py-8">Cargando resumen...</div>
+      </div>
+    );
+  }
 
+  if (!resumen) {
+    return (
+      <div className="bg-white rounded-xl p-6 shadow">
+        <div className="text-center text-red-600 py-8">
+          No se pudo cargar el resumen.
+        </div>
+        <div className="flex justify-center mt-4">
+          <button onClick={onBack} className="bg-gray-100 px-4 py-2 rounded">
+            Volver
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <form onSubmit={handleGuardar} className="space-y-8">
       <div className="bg-white rounded-xl p-6 shadow">
@@ -33,25 +78,25 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
             <div>
-              <b>Nro. Poliza</b> {poliza.nroPoliza}
+              <b>Nro. Poliza</b> {resumen.numero}
             </div>
             <div>
-              <b>Compañía</b> {poliza.companiaNombre}
+              <b>Compañía</b> {resumen.companiaNombre}
             </div>
             <div>
-              <b>Ramo</b> {poliza.ramoNombre}
+              <b>Ramo</b> {resumen.ramoNombre}
             </div>
             <div>
-              <b>Producto</b> {poliza.productoNombre}
+              <b>Producto</b> {resumen.nombreProducto}
             </div>
             <div>
-              <b>Contratante</b> {cliente?.razonSocial}
+              <b>Contratante</b> {resumen?.cliente}
             </div>
             <div>
-              <b>Vigencia Inicio</b> {prima.inicioVigencia}
+              <b>Vigencia Inicio</b> {resumen.fechaInicioVigencia}
             </div>
             <div>
-              <b>Vigencia Final</b> {prima.finVigencia}
+              <b>Vigencia Final</b> {resumen.fechaFinVigencia}
             </div>
           </div>
         </div>
@@ -61,23 +106,22 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
           <h2 className="text-md font-semibold mb-2 border-b">Primas</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
             <div>
-              <b>Aviso de cobro</b> {prima.nroDocumento}
+              <b>Aviso de cobro</b> {resumen.avisoCobranza}
             </div>
             <div>
-              <b>Tipo de Prima</b> {prima.tipoNombre ?? poliza.tipoNombre}
+              <b>Tipo de Prima</b> {resumen.tipo}
             </div>
             <div>
-              <b>Forma de Pago</b>{" "}
-              {prima.formaPagoNombre ?? poliza.formaPagoNombre}
+              <b>Forma de Pago</b> {resumen.formaPago}
             </div>
             <div>
-              <b>Prima Neta</b> {prima.primaNeta}
+              <b>Prima Neta</b> {resumen.primaNeta}
             </div>
             <div>
-              <b>Prima Comercial</b> {prima.primaComercial}
+              <b>Prima Comercial</b> {resumen.primaComercial}
             </div>
             <div>
-              <b>Prima Total</b> {prima.primaTotal}
+              <b>Prima Total</b> {resumen.primaTotal}
             </div>
           </div>
         </div>
@@ -88,46 +132,33 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
             type="button"
             className="p-2 rounded-full hover:bg-gray-100"
             title="Ver documentos"
+            onClick={() => navigate(`/documentos/poliza/${polizaId}`)}
           >
             <FolderIcon className="w-6 h-6" />
           </button>
           <button
             type="button"
             className="p-2 rounded-full hover:bg-gray-100"
-            title="Ver listado"
+            title="Extractos"
           >
             <ListBulletIcon className="w-6 h-6" />
           </button>
           <button
             type="button"
             className="p-2 rounded-full hover:bg-gray-100"
-            title="Validaciones"
+            title="Siniestros"
           >
             <ExclamationTriangleIcon className="w-6 h-6" />
-          </button>
-          <button
-            type="button"
-            className="p-2 rounded-full hover:bg-gray-100"
-            title="Resumen"
-          >
-            <ClipboardDocumentListIcon className="w-6 h-6" />
           </button>
         </div>
       </div>
 
       <div className="flex justify-between mt-8">
         <button
-          type="button"
-          className="px-5 py-2 rounded bg-gray-200 hover:bg-gray-300"
-          onClick={onBack}
-        >
-          Anterior
-        </button>
-        <button
           type="submit"
           className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold"
         >
-          Guardar póliza
+          Cerrar
         </button>
       </div>
     </form>
