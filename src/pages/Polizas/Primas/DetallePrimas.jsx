@@ -181,7 +181,9 @@ export default function DetallePrimas() {
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-blue-600"
                         title="Adjuntar documentos"
-                        // onClick={() => ... }
+                        onClick={() =>
+                          navigate(`/documentos/avisos/${a.idPolizaPrima}`)
+                        }
                       >
                         <PaperClipIcon className="w-5 h-5" />
                       </button>

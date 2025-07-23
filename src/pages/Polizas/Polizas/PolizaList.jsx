@@ -12,7 +12,7 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
-
+import Swal from "sweetalert2";
 export default function PolizaList() {
   const navigate = useNavigate();
   const [polizas, setPolizas] = useState([]);
@@ -50,11 +50,33 @@ export default function PolizaList() {
     loadPolizas();
   }, [page, search]);
 
-  const handleDelete = async () => {
-    if (!polizaToDelete) return;
-    await ApiService.delete(`/Poliza/Eliminar/${polizaToDelete.polizaId}`);
-    setDeleteModalOpen(false);
-    loadPolizas();
+  const handleEliminarPoliza = async (idPoliza) => {
+    const result = await Swal.fire({
+      title: "¿Eliminar póliza?",
+      text: "Esta acción no se puede deshacer.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await ApiService.delete(`/Poliza/Eliminar/${idPoliza}`);
+
+        await loadPolizas();
+        Swal.fire(
+          "Eliminado",
+          "La poliza ha sido eliminado correctamente.",
+          "success"
+        );
+      } catch (error) {
+        debugger;
+        Swal.fire("Error", error.response.data.message, "error");
+      }
+    }
   };
 
   const handleView = async (p) => {
@@ -206,9 +228,7 @@ export default function PolizaList() {
                       {/* Documentos */}
                       <button
                         className="relative group p-1 text-blue-600 hover:bg-blue-50 rounded"
-                        onClick={() => {
-                          /* lógica de documentos */
-                        }}
+                        onClick={() => navigate(`/documentos/poliza/${p.id}`)}
                       >
                         <FolderIcon className="w-5 h-5" />
                         <span
@@ -270,10 +290,7 @@ export default function PolizaList() {
                       {/* Eliminar */}
                       <button
                         className="relative group p-1 text-red-600 hover:bg-red-50 rounded"
-                        onClick={() => {
-                          setPolizaToDelete(p);
-                          setDeleteModalOpen(true);
-                        }}
+                        onClick={() => handleEliminarPoliza(p.id)}
                       >
                         <TrashIcon className="w-5 h-5" />
                         <span

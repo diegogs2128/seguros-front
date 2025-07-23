@@ -5,6 +5,7 @@ import PasoStepper from "../../../utils/Stepper";
 import PasoComision from "./PasoComision";
 import PasoPrimas from "./PasoPrimas";
 import PasoCupones from "./PasoCupones";
+import PasoFinal from "./PasoFinal";
 
 const PASOS = [
   { label: "CLIENTE" },
@@ -83,12 +84,22 @@ export default function NuevaPoliza() {
           <PasoCupones
             polizaData={polizaData}
             onNext={(data) => {
-              setPolizaData(data); // Sigue acumulando
+              setPolizaData(data);
               setCuponesData(data);
               setPasoActual(5);
             }}
             onBack={handleBack}
             dataInicial={cuponesData}
+          />
+        )}
+        {pasoActual === 5 && (
+          <PasoFinal
+            clienteData={clienteData}
+            polizaData={polizaData}
+            comisionData={comisionData}
+            primasData={primasData}
+            cuponesData={cuponesData}
+            onBack={handleBack}
           />
         )}
       </div>

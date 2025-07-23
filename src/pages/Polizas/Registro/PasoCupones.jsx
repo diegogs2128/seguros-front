@@ -109,8 +109,6 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
     });
 
     try {
-      debugger;
-
       const data = {
         Numero: polizaData.numero || "",
         Certificado: polizaData.certificado || "",
@@ -173,23 +171,31 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
       };
 
       const response = await ApiService.post("/Poliza/Crear", data);
-
+      debugger;
+      const polizaId = response.data?.id ?? response;
       MySwal.close();
 
-      await MySwal.fire({
-        title: "¡Guardado exitoso!",
-        text: "La póliza se guardó correctamente.",
-        icon: "success",
-        confirmButtonText: "Continuar",
-      });
+      if (polizaId > 0) {
+        await MySwal.fire({
+          title: "¡Guardado exitoso!",
+          text: "La póliza se guardó correctamente.",
+          icon: "success",
+          confirmButtonText: "Continuar",
+        });
 
-      // Ahora sí, pasa al siguiente paso/final (puedes pasar info extra si quieres)
-      onNext({
-        ...polizaData,
-        cupones,
-        importeTotalCupones: totalImporte,
-        // por ejemplo responseId: response.id
-      });
+        onNext({
+          ...polizaData,
+          cupones,
+          importeTotalCupones: totalImporte,
+          polizaId,
+        });
+      } else {
+        await MySwal.fire({
+          title: "Error",
+          text: "No se pudo registrar la póliza.",
+          icon: "error",
+        });
+      }
     } catch (error) {
       MySwal.close();
       await MySwal.fire({

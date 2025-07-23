@@ -13,7 +13,7 @@ import ModalNuevoCupon from "./ModalNuevoCupon";
 import Swal from "sweetalert2";
 
 export default function DetalleCupones() {
-  const { idPoliza, idAviso } = useParams();
+  const { idAviso } = useParams();
   const navigate = useNavigate();
   const [cupones, setCupones] = useState([]);
   const [cabecera, setCabecera] = useState(null);
@@ -72,8 +72,8 @@ export default function DetalleCupones() {
           `/PolizaPrimaCuota/Eliminar/${idPolizaPrimaCuota}`
         );
 
-        await loadCupones();
         Swal.fire("Eliminado", "El cupón ha sido eliminado.", "success");
+        await loadCupones();
       } catch (error) {
         Swal.fire("Error", error.response.data.message, "error");
       }
@@ -219,7 +219,9 @@ export default function DetalleCupones() {
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-blue-600"
                         title="Adjuntar docs"
-                        // onClick={() => ...}
+                        onClick={() =>
+                          navigate(`/documentos/cupon/${c.idPolizaPrimaCuota}`)
+                        }
                       >
                         <PaperClipIcon className="w-5 h-5" />
                       </button>
