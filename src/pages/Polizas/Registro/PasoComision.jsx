@@ -83,7 +83,6 @@ export default function PasoComision({
           Comision: Number(option.label.replace("%", "")),
         });
         await cargarDataInicial();
-        // Buscar la nueva opción por valor
         const nueva = options.find(
           (c) => c.label === `${option.label.replace("%", "")}%`
         );
@@ -107,8 +106,6 @@ export default function PasoComision({
 
   const eliminarSub = (idx) =>
     setSubcomisiones((prev) => prev.filter((_, i) => i !== idx));
-
-  // === Validaciones ===
 
   const comisionActual = (() => {
     if (nuevoMontoComision) return Number(nuevoMontoComision);

@@ -4,11 +4,12 @@ import { buildMenuTree } from "../utils/menuHelpers";
 import SidebarLinkGroup from "./SidebarLinkGroup";
 import { MenuContext } from "../context/MenuContext";
 import { iconMap } from "../utils/iconMap";
+import { AuthContext } from "../context/AuthContext";
 
 function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
   const location = useLocation();
   const { pathname } = location;
-
+  const { user } = useContext(AuthContext);
   const trigger = useRef(null);
   const sidebar = useRef(null);
 
@@ -31,7 +32,9 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
               <a
                 href="#0"
                 className={`block text-gray-800 dark:text-gray-100 truncate transition duration-150 ${
-                  groupActive ? "" : "hover:text-violet-600 dark:hover:text-violet-400"
+                  groupActive
+                    ? ""
+                    : "hover:text-violet-600 dark:hover:text-violet-400"
                 }`}
                 onClick={(e) => {
                   e.preventDefault();
@@ -140,7 +143,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
       <div
         id="sidebar"
         ref={sidebar}
-        className={`flex lg:flex! flex-col absolute z-40 left-0 top-0 lg:static lg:left-auto lg:top-auto lg:translate-x-0 h-[100dvh] overflow-y-scroll lg:overflow-y-auto no-scrollbar w-64 lg:w-20 lg:sidebar-expanded:!w-64 2xl:w-64! shrink-0 bg-gradient-to-b from-white via-gray-50 to-gray-100 dark:from-gray-800 dark:via-gray-900 dark:to-gray-950 p-4 transition-all duration-200 ease-in-out ${
+        className={`flex lg:flex! flex-col absolute z-40 left-0 top-0 lg:static lg:left-auto lg:top-auto lg:translate-x-0 h-[100dvh] overflow-y-scroll lg:overflow-y-auto no-scrollbar w-64 lg:w-20 lg:sidebar-expanded:!w-64 2xl:w-20 2xl:sidebar-expanded:!w-64 shrink-0 bg-gradient-to-b from-white via-gray-50 to-gray-100 dark:from-gray-800 dark:via-gray-900 dark:to-gray-950 p-4 transition-all duration-200 ease-in-out ${
           sidebarOpen ? "translate-x-0" : "-translate-x-64"
         } ${
           variant === "v2"
@@ -169,14 +172,11 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
           </button>
           {/* Logo */}
           <NavLink end to="/" className="block">
-            <svg
-              className="fill-violet-500"
-              xmlns="http://www.w3.org/2000/svg"
-              width={32}
-              height={32}
-            >
-              <path d="M31.956 14.8C31.372 6.92 25.08.628 17.2.044V5.76a9.04 9.04 0 0 0 9.04 9.04h5.716ZM14.8 26.24v5.716C6.92 31.372.63 25.08.044 17.2H5.76a9.04 9.04 0 0 1 9.04 9.04Zm11.44-9.04h5.716c-.584 7.88-6.876 14.172-14.756 14.756V26.24a9.04 9.04 0 0 1 9.04-9.04ZM.044 14.8C.63 6.92 6.92.628 14.8.044V5.76a9.04 9.04 0 0 1-9.04 9.04H.044Z" />
-            </svg>
+            <img
+              src="../../src/images/logo-app.png"
+              width={150}
+              height={150}
+            ></img>
           </NavLink>
         </div>
 
@@ -192,7 +192,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
                 •••
               </span>
               <span className="lg:hidden lg:sidebar-expanded:block 2xl:block">
-                Pages
+                {user.email}
               </span>
             </h3>
             <ul className="mt-3">
