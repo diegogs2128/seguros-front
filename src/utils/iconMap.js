@@ -1,5 +1,5 @@
 import {
-  Squares2X2Icon, // ← para "Ramos"
+  Squares2X2Icon,
   SquaresPlusIcon,
   UsersIcon,
   Cog6ToothIcon,

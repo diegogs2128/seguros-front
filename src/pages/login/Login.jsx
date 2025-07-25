@@ -59,7 +59,7 @@ export default function Login() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2, duration: 0.7 }}
         >
-          <img className="h-12" src="/src/assets/logo.svg" alt="Logo" />
+          <img className="h-12" src="/src/images/logo.png" alt="Logo" />
         </motion.div>
 
         <h1 className="text-2xl font-bold text-slate-800 mb-2 text-center">
@@ -140,7 +140,7 @@ export default function Login() {
 
       {/* Footer */}
       <div className="mt-8 text-xs text-slate-400 absolute bottom-4 w-full text-center z-10">
-        &copy; {new Date().getFullYear()} Nombre de tu empresa.
+        &copy; {new Date().getFullYear()} Mega Corredores de Seguros.
       </div>
     </main>
   );
