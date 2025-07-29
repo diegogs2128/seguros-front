@@ -26,12 +26,16 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
 
     if (hasChildren) {
       return (
-        <SidebarLinkGroup key={node.opcionId} activecondition={groupActive}>
+        <SidebarLinkGroup
+          key={node.opcionId}
+          activecondition={groupActive}
+          level={level}
+        >
           {(handleClick, open) => (
             <>
               <a
                 href="#0"
-                className={`block text-gray-800 dark:text-gray-100 truncate transition duration-150 ${
+                className={`block text-gray-800 dark:text-gray-100 whitespace-normal break-words transition duration-150 ${
                   groupActive
                     ? ""
                     : "hover:text-violet-600 dark:hover:text-violet-400"
@@ -60,7 +64,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
                 </div>
               </a>
               <div className="lg:hidden lg:sidebar-expanded:block 2xl:block">
-                <ul className={`pl-8 mt-1 ${!open && "hidden"}`}>
+                <ul className={`mt-1 ${!open && "hidden"}`}>
                   {node.children.map((child) =>
                     renderMenuNode(child, level + 1)
                   )}
@@ -77,7 +81,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
             end
             to={node.ruta}
             className={({ isActive }) =>
-              "block transition duration-150 truncate " +
+              "whitespace-normal break-words transition duration-150 " +
               (isActive
                 ? "text-violet-500"
                 : "text-gray-500/90 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400")

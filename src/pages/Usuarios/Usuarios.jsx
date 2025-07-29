@@ -131,9 +131,6 @@ export default function Usuarios() {
                 Nombres
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                Apellido
-              </th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                 Documento
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
@@ -141,6 +138,9 @@ export default function Usuarios() {
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                 Rol
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                Teléfono
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                 Estado
@@ -172,8 +172,8 @@ export default function Usuarios() {
                   </td>
                   <td className="px-4 py-2">{user.documento}</td>
                   <td className="px-4 py-2">{user.email}</td>
-                  <td className="px-4 py-2">{user.telefono}</td>
                   <td className="px-4 py-2">{user.rolNombre}</td>
+                  <td className="px-4 py-2">{user.telefono}</td>
                   <td className="px-4 py-2">
                     <span
                       className={`inline-block px-2 py-1 text-xs rounded-full font-semibold ${
