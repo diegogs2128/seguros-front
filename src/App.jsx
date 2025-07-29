@@ -23,6 +23,7 @@ import PolizaList from "./pages/Polizas/Polizas/PolizaList";
 import DetallePrimas from "./pages/Polizas/Primas/DetallePrimas";
 import DetalleCupones from "./pages/Polizas/Primas/DetalleCupones";
 import Documentos from "./pages/Documentos/Documentos";
+import PreliquidacionComision from "./pages/PreliquidacionComision/PreliquidacionComision";
 
 function App() {
   const location = useLocation();
@@ -68,6 +69,10 @@ function App() {
           element={<Documentos />}
         />
         <Route path="/poliza/lista" element={<PolizaList />} />
+        <Route
+          path="/preliquidacion/lista"
+          element={<PreliquidacionComision />}
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
