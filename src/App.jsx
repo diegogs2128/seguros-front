@@ -24,6 +24,7 @@ import DetallePrimas from "./pages/Polizas/Primas/DetallePrimas";
 import DetalleCupones from "./pages/Polizas/Primas/DetalleCupones";
 import Documentos from "./pages/Documentos/Documentos";
 import PreliquidacionComision from "./pages/PreliquidacionComision/PreliquidacionComision";
+import DetalleAvisos from "./pages/PreliquidacionComision/DetalleAvisos";
 
 function App() {
   const location = useLocation();
@@ -73,6 +74,7 @@ function App() {
           path="/preliquidacion/lista"
           element={<PreliquidacionComision />}
         />
+        <Route path="/preliquidacion/:id/avisos" element={<DetalleAvisos />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>

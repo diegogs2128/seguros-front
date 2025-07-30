@@ -1,9 +1,14 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import ApiService from "../../services/api";
 import CreateModal from "./Create";
 import EditModal from "./Edit";
 import DeleteModal from "./Delete";
-import { PencilSquareIcon, TrashIcon } from "@heroicons/react/24/outline";
+import {
+  PencilSquareIcon,
+  TrashIcon,
+  DocumentPlusIcon,
+} from "@heroicons/react/24/outline";
 
 export default function PreliquidacionComision() {
   const [rows, setRows] = useState([]);
@@ -12,7 +17,7 @@ export default function PreliquidacionComision() {
   const [pageSize] = useState(10);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-
+  const navigate = useNavigate();
   const [createOpen, setCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [selectedRow, setSelectedRow] = useState(null);
@@ -150,6 +155,15 @@ export default function PreliquidacionComision() {
                       }}
                     >
                       <PencilSquareIcon className="w-5 h-5" />
+                    </button>
+                    <button
+                      className="p-1 rounded hover:bg-emerald-100 text-emerald-600"
+                      title="Avisos de cobranzas"
+                      onClick={() =>
+                        navigate(`/preliquidacion/${row.id}/avisos`)
+                      }
+                    >
+                      <DocumentPlusIcon className="w-5 h-5" />
                     </button>
                     <button
                       className="p-1 rounded hover:bg-red-100 text-red-500"
