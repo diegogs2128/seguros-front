@@ -32,9 +32,12 @@ export default function DetalleAvisos() {
   const loadAvisos = async () => {
     setLoading(true);
     try {
-      const { data } = await ApiService.get("/AvisoCobranza/Obtener", {
-        search,
-      });
+      const { data } = await ApiService.get(
+        "/PolizaPrima/ObtenerPrimasDetalleLiquidacion",
+        {
+          search,
+        }
+      );
       setAvisos(data || []);
     } catch {
       setAvisos([]);
@@ -198,7 +201,12 @@ export default function DetalleAvisos() {
                   <tr>
                     <th className="px-4 py-2"></th>
                     <th className="px-4 py-2 text-left">Aviso</th>
-                    <th className="px-4 py-2 text-left">Cliente</th>
+                    <th className="px-4 py-2 text-left">Póliza</th>
+                    <th className="px-4 py-2 text-left">Moneda</th>
+                    <th className="px-4 py-2 text-left">Importe Neto</th>
+                    <th className="px-4 py-2 text-left">% Comisión</th>
+                    <th className="px-4 py-2 text-left">Monto Comisión</th>
+                    <th className="px-4 py-2 text-left">Inicio Vigencia</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -216,22 +224,32 @@ export default function DetalleAvisos() {
                     </tr>
                   ) : (
                     avisos.map((a) => (
-                      <tr key={a.id} className="border-b last:border-0">
+                      <tr
+                        key={a.idPolizaPrima}
+                        className="border-b last:border-0"
+                      >
                         <td className="px-4 py-2">
                           <input
                             type="checkbox"
-                            checked={selected.includes(a.id)}
+                            checked={selected.includes(a.idPolizaPrima)}
                             onChange={(e) => {
                               if (e.target.checked) {
-                                setSelected([...selected, a.id]);
+                                setSelected([...selected, a.idPolizaPrima]);
                               } else {
-                                setSelected(selected.filter((i) => i !== a.id));
+                                setSelected(
+                                  selected.filter((i) => i !== a.idPolizaPrima)
+                                );
                               }
                             }}
                           />
                         </td>
+                        <td className="px-4 py-2">{a.avisoCobranza}</td>
                         <td className="px-4 py-2">{a.numero}</td>
-                        <td className="px-4 py-2">{a.cliente}</td>
+                        <td className="px-4 py-2">{a.moneda}</td>
+                        <td className="px-4 py-2">{a.primaNeta}</td>
+                        <td className="px-4 py-2">{a.porcentajeComision}</td>
+                        <td className="px-4 py-2">{a.importeComision}</td>
+                        <td className="px-4 py-2">{a.inicioVigencia}</td>
                       </tr>
                     ))
                   )}
