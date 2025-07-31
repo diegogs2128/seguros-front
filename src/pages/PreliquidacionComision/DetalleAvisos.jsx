@@ -6,47 +6,27 @@ import {
   PlusCircleIcon,
   TrashIcon,
 } from "@heroicons/react/24/outline";
+import AvisosModal from "./AvisosModal";
 
 export default function DetalleAvisos() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [openManual, setOpenManual] = useState(false);
-  const [avisos, setAvisos] = useState([]);
-  const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [selected, setSelected] = useState([]);
   const [file, setFile] = useState(null);
   const [detalles, setDetalles] = useState([]);
   const [loadingDetalles, setLoadingDetalles] = useState(false);
-
-  useEffect(() => {
-    if (openManual) {
-      loadAvisos();
-    }
-  }, [openManual, search]);
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     loadDetalles();
-  }, [id]);
-
-  const loadAvisos = async () => {
-    setLoading(true);
-    try {
-      const { data } = await ApiService.get(
-        "/PolizaPrima/ObtenerPrimasDetalleLiquidacion",
-        {
-          search,
-        }
-      );
-      setAvisos(data || []);
-    } catch {
-      setAvisos([]);
-    }
-    setLoading(false);
-  };
+  }, [search, page, id]);
 
   const handleAgregarAvisos = async () => {
     try {
+      debugger;
       await ApiService.post("/PreliquidacionComision/AgregarAvisos", {
         preliquidacionId: id,
         avisos: selected,
@@ -79,11 +59,10 @@ export default function DetalleAvisos() {
     setLoadingDetalles(true);
     try {
       const { data } = await ApiService.get(
-        "/PreliquidacionComision/ObtenerAvisos",
-        {
-          id,
-        }
+        "/PreliquidacionAviso/ObtenerAvisosPorIdLiquidacion",
+        { id, page, pageSize, search }
       );
+      debugger;
       setDetalles(data || []);
     } catch {
       setDetalles([]);
@@ -178,101 +157,11 @@ export default function DetalleAvisos() {
         </table>
       </div>
 
-      {openManual && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl p-6 relative">
-            <button
-              className="absolute top-4 right-4"
-              onClick={() => setOpenManual(false)}
-            >
-              ×
-            </button>
-            <h3 className="text-lg font-bold mb-4">Seleccionar Avisos</h3>
-            <input
-              type="text"
-              className="form-input w-full mb-4"
-              placeholder="Buscar aviso..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            <div className="overflow-auto max-h-96">
-              <table className="min-w-full text-sm">
-                <thead className="bg-slate-100">
-                  <tr>
-                    <th className="px-4 py-2"></th>
-                    <th className="px-4 py-2 text-left">Aviso</th>
-                    <th className="px-4 py-2 text-left">Póliza</th>
-                    <th className="px-4 py-2 text-left">Moneda</th>
-                    <th className="px-4 py-2 text-left">Importe Neto</th>
-                    <th className="px-4 py-2 text-left">% Comisión</th>
-                    <th className="px-4 py-2 text-left">Monto Comisión</th>
-                    <th className="px-4 py-2 text-left">Inicio Vigencia</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan={3} className="text-center py-4">
-                        Cargando...
-                      </td>
-                    </tr>
-                  ) : avisos.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="text-center py-4">
-                        Sin resultados
-                      </td>
-                    </tr>
-                  ) : (
-                    avisos.map((a) => (
-                      <tr
-                        key={a.idPolizaPrima}
-                        className="border-b last:border-0"
-                      >
-                        <td className="px-4 py-2">
-                          <input
-                            type="checkbox"
-                            checked={selected.includes(a.idPolizaPrima)}
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setSelected([...selected, a.idPolizaPrima]);
-                              } else {
-                                setSelected(
-                                  selected.filter((i) => i !== a.idPolizaPrima)
-                                );
-                              }
-                            }}
-                          />
-                        </td>
-                        <td className="px-4 py-2">{a.avisoCobranza}</td>
-                        <td className="px-4 py-2">{a.numero}</td>
-                        <td className="px-4 py-2">{a.moneda}</td>
-                        <td className="px-4 py-2">{a.primaNeta}</td>
-                        <td className="px-4 py-2">{a.porcentajeComision}</td>
-                        <td className="px-4 py-2">{a.importeComision}</td>
-                        <td className="px-4 py-2">{a.inicioVigencia}</td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div className="flex justify-end gap-3 mt-4">
-              <button
-                className="bg-gray-100 px-6 py-2 rounded"
-                onClick={() => setOpenManual(false)}
-              >
-                Cancelar
-              </button>
-              <button
-                className="bg-blue-600 text-white px-6 py-2 rounded font-semibold"
-                onClick={handleAgregarAvisos}
-              >
-                Agregar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <AvisosModal
+        open={openManual}
+        onClose={() => setOpenManual(false)}
+        onAdd={handleAgregarAvisos}
+      />
     </div>
   );
 }
