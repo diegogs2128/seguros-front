@@ -84,15 +84,14 @@ export default function RegistroPdf() {
 
   const handleDataChange = (e) => {
     const { name, value } = e.target;
-    const parsed =
-      value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+
     setPolizaData((d) => ({ ...d, [name]: parsed }));
   };
 
   const handleNestedChange = (section, e) => {
     const { name, value } = e.target;
-    const parsed =
-      value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
     setPolizaData((d) => ({
       ...d,
       [section]: { ...d[section], [name]: parsed },
@@ -101,8 +100,8 @@ export default function RegistroPdf() {
 
   const handleArrayChange = (section, index, e) => {
     const { name, value } = e.target;
-    const parsed =
-      value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+
     setPolizaData((d) => {
       const arr = d[section].map((item, i) =>
         i === index ? { ...item, [name]: parsed } : item
@@ -126,11 +125,11 @@ export default function RegistroPdf() {
       data.append("IdPolizaEstado", form.polizaEstadoId);
       data.append("IdCiudad", form.ciudadId);
       data.append("Archivo", form.archivo);
-
-      const res = await ApiService.post("/PolizaAnalisis/Procesar", data, {
+      const res = await ApiService.post("/Poliza/ProcesarPdf", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setPolizaData(res.data ?? null);
+      setPolizaData(res.data?.data ?? null);
+
     } catch (err) {
       Swal.fire(
         "Error",
@@ -166,7 +165,9 @@ export default function RegistroPdf() {
   };
 
   return (
-    <div className="max-w-3x12 mx-auto bg-white rounded-2xl p-8 shadow">
+
+    <div className="max-w-3xl2 mx-auto bg-white rounded-2xl p-8 shadow">
+
       <h1 className="text-2xl font-bold mb-6">Registro de Póliza desde PDF</h1>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -274,10 +275,16 @@ export default function RegistroPdf() {
           <h2 className="text-xl font-semibold">Datos detectados</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {Object.entries(polizaData)
-              .filter(([, v]) => typeof v !== "object")
+              .filter(
+                ([k, v]) =>
+                  typeof v !== "object" && !k.toLowerCase().startsWith("id")
+              )
               .map(([k, v]) => (
                 <div key={k}>
-                  <label className="block text-sm font-medium mb-1">{k}</label>
+                  <label className="block text-sm font-medium mb-1">
+                    {k}
+                  </label>
+
                   <input
                     name={k}
                     value={v ?? ""}
@@ -294,30 +301,36 @@ export default function RegistroPdf() {
                 Poliza Colaborador
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(polizaData.polizaColaborador).map(([k, v]) => (
-                  <div key={k}>
-                    <label className="block text-sm font-medium mb-1">
-                      {k}
-                    </label>
-                    <input
-                      name={k}
-                      value={v ?? ""}
-                      onChange={(e) =>
-                        handleNestedChange("polizaColaborador", e)
-                      }
-                      className="form-input w-full"
-                    />
-                  </div>
-                ))}
+                {Object.entries(polizaData.polizaColaborador)
+                  .filter(([k]) => !k.toLowerCase().startsWith("id"))
+                  .map(([k, v]) => (
+                    <div key={k}>
+                      <label className="block text-sm font-medium mb-1">
+                        {k}
+                      </label>
+                      <input
+                        name={k}
+                        value={v ?? ""}
+                        onChange={(e) => handleNestedChange("polizaColaborador", e)}
+                        className="form-input w-full"
+                      />
+                    </div>
+                  )
+                )}
+
               </div>
             </div>
           )}
 
           {polizaData.polizaComision && (
             <div>
-              <h3 className="text-lg font-medium mt-6 mb-2">Poliza Comision</h3>
+              <h3 className="text-lg font-medium mt-6 mb-2">
+                Poliza Comision
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(polizaData.polizaComision).map(([k, v]) => (
+                {Object.entries(polizaData.polizaComision)
+                  .filter(([k]) => !k.toLowerCase().startsWith("id"))
+                  .map(([k, v]) => (
                   <div key={k}>
                     <label className="block text-sm font-medium mb-1">
                       {k}
@@ -338,7 +351,11 @@ export default function RegistroPdf() {
             <div>
               <h3 className="text-lg font-medium mt-6 mb-2">Poliza Prima</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(polizaData.polizaPrima).map(([k, v]) => (
+
+                {Object.entries(polizaData.polizaPrima)
+                  .filter(([k]) => !k.toLowerCase().startsWith("id"))
+                  .map(([k, v]) => (
+
                   <div key={k}>
                     <label className="block text-sm font-medium mb-1">
                       {k}
@@ -364,28 +381,34 @@ export default function RegistroPdf() {
                 <table className="min-w-full text-xs border">
                   <thead>
                     <tr>
-                      {Object.keys(polizaData.polizaPrimaCuotas[0]).map((h) => (
-                        <th key={h} className="border px-2 py-1">
-                          {h}
-                        </th>
-                      ))}
+                      {Object.keys(polizaData.polizaPrimaCuotas[0])
+                        .filter((h) => !h.toLowerCase().startsWith("id"))
+                        .map((h) => (
+                          <th key={h} className="border px-2 py-1">
+                            {h}
+                          </th>
+                        ))}
+
                     </tr>
                   </thead>
                   <tbody>
                     {polizaData.polizaPrimaCuotas.map((row, i) => (
                       <tr key={i}>
-                        {Object.entries(row).map(([k, v]) => (
-                          <td key={k} className="border px-2 py-1">
-                            <input
-                              name={k}
-                              value={v ?? ""}
-                              onChange={(e) =>
-                                handleArrayChange("polizaPrimaCuotas", i, e)
-                              }
-                              className="form-input w-full"
-                            />
-                          </td>
-                        ))}
+                        {Object.entries(row)
+                          .filter(([k]) => !k.toLowerCase().startsWith("id"))
+                          .map(([k, v]) => (
+                            <td key={k} className="border px-2 py-1">
+                              <input
+                                name={k}
+                                value={v ?? ""}
+                                onChange={(e) =>
+                                  handleArrayChange("polizaPrimaCuotas", i, e)
+                                }
+                                className="form-input w-full"
+                              />
+                            </td>
+                          ))}
+
                       </tr>
                     ))}
                   </tbody>
@@ -401,28 +424,33 @@ export default function RegistroPdf() {
                 <table className="min-w-full text-xs border">
                   <thead>
                     <tr>
-                      {Object.keys(polizaData.listaUnidades[0]).map((h) => (
-                        <th key={h} className="border px-2 py-1">
-                          {h}
-                        </th>
-                      ))}
+                      {Object.keys(polizaData.listaUnidades[0])
+                        .filter((h) => !h.toLowerCase().startsWith("id"))
+                        .map((h) => (
+                          <th key={h} className="border px-2 py-1">
+                            {h}
+                          </th>
+                        ))}
+
                     </tr>
                   </thead>
                   <tbody>
                     {polizaData.listaUnidades.map((row, i) => (
                       <tr key={i}>
-                        {Object.entries(row).map(([k, v]) => (
-                          <td key={k} className="border px-2 py-1">
-                            <input
-                              name={k}
-                              value={v ?? ""}
-                              onChange={(e) =>
-                                handleArrayChange("listaUnidades", i, e)
-                              }
-                              className="form-input w-full"
-                            />
-                          </td>
-                        ))}
+                        {Object.entries(row)
+                          .filter(([k]) => !k.toLowerCase().startsWith("id"))
+                          .map(([k, v]) => (
+                            <td key={k} className="border px-2 py-1">
+                              <input
+                                name={k}
+                                value={v ?? ""}
+                                onChange={(e) =>
+                                  handleArrayChange("listaUnidades", i, e)
+                                }
+                                className="form-input w-full"
+                              />
+                            </td>
+                          ))}
                       </tr>
                     ))}
                   </tbody>
@@ -436,7 +464,9 @@ export default function RegistroPdf() {
               type="button"
               onClick={handleRegister}
               className="btn bg-green-600 hover:bg-green-700 text-white"
-              disabled={loading}>
+              disabled={loading}
+            >
+
               {loading ? "Registrando..." : "Registrar póliza"}
             </button>
           </div>
