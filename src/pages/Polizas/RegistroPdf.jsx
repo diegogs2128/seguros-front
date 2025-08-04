@@ -84,13 +84,15 @@ export default function RegistroPdf() {
 
   const handleDataChange = (e) => {
     const { name, value } = e.target;
-    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    const parsed =
+      value === "" ? null : isNaN(Number(value)) ? value : Number(value);
     setPolizaData((d) => ({ ...d, [name]: parsed }));
   };
 
   const handleNestedChange = (section, e) => {
     const { name, value } = e.target;
-    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    const parsed =
+      value === "" ? null : isNaN(Number(value)) ? value : Number(value);
     setPolizaData((d) => ({
       ...d,
       [section]: { ...d[section], [name]: parsed },
@@ -99,7 +101,8 @@ export default function RegistroPdf() {
 
   const handleArrayChange = (section, index, e) => {
     const { name, value } = e.target;
-    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    const parsed =
+      value === "" ? null : isNaN(Number(value)) ? value : Number(value);
     setPolizaData((d) => {
       const arr = d[section].map((item, i) =>
         i === index ? { ...item, [name]: parsed } : item
@@ -124,11 +127,10 @@ export default function RegistroPdf() {
       data.append("IdCiudad", form.ciudadId);
       data.append("Archivo", form.archivo);
 
-      const res = await ApiService.post("/Poliza/ProcesarPdf", data, {
+      const res = await ApiService.post("/PolizaAnalisis/Procesar", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setPolizaData(res.data ?? null);
-
     } catch (err) {
       Swal.fire(
         "Error",
@@ -164,7 +166,7 @@ export default function RegistroPdf() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto bg-white rounded-2xl p-8 shadow">
+    <div className="max-w-3x12 mx-auto bg-white rounded-2xl p-8 shadow">
       <h1 className="text-2xl font-bold mb-6">Registro de Póliza desde PDF</h1>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -275,9 +277,7 @@ export default function RegistroPdf() {
               .filter(([, v]) => typeof v !== "object")
               .map(([k, v]) => (
                 <div key={k}>
-                  <label className="block text-sm font-medium mb-1">
-                    {k}
-                  </label>
+                  <label className="block text-sm font-medium mb-1">{k}</label>
                   <input
                     name={k}
                     value={v ?? ""}
@@ -294,30 +294,28 @@ export default function RegistroPdf() {
                 Poliza Colaborador
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(polizaData.polizaColaborador).map(
-                  ([k, v]) => (
-                    <div key={k}>
-                      <label className="block text-sm font-medium mb-1">
-                        {k}
-                      </label>
-                      <input
-                        name={k}
-                        value={v ?? ""}
-                        onChange={(e) => handleNestedChange("polizaColaborador", e)}
-                        className="form-input w-full"
-                      />
-                    </div>
-                  )
-                )}
+                {Object.entries(polizaData.polizaColaborador).map(([k, v]) => (
+                  <div key={k}>
+                    <label className="block text-sm font-medium mb-1">
+                      {k}
+                    </label>
+                    <input
+                      name={k}
+                      value={v ?? ""}
+                      onChange={(e) =>
+                        handleNestedChange("polizaColaborador", e)
+                      }
+                      className="form-input w-full"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           )}
 
           {polizaData.polizaComision && (
             <div>
-              <h3 className="text-lg font-medium mt-6 mb-2">
-                Poliza Comision
-              </h3>
+              <h3 className="text-lg font-medium mt-6 mb-2">Poliza Comision</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {Object.entries(polizaData.polizaComision).map(([k, v]) => (
                   <div key={k}>
@@ -438,9 +436,7 @@ export default function RegistroPdf() {
               type="button"
               onClick={handleRegister}
               className="btn bg-green-600 hover:bg-green-700 text-white"
-
-              disabled={loading}
-            >
+              disabled={loading}>
               {loading ? "Registrando..." : "Registrar póliza"}
             </button>
           </div>
