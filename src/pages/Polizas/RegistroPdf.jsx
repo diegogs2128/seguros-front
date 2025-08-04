@@ -10,7 +10,8 @@ export default function RegistroPdf() {
   const [ciudades, setCiudades] = useState([]);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [jsonText, setJsonText] = useState("");
+  const [polizaData, setPolizaData] = useState(null);
+
   const [form, setForm] = useState({
     ejecutivoId: "",
     companiaId: "",
@@ -81,6 +82,32 @@ export default function RegistroPdf() {
     setForm((f) => ({ ...f, archivo: e.target.files[0] }));
   };
 
+  const handleDataChange = (e) => {
+    const { name, value } = e.target;
+    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    setPolizaData((d) => ({ ...d, [name]: parsed }));
+  };
+
+  const handleNestedChange = (section, e) => {
+    const { name, value } = e.target;
+    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    setPolizaData((d) => ({
+      ...d,
+      [section]: { ...d[section], [name]: parsed },
+    }));
+  };
+
+  const handleArrayChange = (section, index, e) => {
+    const { name, value } = e.target;
+    const parsed = value === "" ? null : isNaN(Number(value)) ? value : Number(value);
+    setPolizaData((d) => {
+      const arr = d[section].map((item, i) =>
+        i === index ? { ...item, [name]: parsed } : item
+      );
+      return { ...d, [section]: arr };
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.archivo) {
@@ -96,11 +123,12 @@ export default function RegistroPdf() {
       data.append("IdPolizaEstado", form.polizaEstadoId);
       data.append("IdCiudad", form.ciudadId);
       data.append("Archivo", form.archivo);
-      const res = await ApiService.post("/PolizaAnalisis/Procesar", data, {
+
+      const res = await ApiService.post("/Poliza/ProcesarPdf", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      debugger;
-      setJsonText(JSON.stringify(res.data));
+      setPolizaData(res.data ?? null);
+
     } catch (err) {
       Swal.fire(
         "Error",
@@ -114,10 +142,9 @@ export default function RegistroPdf() {
   const handleRegister = async () => {
     try {
       setLoading(true);
-      const payload = JSON.parse(jsonText || "{}");
-      await ApiService.post("/Poliza/Crear", payload);
+      await ApiService.post("/Poliza/Crear", polizaData);
       Swal.fire("Éxito", "Póliza registrada correctamente", "success");
-      setJsonText("");
+      setPolizaData(null);
       setForm({
         ejecutivoId: "",
         companiaId: "",
@@ -137,7 +164,7 @@ export default function RegistroPdf() {
   };
 
   return (
-    <div className="max-w-3xl2 mx-auto bg-white rounded-2xl p-8 shadow">
+    <div className="max-w-3xl mx-auto bg-white rounded-2xl p-8 shadow">
       <h1 className="text-2xl font-bold mb-6">Registro de Póliza desde PDF</h1>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -240,22 +267,180 @@ export default function RegistroPdf() {
           </button>
         </div>
       </form>
-      {jsonText && (
-        <div className="mt-8">
-          <label className="block text-sm font-medium mb-1">
-            Datos detectados
-          </label>
-          <textarea
-            className="w-full h-64 font-mono text-xs border rounded p-2"
-            value={jsonText}
-            onChange={(e) => setJsonText(e.target.value)}
-          />
-          <div className="text-right mt-4">
+      {polizaData && (
+        <div className="mt-8 space-y-6">
+          <h2 className="text-xl font-semibold">Datos detectados</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {Object.entries(polizaData)
+              .filter(([, v]) => typeof v !== "object")
+              .map(([k, v]) => (
+                <div key={k}>
+                  <label className="block text-sm font-medium mb-1">
+                    {k}
+                  </label>
+                  <input
+                    name={k}
+                    value={v ?? ""}
+                    onChange={handleDataChange}
+                    className="form-input w-full"
+                  />
+                </div>
+              ))}
+          </div>
+
+          {polizaData.polizaColaborador && (
+            <div>
+              <h3 className="text-lg font-medium mt-6 mb-2">
+                Poliza Colaborador
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(polizaData.polizaColaborador).map(
+                  ([k, v]) => (
+                    <div key={k}>
+                      <label className="block text-sm font-medium mb-1">
+                        {k}
+                      </label>
+                      <input
+                        name={k}
+                        value={v ?? ""}
+                        onChange={(e) => handleNestedChange("polizaColaborador", e)}
+                        className="form-input w-full"
+                      />
+                    </div>
+                  )
+                )}
+              </div>
+            </div>
+          )}
+
+          {polizaData.polizaComision && (
+            <div>
+              <h3 className="text-lg font-medium mt-6 mb-2">
+                Poliza Comision
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(polizaData.polizaComision).map(([k, v]) => (
+                  <div key={k}>
+                    <label className="block text-sm font-medium mb-1">
+                      {k}
+                    </label>
+                    <input
+                      name={k}
+                      value={v ?? ""}
+                      onChange={(e) => handleNestedChange("polizaComision", e)}
+                      className="form-input w-full"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {polizaData.polizaPrima && (
+            <div>
+              <h3 className="text-lg font-medium mt-6 mb-2">Poliza Prima</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {Object.entries(polizaData.polizaPrima).map(([k, v]) => (
+                  <div key={k}>
+                    <label className="block text-sm font-medium mb-1">
+                      {k}
+                    </label>
+                    <input
+                      name={k}
+                      value={v ?? ""}
+                      onChange={(e) => handleNestedChange("polizaPrima", e)}
+                      className="form-input w-full"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {polizaData.polizaPrimaCuotas?.length > 0 && (
+            <div>
+              <h3 className="text-lg font-medium mt-6 mb-2">
+                Poliza Prima Cuotas
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-xs border">
+                  <thead>
+                    <tr>
+                      {Object.keys(polizaData.polizaPrimaCuotas[0]).map((h) => (
+                        <th key={h} className="border px-2 py-1">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {polizaData.polizaPrimaCuotas.map((row, i) => (
+                      <tr key={i}>
+                        {Object.entries(row).map(([k, v]) => (
+                          <td key={k} className="border px-2 py-1">
+                            <input
+                              name={k}
+                              value={v ?? ""}
+                              onChange={(e) =>
+                                handleArrayChange("polizaPrimaCuotas", i, e)
+                              }
+                              className="form-input w-full"
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {polizaData.listaUnidades?.length > 0 && (
+            <div>
+              <h3 className="text-lg font-medium mt-6 mb-2">Unidades</h3>
+              <div className="overflow-x-auto">
+                <table className="min-w-full text-xs border">
+                  <thead>
+                    <tr>
+                      {Object.keys(polizaData.listaUnidades[0]).map((h) => (
+                        <th key={h} className="border px-2 py-1">
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {polizaData.listaUnidades.map((row, i) => (
+                      <tr key={i}>
+                        {Object.entries(row).map(([k, v]) => (
+                          <td key={k} className="border px-2 py-1">
+                            <input
+                              name={k}
+                              value={v ?? ""}
+                              onChange={(e) =>
+                                handleArrayChange("listaUnidades", i, e)
+                              }
+                              className="form-input w-full"
+                            />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          <div className="text-right">
             <button
               type="button"
               onClick={handleRegister}
               className="btn bg-green-600 hover:bg-green-700 text-white"
-              disabled={loading}>
+
+              disabled={loading}
+            >
               {loading ? "Registrando..." : "Registrar póliza"}
             </button>
           </div>
