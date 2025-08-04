@@ -35,9 +35,15 @@ export default function RegistroPdf() {
         setDataList(resProductos.data || []);
         const uniqueComp = Array.from(
           new Map(
-            (resProductos.data || []).map((d) => [d.idCompania, d.companiaNombre])
+            (resProductos.data || []).map((d) => [
+              d.idCompania,
+              d.companiaNombre,
+            ])
           ).entries()
-        ).map(([idCompania, companiaNombre]) => ({ idCompania, companiaNombre }));
+        ).map(([idCompania, companiaNombre]) => ({
+          idCompania,
+          companiaNombre,
+        }));
         setCompanias(uniqueComp);
       } catch {
         setEjecutivos([]);
@@ -56,9 +62,7 @@ export default function RegistroPdf() {
         (d) => d.idCompania === +form.companiaId
       );
       const prods = Array.from(
-        new Map(
-          filtered.map((p) => [p.idProducto, p.nombreProducto])
-        ).entries()
+        new Map(filtered.map((p) => [p.idProducto, p.nombreProducto])).entries()
       ).map(([idProducto, nombreProducto]) => ({ idProducto, nombreProducto }));
       setProductos(prods);
     } else {
@@ -114,7 +118,7 @@ export default function RegistroPdf() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto bg-white rounded-2xl p-8 shadow">
+    <div className="max-w-3xl2 mx-auto bg-white rounded-2xl p-8 shadow">
       <h1 className="text-2xl font-bold mb-6">Registro de Póliza desde PDF</h1>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -124,8 +128,7 @@ export default function RegistroPdf() {
               name="ejecutivoId"
               value={form.ejecutivoId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione...</option>
               {ejecutivos.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -140,8 +143,7 @@ export default function RegistroPdf() {
               name="companiaId"
               value={form.companiaId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione...</option>
               {companias.map((c) => (
                 <option key={c.idCompania} value={c.idCompania}>
@@ -157,8 +159,7 @@ export default function RegistroPdf() {
               value={form.productoId}
               onChange={handleChange}
               className="form-select w-full"
-              disabled={!productos.length}
-            >
+              disabled={!productos.length}>
               <option value="">Seleccione...</option>
               {productos.map((p) => (
                 <option key={p.idProducto} value={p.idProducto}>
@@ -168,13 +169,14 @@ export default function RegistroPdf() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Estado Póliza</label>
+            <label className="block text-sm font-medium mb-1">
+              Estado Póliza
+            </label>
             <select
               name="polizaEstadoId"
               value={form.polizaEstadoId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione...</option>
               {estados.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -189,8 +191,7 @@ export default function RegistroPdf() {
               name="ciudadId"
               value={form.ciudadId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione...</option>
               {ciudades.map((c) => (
                 <option key={c.departamentoId} value={c.departamentoId}>
@@ -200,7 +201,9 @@ export default function RegistroPdf() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Archivo PDF</label>
+            <label className="block text-sm font-medium mb-1">
+              Archivo PDF
+            </label>
             <input
               type="file"
               accept="application/pdf"
@@ -213,8 +216,7 @@ export default function RegistroPdf() {
           <button
             type="submit"
             className="btn bg-blue-600 hover:bg-blue-700 text-white"
-            disabled={loading}
-          >
+            disabled={loading}>
             {loading ? "Enviando..." : "Enviar"}
           </button>
         </div>
@@ -222,4 +224,3 @@ export default function RegistroPdf() {
     </div>
   );
 }
-
