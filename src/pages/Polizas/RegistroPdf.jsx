@@ -11,6 +11,7 @@ export default function RegistroPdf() {
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(false);
   const [polizaData, setPolizaData] = useState(null);
+
   const [form, setForm] = useState({
     ejecutivoId: "",
     companiaId: "",
@@ -122,10 +123,12 @@ export default function RegistroPdf() {
       data.append("IdPolizaEstado", form.polizaEstadoId);
       data.append("IdCiudad", form.ciudadId);
       data.append("Archivo", form.archivo);
+
       const res = await ApiService.post("/Poliza/ProcesarPdf", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setPolizaData(res.data?.data ?? null);
+      setPolizaData(res.data ?? null);
+
     } catch (err) {
       Swal.fire(
         "Error",
@@ -435,6 +438,7 @@ export default function RegistroPdf() {
               type="button"
               onClick={handleRegister}
               className="btn bg-green-600 hover:bg-green-700 text-white"
+
               disabled={loading}
             >
               {loading ? "Registrando..." : "Registrar póliza"}
