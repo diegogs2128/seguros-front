@@ -10,6 +10,7 @@ export default function RegistroPdf() {
   const [ciudades, setCiudades] = useState([]);
   const [dataList, setDataList] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [jsonText, setJsonText] = useState("");
   const [form, setForm] = useState({
     ejecutivoId: "",
     companiaId: "",
@@ -95,10 +96,27 @@ export default function RegistroPdf() {
       data.append("IdPolizaEstado", form.polizaEstadoId);
       data.append("IdCiudad", form.ciudadId);
       data.append("Archivo", form.archivo);
-      await ApiService.post("/Poliza/RegistrarDesdePdf", data, {
+      const res = await ApiService.post("/Poliza/ProcesarPdf", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+      setJsonText(JSON.stringify(res.data?.data ?? {}, null, 2));
+    } catch (err) {
+      Swal.fire(
+        "Error",
+        err.response?.data?.message || "No se pudo procesar el archivo",
+        "error"
+      );
+    }
+    setLoading(false);
+  };
+
+  const handleRegister = async () => {
+    try {
+      setLoading(true);
+      const payload = JSON.parse(jsonText || "{}");
+      await ApiService.post("/Poliza/Crear", payload);
       Swal.fire("Éxito", "Póliza registrada correctamente", "success");
+      setJsonText("");
       setForm({
         ejecutivoId: "",
         companiaId: "",
@@ -110,7 +128,7 @@ export default function RegistroPdf() {
     } catch (err) {
       Swal.fire(
         "Error",
-        err.response?.data?.message || "No se pudo procesar el archivo",
+        err.response?.data?.message || "No se pudo registrar la póliza",
         "error"
       );
     }
@@ -221,6 +239,28 @@ export default function RegistroPdf() {
           </button>
         </div>
       </form>
+      {jsonText && (
+        <div className="mt-8">
+          <label className="block text-sm font-medium mb-1">
+            Datos detectados
+          </label>
+          <textarea
+            className="w-full h-64 font-mono text-xs border rounded p-2"
+            value={jsonText}
+            onChange={(e) => setJsonText(e.target.value)}
+          />
+          <div className="text-right mt-4">
+            <button
+              type="button"
+              onClick={handleRegister}
+              className="btn bg-green-600 hover:bg-green-700 text-white"
+              disabled={loading}
+            >
+              {loading ? "Registrando..." : "Registrar póliza"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
