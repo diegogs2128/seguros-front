@@ -96,10 +96,11 @@ export default function RegistroPdf() {
       data.append("IdPolizaEstado", form.polizaEstadoId);
       data.append("IdCiudad", form.ciudadId);
       data.append("Archivo", form.archivo);
-      const res = await ApiService.post("/Poliza/ProcesarPdf", data, {
+      const res = await ApiService.post("/PolizaAnalisis/Procesar", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setJsonText(JSON.stringify(res.data?.data ?? {}, null, 2));
+      debugger;
+      setJsonText(JSON.stringify(res.data));
     } catch (err) {
       Swal.fire(
         "Error",
@@ -254,8 +255,7 @@ export default function RegistroPdf() {
               type="button"
               onClick={handleRegister}
               className="btn bg-green-600 hover:bg-green-700 text-white"
-              disabled={loading}
-            >
+              disabled={loading}>
               {loading ? "Registrando..." : "Registrar póliza"}
             </button>
           </div>
