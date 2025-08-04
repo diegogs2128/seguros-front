@@ -111,6 +111,7 @@ export default function RegistroPdf() {
   const handleNestedChange = (section, e) => {
     const { name, value, type } = e.target;
     const parsed = parseValue(type, value);
+
     setPolizaData((d) => ({
       ...d,
       [section]: { ...d[section], [name]: parsed },
@@ -547,6 +548,7 @@ export default function RegistroPdf() {
                     className="form-input w-full"
                   />
                 </div>
+
               </div>
             </div>
           )}
@@ -769,6 +771,7 @@ export default function RegistroPdf() {
           {polizaData.polizaPrimaCuotas?.length > 0 && (
             <div>
               <h3 className="text-lg font-medium mt-6 mb-2">Poliza Prima Cuotas</h3>
+
               <div className="overflow-x-auto">
                 <table className="min-w-full text-xs border">
                   <thead>

@@ -4,7 +4,7 @@ const API_BASE_URL = "http://localhost:5078/api";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 12000,
+  timeout: 120000,
 });
 
 api.interceptors.request.use(
