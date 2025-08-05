@@ -6,6 +6,7 @@ export default function RegistroPdf() {
   const [ejecutivos, setEjecutivos] = useState([]);
   const [companias, setCompanias] = useState([]);
   const [productos, setProductos] = useState([]);
+  const [garantias, setGarantias] = useState([]);
   const [estados, setEstados] = useState([]);
   const [ciudades, setCiudades] = useState([]);
   const [monedas, setMonedas] = useState([]);
@@ -30,6 +31,7 @@ export default function RegistroPdf() {
           resProductos,
           resEstados,
           resCiudades,
+          resGarantias,
           resMonedas,
           resFormaPago,
         ] = await Promise.all([
@@ -37,6 +39,7 @@ export default function RegistroPdf() {
           ApiService.get("/Producto/ObtenerProductosCompaniaRamos"),
           ApiService.get("/PolizaEstado/Obtener"),
           ApiService.get("/Departamento/Obtener"),
+          ApiService.get("/Garantia/Obtener"),
           ApiService.get("/Moneda/Obtener"),
           ApiService.get("/FormaPago/Obtener"),
         ]);
@@ -44,6 +47,7 @@ export default function RegistroPdf() {
         setEstados(resEstados.data || []);
         setCiudades(resCiudades.data || []);
         setDataList(resProductos.data || []);
+        setGarantias(resGarantias.data || []);
         setMonedas(resMonedas.data || []);
         setFormasPago(resFormaPago.data || []);
         const uniqueComp = Array.from(
@@ -144,10 +148,10 @@ export default function RegistroPdf() {
       data.append("IdPolizaEstado", form.polizaEstadoId);
       data.append("IdCiudad", form.ciudadId);
       data.append("Archivo", form.archivo);
-      const res = await ApiService.post("/Poliza/ProcesarPdf", data, {
+      const res = await ApiService.post("/PolizaAnalisis/Procesar", data, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      setPolizaData(res.data?.data ?? null);
+      setPolizaData(res.data ?? null);
     } catch (err) {
       Swal.fire(
         "Error",
@@ -183,7 +187,7 @@ export default function RegistroPdf() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto bg-white rounded-2xl p-8 shadow">
+    <div className="max-w-3x12 mx-auto bg-white rounded-2xl p-8 shadow">
       <h1 className="text-2xl font-bold mb-6">Registro de Póliza desde PDF</h1>
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -300,7 +304,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Certificado</label>
+              <label className="block text-sm font-medium mb-1">
+                Certificado
+              </label>
               <input
                 name="certificado"
                 value={polizaData.certificado || ""}
@@ -349,7 +355,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Tipo Vigencia</label>
+              <label className="block text-sm font-medium mb-1">
+                Tipo Vigencia
+              </label>
               <input
                 type="number"
                 name="idTipoVigencia"
@@ -359,7 +367,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Fecha Emisión</label>
+              <label className="block text-sm font-medium mb-1">
+                Fecha Emisión
+              </label>
               <input
                 type="date"
                 name="fechaEmision"
@@ -369,7 +379,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Inicio Vigencia</label>
+              <label className="block text-sm font-medium mb-1">
+                Inicio Vigencia
+              </label>
               <input
                 type="date"
                 name="fechaInicioVigencia"
@@ -379,7 +391,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Fin Vigencia</label>
+              <label className="block text-sm font-medium mb-1">
+                Fin Vigencia
+              </label>
               <input
                 type="date"
                 name="fechaFinVigencia"
@@ -389,7 +403,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Fecha Solicitud</label>
+              <label className="block text-sm font-medium mb-1">
+                Fecha Solicitud
+              </label>
               <input
                 type="date"
                 name="fechaSolicitud"
@@ -399,7 +415,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Fecha Aceptación</label>
+              <label className="block text-sm font-medium mb-1">
+                Fecha Aceptación
+              </label>
               <input
                 type="date"
                 name="fechaAceptacion"
@@ -409,7 +427,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Fecha Entrega</label>
+              <label className="block text-sm font-medium mb-1">
+                Fecha Entrega
+              </label>
               <input
                 type="date"
                 name="fechaEntrega"
@@ -444,7 +464,9 @@ export default function RegistroPdf() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Ejecutivo</label>
+              <label className="block text-sm font-medium mb-1">
+                Ejecutivo
+              </label>
               <select
                 name="idEjecutivo"
                 value={polizaData.idEjecutivo || ""}
@@ -459,7 +481,9 @@ export default function RegistroPdf() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Descripción</label>
+              <label className="block text-sm font-medium mb-1">
+                Descripción
+              </label>
               <input
                 name="descripcion"
                 value={polizaData.descripcion || ""}
@@ -476,6 +500,18 @@ export default function RegistroPdf() {
                 onChange={handleDataChange}
                 className="form-input w-full"
               />
+              <select
+                name="idGarantia"
+                value={polizaData.idGarantia || ""}
+                onChange={handleDataChange}
+                className="form-select w-full">
+                <option value="">Seleccione...</option>
+                {garantias.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Ciudad</label>
@@ -493,7 +529,9 @@ export default function RegistroPdf() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Póliza Vinculada</label>
+              <label className="block text-sm font-medium mb-1">
+                Póliza Vinculada
+              </label>
               <input
                 type="number"
                 name="idPolizaVinculada"
@@ -503,7 +541,9 @@ export default function RegistroPdf() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Estado Póliza</label>
+              <label className="block text-sm font-medium mb-1">
+                Estado Póliza
+              </label>
               <select
                 name="idPolizaEstado"
                 value={polizaData.idPolizaEstado || ""}
@@ -521,10 +561,14 @@ export default function RegistroPdf() {
 
           {polizaData.polizaColaborador && (
             <div>
-              <h3 className="text-lg font-medium mt-6 mb-2">Poliza Colaborador</h3>
+              <h3 className="text-lg font-medium mt-6 mb-2">
+                Poliza Colaborador
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Trabajador</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Trabajador
+                  </label>
                   <select
                     name="idTrabajador"
                     value={polizaData.polizaColaborador.idTrabajador || ""}
@@ -539,16 +583,19 @@ export default function RegistroPdf() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Porcentaje Comision</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Porcentaje Comision
+                  </label>
                   <input
                     type="number"
                     name="porcentajeComision"
-                    value={polizaData.polizaColaborador.porcentajeComision ?? ""}
+                    value={
+                      polizaData.polizaColaborador.porcentajeComision ?? ""
+                    }
                     onChange={(e) => handleNestedChange("polizaColaborador", e)}
                     className="form-input w-full"
                   />
                 </div>
-
               </div>
             </div>
           )}
@@ -558,7 +605,9 @@ export default function RegistroPdf() {
               <h3 className="text-lg font-medium mt-6 mb-2">Poliza Comision</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Compañía</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Compañía
+                  </label>
                   <select
                     name="idCompania"
                     value={polizaData.polizaComision.idCompania || ""}
@@ -573,7 +622,9 @@ export default function RegistroPdf() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Producto</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Producto
+                  </label>
                   <select
                     name="idProducto"
                     value={polizaData.polizaComision.idProducto || ""}
@@ -588,7 +639,9 @@ export default function RegistroPdf() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Porcentaje Comision</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Porcentaje Comision
+                  </label>
                   <input
                     type="number"
                     name="porcentajeComision"
@@ -606,7 +659,9 @@ export default function RegistroPdf() {
               <h3 className="text-lg font-medium mt-6 mb-2">Poliza Prima</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Aviso Cobranza</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Aviso Cobranza
+                  </label>
                   <input
                     name="avisoCobranza"
                     value={polizaData.polizaPrima.avisoCobranza || ""}
@@ -616,16 +671,23 @@ export default function RegistroPdf() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Tipo</label>
-                  <input
-                    type="number"
+                  <select
                     name="idTipo"
-                    value={polizaData.polizaPrima.idTipo ?? ""}
-                    onChange={(e) => handleNestedChange("polizaPrima", e)}
-                    className="form-input w-full"
-                  />
+                    value={polizaData.polizaPrima.idTipo}
+                    onChange={handleChange}
+                    className="form-select w-full">
+                    <option value="">Seleccione...</option>
+                    {estados.map((e) => (
+                      <option key={e.id} value={e.id}>
+                        {e.nombre}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Moneda</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Moneda
+                  </label>
                   <select
                     name="idMoneda"
                     value={polizaData.polizaPrima.idMoneda || ""}
@@ -640,7 +702,9 @@ export default function RegistroPdf() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Número Documento</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Número Documento
+                  </label>
                   <input
                     name="numeroDocumento"
                     value={polizaData.polizaPrima.numeroDocumento || ""}
@@ -649,7 +713,9 @@ export default function RegistroPdf() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Número Cuotas</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Número Cuotas
+                  </label>
                   <input
                     type="number"
                     name="numeroCuotas"
@@ -659,7 +725,9 @@ export default function RegistroPdf() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Prima Neta</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Prima Neta
+                  </label>
                   <input
                     type="number"
                     step="0.01"
@@ -670,7 +738,9 @@ export default function RegistroPdf() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Prima Comercial</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Prima Comercial
+                  </label>
                   <input
                     type="number"
                     step="0.01"
@@ -681,7 +751,9 @@ export default function RegistroPdf() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Prima Total</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Prima Total
+                  </label>
                   <input
                     type="number"
                     step="0.01"
@@ -692,37 +764,51 @@ export default function RegistroPdf() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Inicio Vigencia</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Inicio Vigencia
+                  </label>
                   <input
                     type="date"
                     name="inicioVigencia"
-                    value={polizaData.polizaPrima.inicioVigencia?.split("T")[0] || ""}
+                    value={
+                      polizaData.polizaPrima.inicioVigencia?.split("T")[0] || ""
+                    }
                     onChange={(e) => handleNestedChange("polizaPrima", e)}
                     className="form-input w-full"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Fin Vigencia</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Fin Vigencia
+                  </label>
                   <input
                     type="date"
                     name="finVigencia"
-                    value={polizaData.polizaPrima.finVigencia?.split("T")[0] || ""}
+                    value={
+                      polizaData.polizaPrima.finVigencia?.split("T")[0] || ""
+                    }
                     onChange={(e) => handleNestedChange("polizaPrima", e)}
                     className="form-input w-full"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Fecha Emisión</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Fecha Emisión
+                  </label>
                   <input
                     type="date"
                     name="fechaEmision"
-                    value={polizaData.polizaPrima.fechaEmision?.split("T")[0] || ""}
+                    value={
+                      polizaData.polizaPrima.fechaEmision?.split("T")[0] || ""
+                    }
                     onChange={(e) => handleNestedChange("polizaPrima", e)}
                     className="form-input w-full"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Suma Asegurada</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Suma Asegurada
+                  </label>
                   <input
                     type="number"
                     name="sumaAsegurada"
@@ -732,7 +818,9 @@ export default function RegistroPdf() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Forma de Pago</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Forma de Pago
+                  </label>
                   <select
                     name="idFormaPago"
                     value={polizaData.polizaPrima.idFormaPago || ""}
@@ -747,7 +835,9 @@ export default function RegistroPdf() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Número Convenio</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Número Convenio
+                  </label>
                   <input
                     name="numeroConvenio"
                     value={polizaData.polizaPrima.numeroConvenio || ""}
@@ -756,7 +846,9 @@ export default function RegistroPdf() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium mb-1">Motivo</label>
+                  <label className="block text-sm font-medium mb-1">
+                    Motivo
+                  </label>
                   <input
                     name="motivo"
                     value={polizaData.polizaPrima.motivo || ""}
@@ -770,7 +862,9 @@ export default function RegistroPdf() {
 
           {polizaData.polizaPrimaCuotas?.length > 0 && (
             <div>
-              <h3 className="text-lg font-medium mt-6 mb-2">Poliza Prima Cuotas</h3>
+              <h3 className="text-lg font-medium mt-6 mb-2">
+                Poliza Prima Cuotas
+              </h3>
 
               <div className="overflow-x-auto">
                 <table className="min-w-full text-xs border">
@@ -790,7 +884,9 @@ export default function RegistroPdf() {
                           <input
                             name="numeroCupon"
                             value={row.numeroCupon ?? ""}
-                            onChange={(e) => handleArrayChange("polizaPrimaCuotas", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("polizaPrimaCuotas", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -799,7 +895,9 @@ export default function RegistroPdf() {
                             type="date"
                             name="fechaEmision"
                             value={row.fechaEmision?.split("T")[0] || ""}
-                            onChange={(e) => handleArrayChange("polizaPrimaCuotas", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("polizaPrimaCuotas", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -808,7 +906,9 @@ export default function RegistroPdf() {
                             type="date"
                             name="fechaVencimiento"
                             value={row.fechaVencimiento?.split("T")[0] || ""}
-                            onChange={(e) => handleArrayChange("polizaPrimaCuotas", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("polizaPrimaCuotas", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -817,7 +917,9 @@ export default function RegistroPdf() {
                             type="number"
                             name="orden"
                             value={row.orden ?? ""}
-                            onChange={(e) => handleArrayChange("polizaPrimaCuotas", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("polizaPrimaCuotas", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -827,7 +929,9 @@ export default function RegistroPdf() {
                             step="0.01"
                             name="importe"
                             value={row.importe ?? ""}
-                            onChange={(e) => handleArrayChange("polizaPrimaCuotas", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("polizaPrimaCuotas", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -866,7 +970,9 @@ export default function RegistroPdf() {
                           <input
                             name="claseVehiculo"
                             value={row.claseVehiculo || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -874,7 +980,9 @@ export default function RegistroPdf() {
                           <input
                             name="tipoVehiculo"
                             value={row.tipoVehiculo || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -882,7 +990,9 @@ export default function RegistroPdf() {
                           <input
                             name="marcaVehiculo"
                             value={row.marcaVehiculo || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -890,7 +1000,9 @@ export default function RegistroPdf() {
                           <input
                             name="modeloVehiculo"
                             value={row.modeloVehiculo || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -899,7 +1011,9 @@ export default function RegistroPdf() {
                             type="number"
                             name="aniosFabricacion"
                             value={row.aniosFabricacion ?? ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -908,7 +1022,9 @@ export default function RegistroPdf() {
                             type="number"
                             name="aniosAntiguedad"
                             value={row.aniosAntiguedad ?? ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -916,7 +1032,9 @@ export default function RegistroPdf() {
                           <input
                             name="usoVehiculo"
                             value={row.usoVehiculo || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -924,7 +1042,9 @@ export default function RegistroPdf() {
                           <input
                             name="numeroRodaje"
                             value={row.numeroRodaje || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -932,7 +1052,9 @@ export default function RegistroPdf() {
                           <input
                             name="numeroMotor"
                             value={row.numeroMotor || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -940,7 +1062,9 @@ export default function RegistroPdf() {
                           <input
                             name="numeroSerie"
                             value={row.numeroSerie || ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -949,7 +1073,9 @@ export default function RegistroPdf() {
                             type="number"
                             name="nroOcupantes"
                             value={row.nroOcupantes ?? ""}
-                            onChange={(e) => handleArrayChange("listaUnidades", i, e)}
+                            onChange={(e) =>
+                              handleArrayChange("listaUnidades", i, e)
+                            }
                             className="form-input w-full"
                           />
                         </td>
@@ -966,8 +1092,7 @@ export default function RegistroPdf() {
               type="button"
               onClick={handleRegister}
               className="btn bg-green-600 hover:bg-green-700 text-white"
-              disabled={loading}
-            >
+              disabled={loading}>
               {loading ? "Registrando..." : "Registrar póliza"}
             </button>
           </div>
