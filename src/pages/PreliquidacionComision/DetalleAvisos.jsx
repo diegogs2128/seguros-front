@@ -24,15 +24,14 @@ export default function DetalleAvisos() {
     loadDetalles();
   }, [search, page, id]);
 
-  const handleAgregarAvisos = async () => {
+  // Receives the selected avisos from the modal and sends them to the API
+  const handleAgregarAvisos = async (avisosSeleccionados) => {
     try {
-      debugger;
       await ApiService.post("/PreliquidacionComision/AgregarAvisos", {
         preliquidacionId: id,
-        avisos: selected,
+        avisos: avisosSeleccionados,
       });
       setOpenManual(false);
-      setSelected([]);
       loadDetalles();
     } catch {
       // manejar error
@@ -62,7 +61,6 @@ export default function DetalleAvisos() {
         "/PreliquidacionAviso/ObtenerAvisosPorIdLiquidacion",
         { id, page, pageSize, search }
       );
-      debugger;
       setDetalles(data || []);
     } catch {
       setDetalles([]);

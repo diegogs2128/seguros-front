@@ -5,6 +5,7 @@ export default function AvisosModal({ open, onClose, onAdd }) {
   const [avisos, setAvisos] = useState([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
+  // Keep track of the full objects selected by the user
   const [selected, setSelected] = useState([]);
   const [page, setPage] = useState(1);
   const pageSize = 10;
@@ -32,11 +33,12 @@ export default function AvisosModal({ open, onClose, onAdd }) {
     setLoading(false);
   };
 
-  const handleToggle = (id) => {
-    if (selected.includes(id)) {
-      setSelected(selected.filter((i) => i !== id));
+  // Adds or removes an aviso object from the selection
+  const handleToggle = (aviso) => {
+    if (selected.some((i) => i.idPolizaPrima === aviso.idPolizaPrima)) {
+      setSelected(selected.filter((i) => i.idPolizaPrima !== aviso.idPolizaPrima));
     } else {
-      setSelected([...selected, id]);
+      setSelected([...selected, aviso]);
     }
   };
 
@@ -99,8 +101,8 @@ export default function AvisosModal({ open, onClose, onAdd }) {
                     <td className="px-4 py-2">
                       <input
                         type="checkbox"
-                        checked={selected.includes(a.idPolizaPrima)}
-                        onChange={() => handleToggle(a.idPolizaPrima)}
+                        checked={selected.some((s) => s.idPolizaPrima === a.idPolizaPrima)}
+                        onChange={() => handleToggle(a)}
                       />
                     </td>
                     <td className="px-4 py-2">{a.avisoCobranza}</td>
