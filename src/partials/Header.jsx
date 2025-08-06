@@ -19,16 +19,14 @@ function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
           : "max-lg:shadow-xs lg:before:bg-gray-100/90 dark:lg:before:bg-gray-900/90"
       } ${variant === "v2" ? "dark:before:bg-gray-800" : ""} ${
         variant === "v3" ? "dark:before:bg-gray-900" : ""
-      }`}
-    >
+      }`}>
       <div className="px-4 sm:px-6 lg:px-8">
         <div
           className={`flex items-center justify-between h-16 ${
             variant === "v2" || variant === "v3"
               ? ""
               : "lg:border-b border-gray-200 dark:border-gray-700/60"
-          }`}
-        >
+          }`}>
           {/* Header: Left side */}
           <div className="flex">
             {/* Mobile hamburger */}
@@ -39,14 +37,12 @@ function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
               onClick={(e) => {
                 e.stopPropagation();
                 setSidebarOpen(!sidebarOpen);
-              }}
-            >
+              }}>
               <span className="sr-only">Open sidebar</span>
               <svg
                 className="w-6 h-6 fill-current"
                 viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
+                xmlns="http://www.w3.org/2000/svg">
                 <rect x="4" y="5" width="16" height="2" />
                 <rect x="4" y="11" width="16" height="2" />
                 <rect x="4" y="17" width="16" height="2" />
@@ -57,10 +53,10 @@ function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
           {/* Header: Right side */}
           <div className="flex items-center space-x-3">
             {exchangeRate && (
-              <div className="text-sm text-gray-500 dark:text-gray-400">
-                {exchangeRate.compra && exchangeRate.venta
-                  ? `TC Compra: ${exchangeRate.compra} | Venta: ${exchangeRate.venta}`
-                  : `TC: ${exchangeRate.valor ?? exchangeRate}`}
+              <div className="text-sm text-gray-800 dark:text-gray-800">
+                {exchangeRate.precioCompra && exchangeRate.precioVenta
+                  ? `TC Compra: ${exchangeRate.precioCompra} | Venta: ${exchangeRate.precioVenta}`
+                  : `TC: ${exchangeRate.precioCompra ?? exchangeRate}`}
               </div>
             )}
             <div>
@@ -72,16 +68,14 @@ function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
                   e.stopPropagation();
                   setSearchModalOpen(true);
                 }}
-                aria-controls="search-modal"
-              >
+                aria-controls="search-modal">
                 <span className="sr-only">Search</span>
                 <svg
                   className="fill-current text-gray-500/80 dark:text-gray-400/80"
                   width={16}
                   height={16}
                   viewBox="0 0 16 16"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
+                  xmlns="http://www.w3.org/2000/svg">
                   <path d="M7 14c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7ZM7 2C4.243 2 2 4.243 2 7s2.243 5 5 5 5-2.243 5-5-2.243-5-5-5Z" />
                   <path d="m13.314 11.9 2.393 2.393a.999.999 0 1 1-1.414 1.414L11.9 13.314a8.019 8.019 0 0 0 1.414-1.414Z" />
                 </svg>

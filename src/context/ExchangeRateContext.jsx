@@ -32,4 +32,3 @@ export function ExchangeRateProvider({ children }) {
     </ExchangeRateContext.Provider>
   );
 }
-

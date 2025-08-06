@@ -178,8 +178,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
         ref={modalRef}
         tabIndex={-1}
         className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col max-h-[97vh] outline-none border border-blue-100"
-        style={{ minHeight: 0 }}
-      >
+        style={{ minHeight: 0 }}>
         {/* HEADER */}
         <div className="flex justify-between items-center border-b px-8 py-5 sticky top-0 bg-white dark:bg-gray-900 z-10 rounded-t-2xl">
           <h2 className="text-2xl font-semibold text-blue-700 dark:text-blue-200 tracking-tight">
@@ -188,8 +187,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
           <button
             onClick={onClose}
             className="hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-full transition"
-            aria-label="Cerrar"
-          >
+            aria-label="Cerrar">
             <XMarkIcon className="w-6 h-6 text-gray-400 hover:text-gray-600" />
           </button>
         </div>
@@ -198,8 +196,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
           id="cliente-edit-form"
           onSubmit={handleSubmit}
           className="overflow-y-auto px-8 py-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4"
-          style={{ flex: 1, minHeight: 0 }}
-        >
+          style={{ flex: 1, minHeight: 0 }}>
           {/* Datos Generales */}
           <div className="col-span-1 md:col-span-2 mb-2">
             <span className="font-semibold text-gray-700 dark:text-gray-200 text-base border-l-4 pl-2 border-blue-400">
@@ -215,8 +212,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               value={form.TipoDocumentoId}
               onChange={handleChange}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione tipo de documento</option>
               {tiposDocumento.map((td) => (
                 <option key={td.id} value={td.id}>
@@ -237,7 +233,6 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               className="form-input w-full"
               required
               placeholder="Ingrese número de documento"
-              readOnly // Quita esto si quieres permitir edición
             />
           </div>
           <div>
@@ -263,8 +258,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               value={form.TipoPersona}
               onChange={handleChange}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione tipo de persona</option>
               <option value="J">Jurídica</option>
               <option value="N">Natural</option>
@@ -295,8 +289,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               name="DepartamentoId"
               value={form.DepartamentoId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione departamento</option>
               {departamentos.map((dep) => (
                 <option key={dep.departamentoId} value={dep.departamentoId}>
@@ -312,8 +305,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               value={form.ProvinciaId}
               onChange={handleChange}
               className="form-select w-full"
-              disabled={!form.DepartamentoId}
-            >
+              disabled={!form.DepartamentoId}>
               <option value="">Seleccione provincia</option>
               {provincias.map((prov) => (
                 <option key={prov.provinciaId} value={prov.provinciaId}>
@@ -329,8 +321,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               value={form.DistritoId}
               onChange={handleChange}
               className="form-select w-full"
-              disabled={!form.ProvinciaId}
-            >
+              disabled={!form.ProvinciaId}>
               <option value="">Seleccione distrito</option>
               {distritos.map((dist) => (
                 <option key={dist.distritoId} value={dist.distritoId}>
@@ -441,8 +432,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               name="Ejecutivo1Id"
               value={form.Ejecutivo1Id}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione ejecutivo 1</option>
               {ejecutivos.map((ej) => (
                 <option key={ej.id} value={ej.id}>
@@ -459,8 +449,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               name="Ejecutivo2Id"
               value={form.Ejecutivo2Id}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione ejecutivo 2</option>
               {ejecutivos.map((ej) => (
                 <option key={ej.id} value={ej.id}>
@@ -475,8 +464,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
               name="SubAgenteId"
               value={form.SubAgenteId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione subagente</option>
               {ejecutivos.map((ej) => (
                 <option key={ej.id} value={ej.id}>
@@ -497,8 +485,7 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
             />
             <label
               htmlFor="Activo"
-              className="ml-2 text-sm text-gray-700 dark:text-gray-200 font-medium select-none"
-            >
+              className="ml-2 text-sm text-gray-700 dark:text-gray-200 font-medium select-none">
               Cliente Activo
             </label>
           </div>
@@ -508,16 +495,14 @@ export default function EditCliente({ open, onClose, onSave, cliente }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium transition"
-          >
+            className="px-4 py-2 rounded bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium transition">
             Cancelar
           </button>
           <button
             type="submit"
             form="cliente-edit-form"
             disabled={loading}
-            className="px-5 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 shadow-sm transition"
-          >
+            className="px-5 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 shadow-sm transition">
             {loading ? "Guardando..." : "Guardar cambios"}
           </button>
         </div>
