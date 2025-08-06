@@ -105,15 +105,16 @@ export default function CreateCliente({ open, onClose, onSaved }) {
   };
 
   const handleDocumentoBlur = async () => {
-    const tipo = tiposDocumento.find(
-      (td) => td.id === Number(form.tipoDocumentoId)
-    )?.nombre?.toUpperCase();
+    const tipo = tiposDocumento
+      .find((td) => td.id === Number(form.tipoDocumentoId))
+      ?.nombre?.toUpperCase();
     if (!tipo || !form.numeroDocumento) return;
     setDocLoading(true);
     try {
       if (tipo === "DNI") {
-        const { data } = await ApiService.get("/Reniec/buscarDNI", {
-          dni: form.numeroDocumento,
+        const { data } = await ApiService.get("/Cliente/ConsultarDocumento", {
+          tipoDocumento: 1,
+          numeroDocumento: form.numeroDocumento,
         });
         if (data) {
           const nombre =
@@ -129,8 +130,9 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           }));
         }
       } else if (tipo === "RUC") {
-        const { data } = await ApiService.get("/Sunat/buscarRuc", {
-          ruc: form.numeroDocumento,
+        const { data } = await ApiService.get("/Cliente/ConsultarDocumento", {
+          tipoDocumento: 6,
+          numeroDocumento: form.numeroDocumento,
         });
         if (data) {
           const nombre = data.razonSocial || data.nombre || data.nombreCompleto;
@@ -195,8 +197,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
         ref={modalRef}
         tabIndex={-1}
         className="bg-white dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col max-h-[97vh] outline-none border border-blue-100"
-        style={{ minHeight: 0 }}
-      >
+        style={{ minHeight: 0 }}>
         {/* HEADER */}
         <div className="flex justify-between items-center border-b px-8 py-5 sticky top-0 bg-white dark:bg-gray-900 z-10 rounded-t-2xl">
           <h2 className="text-2xl font-semibold text-blue-700 dark:text-blue-200 tracking-tight">
@@ -205,8 +206,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           <button
             onClick={onClose}
             className="hover:bg-gray-100 dark:hover:bg-gray-800 p-2 rounded-full transition"
-            aria-label="Cerrar"
-          >
+            aria-label="Cerrar">
             <XMarkIcon className="w-6 h-6 text-gray-400 hover:text-gray-600" />
           </button>
         </div>
@@ -216,8 +216,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           id="cliente-form"
           onSubmit={handleSubmit}
           className="overflow-y-auto px-8 py-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4"
-          style={{ flex: 1, minHeight: 0 }}
-        >
+          style={{ flex: 1, minHeight: 0 }}>
           {/* Datos Generales */}
           <div className="col-span-1 md:col-span-2 mb-2">
             <span className="font-semibold text-gray-700 dark:text-gray-200 text-base border-l-4 pl-2 border-blue-400">
@@ -233,8 +232,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               value={form.tipoDocumentoId}
               onChange={handleChange}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione tipo de documento</option>
               {tiposDocumento.map((td) => (
                 <option key={td.id} value={td.id}>
@@ -286,8 +284,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               value={form.tipoPersona}
               onChange={handleChange}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione tipo de persona</option>
               <option value="J">Jurídica</option>
               <option value="N">Natural</option>
@@ -318,8 +315,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               name="departamentoId"
               value={form.departamentoId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione departamento</option>
               {departamentos.map((dep) => (
                 <option key={dep.departamentoId} value={dep.departamentoId}>
@@ -335,8 +331,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               value={form.provinciaId}
               onChange={handleChange}
               className="form-select w-full"
-              disabled={!form.departamentoId}
-            >
+              disabled={!form.departamentoId}>
               <option value="">Seleccione provincia</option>
               {provincias.map((prov) => (
                 <option key={prov.provinciaId} value={prov.provinciaId}>
@@ -352,8 +347,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               value={form.distritoId}
               onChange={handleChange}
               className="form-select w-full"
-              disabled={!form.provinciaId}
-            >
+              disabled={!form.provinciaId}>
               <option value="">Seleccione distrito</option>
               {distritos.map((dist) => (
                 <option key={dist.distritoId} value={dist.distritoId}>
@@ -464,8 +458,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               name="ejecutivo1Id"
               value={form.ejecutivo1Id}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione ejecutivo 1</option>
               {ejecutivos.map((ej) => (
                 <option key={ej.id} value={ej.id}>
@@ -482,8 +475,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               name="ejecutivo2Id"
               value={form.ejecutivo2Id}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione ejecutivo 2</option>
               {ejecutivos.map((ej) => (
                 <option key={ej.id} value={ej.id}>
@@ -498,8 +490,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
               name="subAgenteId"
               value={form.subAgenteId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione subagente</option>
               {ejecutivos.map((ej) => (
                 <option key={ej.id} value={ej.id}>
@@ -515,16 +506,14 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium transition"
-          >
+            className="px-4 py-2 rounded bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium transition">
             Cancelar
           </button>
           <button
             type="submit"
             form="cliente-form"
             disabled={loading}
-            className="px-5 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 shadow-sm transition"
-          >
+            className="px-5 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 disabled:opacity-60 shadow-sm transition">
             {loading ? "Guardando..." : "Guardar"}
           </button>
         </div>
