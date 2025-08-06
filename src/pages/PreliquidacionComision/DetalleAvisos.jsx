@@ -27,7 +27,8 @@ export default function DetalleAvisos() {
   // Receives the selected avisos from the modal and sends them to the API
   const handleAgregarAvisos = async (avisosSeleccionados) => {
     try {
-      await ApiService.post("/PreliquidacionComision/AgregarAvisos", {
+      debugger;
+      await ApiService.post("/PreliquidacionAviso/Crear", {
         preliquidacionId: id,
         avisos: avisosSeleccionados,
       });
@@ -61,6 +62,7 @@ export default function DetalleAvisos() {
         "/PreliquidacionAviso/ObtenerAvisosPorIdLiquidacion",
         { id, page, pageSize, search }
       );
+      debugger;
       setDetalles(data || []);
     } catch {
       setDetalles([]);
@@ -80,8 +82,7 @@ export default function DetalleAvisos() {
       <div className="flex items-center gap-4 mb-6">
         <button
           className="bg-slate-100 rounded-full p-2 hover:bg-slate-200 transition"
-          onClick={() => navigate(-1)}
-        >
+          onClick={() => navigate(-1)}>
           <ArrowLeftIcon className="w-5 h-5 text-slate-500" />
         </button>
         <h2 className="text-2xl font-bold text-slate-800">
@@ -92,8 +93,7 @@ export default function DetalleAvisos() {
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         <button
           className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow font-semibold transition"
-          onClick={() => setOpenManual(true)}
-        >
+          onClick={() => setOpenManual(true)}>
           <PlusCircleIcon className="w-5 h-5" /> Agregar Manualmente
         </button>
         <form onSubmit={handleImport} className="flex items-center gap-2">
@@ -105,8 +105,7 @@ export default function DetalleAvisos() {
           />
           <button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow font-semibold"
-          >
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow font-semibold">
             Importar Excel
           </button>
         </form>
@@ -143,8 +142,7 @@ export default function DetalleAvisos() {
                     <button
                       className="p-1 rounded hover:bg-red-100 text-red-600"
                       title="Eliminar"
-                      onClick={() => handleEliminar(d.id)}
-                    >
+                      onClick={() => handleEliminar(d.id)}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
