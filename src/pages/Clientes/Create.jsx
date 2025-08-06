@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import ApiService from "../../services/api";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { XMarkIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
 
 export default function CreateCliente({ open, onClose, onSaved }) {
   const [tiposDocumento, setTiposDocumento] = useState([]);
@@ -33,6 +33,7 @@ export default function CreateCliente({ open, onClose, onSaved }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const modalRef = useRef();
+  const [docLoading, setDocLoading] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -81,12 +82,14 @@ export default function CreateCliente({ open, onClose, onSaved }) {
       `/Provincia/Obtener?departamentoId=${departamentoId}`
     );
     setProvincias(data);
+    return data;
   }
   async function cargarDistritos(provinciaId) {
     const { data } = await ApiService.get(
       `/Distrito/Obtener?provinciaId=${provinciaId}`
     );
     setDistritos(data);
+    return data;
   }
   async function cargarEjecutivos() {
     const { data } = await ApiService.get("/Trabajador/ObtenerComerciales");
@@ -101,6 +104,76 @@ export default function CreateCliente({ open, onClose, onSaved }) {
       ...(name === "departamentoId" ? { provinciaId: "", distritoId: "" } : {}),
       ...(name === "provinciaId" ? { distritoId: "" } : {}),
     }));
+  };
+
+  const handleDocumentoBlur = async () => {
+    const tipo = tiposDocumento.find(
+      (td) => td.id === Number(form.tipoDocumentoId)
+    )?.nombre?.toUpperCase();
+    if (!tipo || !form.numeroDocumento) return;
+    setDocLoading(true);
+    try {
+      if (tipo === "DNI") {
+        const { data } = await ApiService.get("/Reniec/buscarDNI", {
+          dni: form.numeroDocumento,
+        });
+        if (data) {
+          const nombre =
+            data.razonSocial ||
+            data.nombreCompleto ||
+            [data.nombres, data.apellidoPaterno, data.apellidoMaterno]
+              .filter(Boolean)
+              .join(" ");
+          setForm((f) => ({
+            ...f,
+            razonSocial: nombre || f.razonSocial,
+            tipoPersona: "N",
+          }));
+        }
+      } else if (tipo === "RUC") {
+        const { data } = await ApiService.get("/Sunat/buscarRuc", {
+          ruc: form.numeroDocumento,
+        });
+        if (data) {
+          const nombre = data.razonSocial || data.nombre || data.nombreCompleto;
+          let depId = form.departamentoId;
+          let provId = form.provinciaId;
+          let distId = form.distritoId;
+          if (data.departamento) {
+            const dep = departamentos.find(
+              (d) => d.nombre?.toUpperCase() === data.departamento.toUpperCase()
+            );
+            if (dep) {
+              depId = dep.departamentoId;
+              const provs = await cargarProvincias(dep.departamentoId);
+              const prov = provs.find(
+                (p) => p.nombre?.toUpperCase() === data.provincia?.toUpperCase()
+              );
+              if (prov) {
+                provId = prov.provinciaId;
+                const dists = await cargarDistritos(prov.provinciaId);
+                const dist = dists.find(
+                  (di) => di.nombre?.toUpperCase() === data.distrito?.toUpperCase()
+                );
+                if (dist) distId = dist.distritoId;
+              }
+            }
+          }
+          setForm((f) => ({
+            ...f,
+            razonSocial: nombre || f.razonSocial,
+            direccion: data.direccion || f.direccion,
+            tipoPersona: "J",
+            departamentoId: depId || f.departamentoId,
+            provinciaId: provId || f.provinciaId,
+            distritoId: distId || f.distritoId,
+          }));
+        }
+      }
+    } catch (err) {
+      // Error en búsqueda, no se actualiza el formulario
+    }
+    setDocLoading(false);
   };
 
   const handleSubmit = async (e) => {
@@ -202,15 +275,21 @@ export default function CreateCliente({ open, onClose, onSaved }) {
             <label className="block text-sm font-medium mb-1">
               N° Documento *
             </label>
-            <input
-              type="text"
-              name="numeroDocumento"
-              value={form.numeroDocumento}
-              onChange={handleChange}
-              className="form-input w-full"
-              required
-              placeholder="Ingrese número de documento"
-            />
+            <div className="relative">
+              <input
+                type="text"
+                name="numeroDocumento"
+                value={form.numeroDocumento}
+                onChange={handleChange}
+                onBlur={handleDocumentoBlur}
+                className="form-input w-full pr-10"
+                required
+                placeholder="Ingrese número de documento"
+              />
+              {docLoading && (
+                <ArrowPathIcon className="w-5 h-5 absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 animate-spin" />
+              )}
+            </div>
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">
