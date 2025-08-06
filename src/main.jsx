@@ -4,6 +4,7 @@ import { BrowserRouter as Router } from "react-router-dom";
 import ThemeProvider from "./utils/ThemeContext";
 import { AuthProvider } from "./context/AuthContext";
 import { MenuProvider } from "./context/MenuContext"; // <--- agrega esto
+import { ExchangeRateProvider } from "./context/ExchangeRateContext";
 import App from "./App";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -12,7 +13,9 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <ThemeProvider>
         <AuthProvider>
           <MenuProvider>
-            <App />
+            <ExchangeRateProvider>
+              <App />
+            </ExchangeRateProvider>
           </MenuProvider>
         </AuthProvider>
       </ThemeProvider>
