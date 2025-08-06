@@ -1,13 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 
 import SearchModal from "../components/ModalSearch";
 import Notifications from "../components/DropdownNotifications";
 import Help from "../components/DropdownHelp";
 import UserMenu from "../components/DropdownProfile";
 import ThemeToggle from "../components/ThemeToggle";
+import { ExchangeRateContext } from "../context/ExchangeRateContext";
 
 function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const { exchangeRate } = useContext(ExchangeRateContext);
 
   return (
     <header
@@ -54,6 +56,13 @@ function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
 
           {/* Header: Right side */}
           <div className="flex items-center space-x-3">
+            {exchangeRate && (
+              <div className="text-sm text-gray-500 dark:text-gray-400">
+                {exchangeRate.compra && exchangeRate.venta
+                  ? `TC Compra: ${exchangeRate.compra} | Venta: ${exchangeRate.venta}`
+                  : `TC: ${exchangeRate.valor ?? exchangeRate}`}
+              </div>
+            )}
             <div>
               <button
                 className={`w-8 h-8 flex items-center justify-center hover:bg-gray-100 lg:hover:bg-gray-200 dark:hover:bg-gray-700/50 dark:lg:hover:bg-gray-800 rounded-full ml-3 ${
