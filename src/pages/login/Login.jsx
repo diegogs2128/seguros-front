@@ -26,7 +26,6 @@ export default function Login() {
         email: username,
         contrasenia: password,
       });
-      debugger;
       loginUser(data.data.user, data.data.accessToken, data.data.refreshToken);
       const menuResp = await ApiService.get("/menu");
       setMenu(menuResp.data);
@@ -50,15 +49,13 @@ export default function Login() {
         className="relative z-10 max-w-md w-full mx-auto p-10 rounded-2xl shadow-2xl bg-white/80 backdrop-blur-lg"
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
-      >
+        transition={{ duration: 0.8, ease: "easeOut" }}>
         {/* Logo animado */}
         <motion.div
           className="flex justify-center mb-6"
           initial={{ opacity: 0, scale: 0.7 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.2, duration: 0.7 }}
-        >
+          transition={{ delay: 0.2, duration: 0.7 }}>
           <img className="h-12" src="/src/images/logo.png" alt="Logo" />
         </motion.div>
 
@@ -92,8 +89,7 @@ export default function Login() {
           <div>
             <label
               className="block text-sm font-medium mb-1"
-              htmlFor="password"
-            >
+              htmlFor="password">
               Contraseña <span className="text-red-500">*</span>
             </label>
             <div className="relative">
@@ -116,8 +112,7 @@ export default function Login() {
             <motion.div
               className="text-red-600 text-sm text-center"
               initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
+              animate={{ opacity: 1, y: 0 }}>
               {error}
             </motion.div>
           )}
@@ -125,8 +120,7 @@ export default function Login() {
             type="submit"
             className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition duration-200"
             whileTap={{ scale: 0.97 }}
-            whileHover={{ scale: 1.02 }}
-          >
+            whileHover={{ scale: 1.02 }}>
             Iniciar sesión
           </motion.button>
         </form>

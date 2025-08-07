@@ -28,7 +28,6 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
   };
   const actualizarAviso = async (form) => {
     try {
-      debugger;
       const data = {
         Id: form.id ?? form.Id ?? 0,
         IdPoliza: form.idPoliza ?? 0,
@@ -112,8 +111,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-auto p-8 relative">
         <button
           className="absolute top-4 right-6 text-2xl text-gray-400 hover:text-gray-700"
-          onClick={onClose}
-        >
+          onClick={onClose}>
           ×
         </button>
         <h2 className="text-2xl font-bold mb-6 text-slate-800">
@@ -128,8 +126,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               onSave();
               onClose();
             }
-          }}
-        >
+          }}>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">
               Aviso Cobro
@@ -187,8 +184,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               value={form.idMoneda || ""}
               onChange={(e) =>
                 setForm((f) => ({ ...f, idMoneda: e.target.value }))
-              }
-            >
+              }>
               {monedas.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.nombre}
@@ -257,8 +253,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               value={form.idFormaPago || ""}
               onChange={(e) =>
                 setForm((f) => ({ ...f, idFormaPago: e.target.value }))
-              }
-            >
+              }>
               {formaPago.map((fp) => (
                 <option key={fp.id} value={fp.id}>
                   {fp.nombre}
@@ -397,14 +392,12 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
             <button
               type="button"
               className="bg-gray-100 px-6 py-2 rounded hover:bg-gray-200"
-              onClick={onClose}
-            >
+              onClick={onClose}>
               Cancelar
             </button>
             <button
               type="submit"
-              className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700"
-            >
+              className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700">
               Guardar
             </button>
           </div>

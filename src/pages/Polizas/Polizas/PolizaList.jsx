@@ -73,7 +73,6 @@ export default function PolizaList() {
           "success"
         );
       } catch (error) {
-        debugger;
         Swal.fire("Error", error.response.data.message, "error");
       }
     }
@@ -126,8 +125,7 @@ export default function PolizaList() {
           className="bg-blue-600 text-white px-4 py-2 rounded-lg"
           onClick={() => {
             /* lógica de Nuevo */
-          }}
-        >
+          }}>
           Nueva Póliza
         </button>
       </div>
@@ -196,15 +194,13 @@ export default function PolizaList() {
                       {/* Comisiones */}
                       <button
                         className="relative group p-1 text-emerald-600 hover:bg-emerald-50 rounded"
-                        onClick={() => handlePrimas(p)}
-                      >
+                        onClick={() => handlePrimas(p)}>
                         <CurrencyDollarIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
                       bg-black text-white text-xs rounded px-2 py-1
                       opacity-0 group-hover:opacity-100 pointer-events-none
-                      transition-all duration-200 z-10 whitespace-nowrap"
-                        >
+                      transition-all duration-200 z-10 whitespace-nowrap">
                           Primas
                         </span>
                       </button>
@@ -213,30 +209,26 @@ export default function PolizaList() {
                         className="relative group p-1 text-amber-600 hover:bg-amber-50 rounded"
                         onClick={() => {
                           /* lógica de extractos */
-                        }}
-                      >
+                        }}>
                         <DocumentTextIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
                       bg-black text-white text-xs rounded px-2 py-1
                       opacity-0 group-hover:opacity-100 pointer-events-none
-                      transition-all duration-200 z-10 whitespace-nowrap"
-                        >
+                      transition-all duration-200 z-10 whitespace-nowrap">
                           Extractos
                         </span>
                       </button>
                       {/* Documentos */}
                       <button
                         className="relative group p-1 text-blue-600 hover:bg-blue-50 rounded"
-                        onClick={() => navigate(`/documentos/poliza/${p.id}`)}
-                      >
+                        onClick={() => navigate(`/documentos/poliza/${p.id}`)}>
                         <FolderIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
                       bg-black text-white text-xs rounded px-2 py-1
                       opacity-0 group-hover:opacity-100 pointer-events-none
-                      transition-all duration-200 z-10 whitespace-nowrap"
-                        >
+                      transition-all duration-200 z-10 whitespace-nowrap">
                           Documentos
                         </span>
                       </button>
@@ -245,60 +237,52 @@ export default function PolizaList() {
                         className="relative group p-1 text-rose-600 hover:bg-rose-50 rounded"
                         onClick={() => {
                           /* lógica de siniestros */
-                        }}
-                      >
+                        }}>
                         <ExclamationTriangleIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
                       bg-black text-white text-xs rounded px-2 py-1
                       opacity-0 group-hover:opacity-100 pointer-events-none
-                      transition-all duration-200 z-10 whitespace-nowrap"
-                        >
+                      transition-all duration-200 z-10 whitespace-nowrap">
                           Siniestros
                         </span>
                       </button>
                       {/* Ver */}
                       <button
                         className="relative group p-1 text-gray-600 hover:bg-gray-100 rounded"
-                        onClick={() => handleView(p)}
-                      >
+                        onClick={() => handleView(p)}>
                         <EyeIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
                       bg-black text-white text-xs rounded px-2 py-1
                       opacity-0 group-hover:opacity-100 pointer-events-none
-                      transition-all duration-200 z-10 whitespace-nowrap"
-                        >
+                      transition-all duration-200 z-10 whitespace-nowrap">
                           Ver
                         </span>
                       </button>
                       {/* Editar */}
                       <button
                         className="relative group p-1 text-blue-600 hover:bg-blue-50 rounded"
-                        onClick={() => handleEdit(p)}
-                      >
+                        onClick={() => handleEdit(p)}>
                         <PencilSquareIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
                       bg-black text-white text-xs rounded px-2 py-1
                       opacity-0 group-hover:opacity-100 pointer-events-none
-                      transition-all duration-200 z-10 whitespace-nowrap"
-                        >
+                      transition-all duration-200 z-10 whitespace-nowrap">
                           Editar
                         </span>
                       </button>
                       {/* Eliminar */}
                       <button
                         className="relative group p-1 text-red-600 hover:bg-red-50 rounded"
-                        onClick={() => handleEliminarPoliza(p.id)}
-                      >
+                        onClick={() => handleEliminarPoliza(p.id)}>
                         <TrashIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
                       bg-black text-white text-xs rounded px-2 py-1
                       opacity-0 group-hover:opacity-100 pointer-events-none
-                      transition-all duration-200 z-10 whitespace-nowrap"
-                        >
+                      transition-all duration-200 z-10 whitespace-nowrap">
                           Eliminar
                         </span>
                       </button>
@@ -316,8 +300,7 @@ export default function PolizaList() {
         <button
           className="px-2 py-1 bg-gray-100 rounded disabled:opacity-60"
           onClick={() => setPage(page - 1)}
-          disabled={page === 1}
-        >
+          disabled={page === 1}>
           {"<"}
         </button>
         <span className="mx-2 text-sm">
@@ -326,8 +309,7 @@ export default function PolizaList() {
         <button
           className="px-2 py-1 bg-gray-100 rounded disabled:opacity-60"
           onClick={() => setPage(page + 1)}
-          disabled={page * pageSize >= total}
-        >
+          disabled={page * pageSize >= total}>
           {">"}
         </button>
       </div>

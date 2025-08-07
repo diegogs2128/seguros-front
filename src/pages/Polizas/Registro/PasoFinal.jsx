@@ -24,12 +24,9 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
   const ObtenerResumen = async () => {
     setLoading(true);
     try {
-      debugger;
       const { data } = await ApiService.get("/Poliza/ObtenerResumen", {
         polizaId,
       });
-      debugger;
-
       setResumen(data);
     } catch {
       setResumen(null);
@@ -37,7 +34,6 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
     setLoading(false);
   };
 
-  debugger;
   const handleGuardar = async (e) => {
     e.preventDefault();
     // Confirmación simple (puedes cambiar por sweetalert2 si prefieres)
@@ -132,22 +128,19 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
             type="button"
             className="p-2 rounded-full hover:bg-gray-100"
             title="Ver documentos"
-            onClick={() => navigate(`/documentos/poliza/${polizaId}`)}
-          >
+            onClick={() => navigate(`/documentos/poliza/${polizaId}`)}>
             <FolderIcon className="w-6 h-6" />
           </button>
           <button
             type="button"
             className="p-2 rounded-full hover:bg-gray-100"
-            title="Extractos"
-          >
+            title="Extractos">
             <ListBulletIcon className="w-6 h-6" />
           </button>
           <button
             type="button"
             className="p-2 rounded-full hover:bg-gray-100"
-            title="Siniestros"
-          >
+            title="Siniestros">
             <ExclamationTriangleIcon className="w-6 h-6" />
           </button>
         </div>
@@ -156,8 +149,7 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
       <div className="flex justify-between mt-8">
         <button
           type="submit"
-          className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold"
-        >
+          className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold">
           Cerrar
         </button>
       </div>

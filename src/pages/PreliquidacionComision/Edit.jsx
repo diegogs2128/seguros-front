@@ -31,7 +31,6 @@ export default function Edit({ open, onClose, onSaved, dataInicial }) {
 
   useEffect(() => {
     if (open && dataInicial) {
-      debugger;
       setForm({
         codigo: dataInicial.codigo || "",
         descripcion: dataInicial.descripcion || "",
@@ -107,8 +106,7 @@ export default function Edit({ open, onClose, onSaved, dataInicial }) {
         <h2 className="text-xl font-bold mb-4">Editar Preliquidación</h2>
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 max-h-[80vh] overflow-y-auto pr-2"
-        >
+          className="space-y-4 max-h-[80vh] overflow-y-auto pr-2">
           <div>
             <label className="block text-sm font-medium mb-1">Código *</label>
             <input
@@ -152,8 +150,7 @@ export default function Edit({ open, onClose, onSaved, dataInicial }) {
               value={form.companiaId}
               onChange={handleChange}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione compañía</option>
               {companias.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -168,8 +165,7 @@ export default function Edit({ open, onClose, onSaved, dataInicial }) {
               name="tipoId"
               value={form.tipoId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione tipo</option>
               {tipos.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -184,8 +180,7 @@ export default function Edit({ open, onClose, onSaved, dataInicial }) {
               name="monedaId"
               value={form.monedaId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione moneda</option>
               {monedas.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -211,8 +206,7 @@ export default function Edit({ open, onClose, onSaved, dataInicial }) {
               name="estadoId"
               value={form.estadoId}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Seleccione estado</option>
               {estados.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -236,15 +230,13 @@ export default function Edit({ open, onClose, onSaved, dataInicial }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>

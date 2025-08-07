@@ -171,7 +171,6 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
       };
 
       const response = await ApiService.post("/Poliza/Crear", data);
-      debugger;
       const polizaId = response.data?.id ?? response;
       MySwal.close();
 
@@ -254,8 +253,7 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
                       type="button"
                       onClick={() => handleAbrirModal(c)}
                       className="text-cyan-700 font-semibold"
-                      title="Editar"
-                    >
+                      title="Editar">
                       <PencilIcon className="w-5 h-5" />
                     </button>
                   </td>
@@ -278,14 +276,12 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
         <button
           type="button"
           className="px-5 py-2 rounded bg-gray-200 hover:bg-gray-300"
-          onClick={onBack}
-        >
+          onClick={onBack}>
           Anterior
         </button>
         <button
           type="submit"
-          className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold"
-        >
+          className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold">
           Siguiente
         </button>
       </div>

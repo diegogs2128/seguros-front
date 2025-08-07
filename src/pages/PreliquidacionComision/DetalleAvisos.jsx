@@ -27,7 +27,6 @@ export default function DetalleAvisos() {
   // Receives the selected avisos from the modal and sends them to the API
   const handleAgregarAvisos = async (avisosSeleccionados) => {
     try {
-      debugger;
       await ApiService.post("/PreliquidacionAviso/Crear", {
         preliquidacionId: id,
         avisos: avisosSeleccionados,
@@ -42,15 +41,13 @@ export default function DetalleAvisos() {
   const handleImport = async (e) => {
     e.preventDefault();
     if (!file) return;
-    const formData = new FormData();
-    formData.append("file", file);
-    await ApiService.post(
-      `/PreliquidacionComision/ImportarAvisos/${id}`,
-      formData,
-      {
-        headers: { "Content-Type": "multipart/form-data" },
-      }
-    );
+    debugger;
+    const data = new FormData();
+    data.append("IdPreLiquidacion", id);
+    data.append("Archivo", file);
+    await ApiService.post("/PreliquidacionAviso/ImportarAvisos", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
     setFile(null);
     loadDetalles();
   };
@@ -62,7 +59,6 @@ export default function DetalleAvisos() {
         "/PreliquidacionAviso/ObtenerAvisosPorIdLiquidacion",
         { id, page, pageSize, search }
       );
-      debugger;
       setDetalles(data || []);
     } catch {
       setDetalles([]);
@@ -86,7 +82,7 @@ export default function DetalleAvisos() {
           <ArrowLeftIcon className="w-5 h-5 text-slate-500" />
         </button>
         <h2 className="text-2xl font-bold text-slate-800">
-          Avisos de Cobranza – Preliquidación {id}
+          Avisos de Cobranza – Preliquidación
         </h2>
       </div>
 
@@ -116,7 +112,13 @@ export default function DetalleAvisos() {
           <thead className="bg-slate-100">
             <tr>
               <th className="px-4 py-3 text-left">Aviso</th>
+              <th className="px-4 py-3 text-left">Póliza</th>
               <th className="px-4 py-3 text-left">Cliente</th>
+              <th className="px-4 py-3 text-left">Moneda</th>
+              <th className="px-4 py-3 text-left">Prima Neta</th>
+              <th className="px-4 py-3 text-left">%</th>
+              <th className="px-4 py-3 text-left">Importe</th>
+              <th className="px-4 py-3 text-left">Fecha Pago</th>
               <th className="px-4 py-3 text-left">Acciones</th>
             </tr>
           </thead>
@@ -135,14 +137,20 @@ export default function DetalleAvisos() {
               </tr>
             ) : (
               detalles.map((d) => (
-                <tr key={d.id} className="border-b last:border-0">
+                <tr key={d.idPolizaPrima} className="border-b last:border-0">
+                  <td className="px-4 py-2">{d.avisoCobranza}</td>
                   <td className="px-4 py-2">{d.numero}</td>
                   <td className="px-4 py-2">{d.cliente}</td>
+                  <td className="px-4 py-2">{d.moneda}</td>
+                  <td className="px-4 py-2">{d.primaNeta}</td>
+                  <td className="px-4 py-2">{d.porcentajeComision}</td>
+                  <td className="px-4 py-2">{d.importeComision}</td>
+                  <td className="px-4 py-2">{d.fechaPago.substring(0, 10)}</td>
                   <td className="px-4 py-2">
                     <button
                       className="p-1 rounded hover:bg-red-100 text-red-600"
                       title="Eliminar"
-                      onClick={() => handleEliminar(d.id)}>
+                      onClick={() => handleEliminar(d.idPolizaPrima)}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
