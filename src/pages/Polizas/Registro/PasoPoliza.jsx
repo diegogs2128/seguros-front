@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../../../services/api";
 import AsyncSelect from "react-select/async";
+import { addMonths, addYears, format } from "date-fns";
 
 export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
   const [companias, setCompanias] = useState([]);
@@ -131,6 +132,35 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
     setForm((f) => ({ ...f, [name]: value }));
     setErrors((err) => ({ ...err, [name]: "" }));
   };
+
+  useEffect(() => {
+    if (!form.desde || !form.tipoVigencia) return;
+
+    const tipo = tipoVigencias.find(
+      (t) => t.id === Number(form.tipoVigencia)
+    );
+    if (!tipo) return;
+
+    const desdeDate = new Date(form.desde);
+    const nombre = tipo.nombre.toUpperCase();
+    let hastaDate = null;
+
+    if (nombre.includes("ANUAL")) {
+      hastaDate = addYears(desdeDate, 1);
+    } else if (nombre.includes("SEMESTRAL")) {
+      hastaDate = addMonths(desdeDate, 6);
+    } else if (nombre.includes("TRIMESTRAL")) {
+      hastaDate = addMonths(desdeDate, 3);
+    } else if (nombre.includes("MENSUAL")) {
+      hastaDate = addMonths(desdeDate, 1);
+    } else if (nombre.includes("PERIODICA")) {
+      hastaDate = addYears(desdeDate, 1);
+    }
+
+    if (hastaDate) {
+      setForm((f) => ({ ...f, hasta: format(hastaDate, "yyyy-MM-dd") }));
+    }
+  }, [form.desde, form.tipoVigencia, tipoVigencias]);
 
   const validate = () => {
     const requiredFields = [
