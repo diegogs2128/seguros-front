@@ -22,6 +22,9 @@ export default function DetalleAvisos() {
   const [importePreliquidacion, setImportePreliquidacion] = useState(0);
   const [totalAvisos, setTotalAvisos] = useState(0);
 
+  const faltante = importePreliquidacion - totalAvisos;
+  const estaCompleto = faltante <= 0;
+
   useEffect(() => {
     loadDetalles();
   }, [search, page, id]);
@@ -203,6 +206,27 @@ export default function DetalleAvisos() {
               ))
             )}
           </tbody>
+          <tfoot>
+            <tr
+              className={
+                estaCompleto
+                  ? "bg-green-50 text-green-700"
+                  : "bg-red-50 text-red-700"
+              }
+            >
+              <td colSpan={6} className="px-4 py-2 text-right font-semibold">
+                Total
+              </td>
+              <td className="px-4 py-2 font-semibold">
+                {totalAvisos.toFixed(2)}
+              </td>
+              <td colSpan={2} className="px-4 py-2">
+                {estaCompleto
+                  ? "Completo"
+                  : `Faltan ${Math.abs(faltante).toFixed(2)}`}
+              </td>
+            </tr>
+          </tfoot>
         </table>
       </div>
 
