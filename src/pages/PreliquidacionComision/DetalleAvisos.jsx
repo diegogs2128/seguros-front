@@ -30,10 +30,11 @@ export default function DetalleAvisos() {
     const fetchPreliquidacion = async () => {
       try {
         const { data } = await ApiService.get(
-          "/PreliquidacionComision/ObtenerPorId",
+          "/PreliquidacionComision/ObtenerImportePorId",
           { id }
         );
-        setImportePreliquidacion(data?.importe || 0);
+        debugger;
+        setImportePreliquidacion(data || 0);
       } catch {
         setImportePreliquidacion(0);
       }
@@ -49,7 +50,9 @@ export default function DetalleAvisos() {
         0
       );
       if (totalAvisos + sumaSeleccionados > importePreliquidacion) {
-        alert("El importe total de los avisos excede el importe de la preliquidación");
+        alert(
+          "El importe total de los avisos excede el importe de la preliquidación"
+        );
         return;
       }
       await ApiService.post("/PreliquidacionAviso/Crear", {
@@ -145,7 +148,8 @@ export default function DetalleAvisos() {
       </div>
 
       <p className="mb-4 text-sm text-slate-600">
-        Importe registrado: {totalAvisos.toFixed(2)} / {importePreliquidacion.toFixed(2)}
+        Importe registrado: {totalAvisos.toFixed(2)} /{" "}
+        {importePreliquidacion.toFixed(2)}
       </p>
 
       <div className="overflow-x-auto rounded-xl shadow border border-slate-200 mb-8">
