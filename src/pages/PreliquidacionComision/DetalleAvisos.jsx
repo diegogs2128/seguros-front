@@ -19,14 +19,39 @@ export default function DetalleAvisos() {
   const pageSize = 10;
   const [total, setTotal] = useState(0);
   const [search, setSearch] = useState("");
+  const [importePreliquidacion, setImportePreliquidacion] = useState(0);
+  const [totalAvisos, setTotalAvisos] = useState(0);
 
   useEffect(() => {
     loadDetalles();
   }, [search, page, id]);
 
+  useEffect(() => {
+    const fetchPreliquidacion = async () => {
+      try {
+        const { data } = await ApiService.get(
+          "/PreliquidacionComision/ObtenerPorId",
+          { id }
+        );
+        setImportePreliquidacion(data?.importe || 0);
+      } catch {
+        setImportePreliquidacion(0);
+      }
+    };
+    fetchPreliquidacion();
+  }, [id]);
+
   // Receives the selected avisos from the modal and sends them to the API
   const handleAgregarAvisos = async (avisosSeleccionados) => {
     try {
+      const sumaSeleccionados = avisosSeleccionados.reduce(
+        (s, a) => s + Number(a.importeComision || 0),
+        0
+      );
+      if (totalAvisos + sumaSeleccionados > importePreliquidacion) {
+        alert("El importe total de los avisos excede el importe de la preliquidación");
+        return;
+      }
       await ApiService.post("/PreliquidacionAviso/Crear", {
         preliquidacionId: id,
         avisos: avisosSeleccionados,
@@ -41,7 +66,10 @@ export default function DetalleAvisos() {
   const handleImport = async (e) => {
     e.preventDefault();
     if (!file) return;
-    debugger;
+    if (totalAvisos >= importePreliquidacion) {
+      alert("El importe total ya coincide con la preliquidación");
+      return;
+    }
     const data = new FormData();
     data.append("IdPreLiquidacion", id);
     data.append("Archivo", file);
@@ -60,8 +88,14 @@ export default function DetalleAvisos() {
         { id, page, pageSize, search }
       );
       setDetalles(data || []);
+      const suma = (data || []).reduce(
+        (s, d) => s + Number(d.importeComision || 0),
+        0
+      );
+      setTotalAvisos(suma);
     } catch {
       setDetalles([]);
+      setTotalAvisos(0);
     }
     setLoadingDetalles(false);
   };
@@ -88,8 +122,9 @@ export default function DetalleAvisos() {
 
       <div className="flex flex-col md:flex-row gap-4 mb-6">
         <button
-          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow font-semibold transition"
-          onClick={() => setOpenManual(true)}>
+          className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={() => setOpenManual(true)}
+          disabled={totalAvisos >= importePreliquidacion}>
           <PlusCircleIcon className="w-5 h-5" /> Agregar Manualmente
         </button>
         <form onSubmit={handleImport} className="flex items-center gap-2">
@@ -98,14 +133,20 @@ export default function DetalleAvisos() {
             accept=".xlsx,.xls"
             onChange={(e) => setFile(e.target.files[0])}
             className="form-input"
+            disabled={totalAvisos >= importePreliquidacion}
           />
           <button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow font-semibold">
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={totalAvisos >= importePreliquidacion}>
             Importar Excel
           </button>
         </form>
       </div>
+
+      <p className="mb-4 text-sm text-slate-600">
+        Importe registrado: {totalAvisos.toFixed(2)} / {importePreliquidacion.toFixed(2)}
+      </p>
 
       <div className="overflow-x-auto rounded-xl shadow border border-slate-200 mb-8">
         <table className="min-w-full text-sm">
