@@ -5,6 +5,7 @@ import ApiService from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
 import { UserIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import { MenuContext } from "../../context/MenuContext";
+import logo from "./../../images/logo.png";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -56,7 +57,7 @@ export default function Login() {
           initial={{ opacity: 0, scale: 0.7 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2, duration: 0.7 }}>
-          <img className="h-12" src="/src/images/logo.png" alt="Logo" />
+          <img className="h-12" src={logo} alt="Logo" />
         </motion.div>
 
         <h1 className="text-2xl font-bold text-slate-800 mb-2 text-center">
