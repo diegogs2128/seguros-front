@@ -9,6 +9,8 @@ import ApiService from "../../services/api";
 import NuevaOpcionModal from "./Create";
 import EditOpcionModal from "./Edit";
 import ConfirmDeleteModalOpcion from "./Delete";
+import { iconMap } from "../../utils/iconMap";
+
 
 export default function Opciones() {
   const [opciones, setOpciones] = useState([]);
@@ -130,6 +132,9 @@ export default function Opciones() {
                 Código
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                Icono
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                 Ruta
               </th>
               <th className="px-4 py-2"></th>
@@ -156,6 +161,12 @@ export default function Opciones() {
                 >
                   <td className="px-4 py-2">{opcion.nombre}</td>
                   <td className="px-4 py-2">{opcion.codigo}</td>
+                  <td className="px-4 py-2">
+                    {iconMap[opcion.icono] &&
+                      React.createElement(iconMap[opcion.icono], {
+                        className: "w-5 h-5",
+                      })}
+                  </td>
                   <td className="px-4 py-2">{opcion.ruta}</td>
                   <td className="px-4 py-2 flex gap-2">
                     <button

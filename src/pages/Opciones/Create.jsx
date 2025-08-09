@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
+import { iconMap } from "../../utils/iconMap";
+
 
 export default function NuevaOpcionModal({ open, onClose, onSaved }) {
   const [form, setForm] = useState({
@@ -12,8 +14,21 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
     orden: 0,
     idPadre: "",
   });
+  const [opciones, setOpciones] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchOpciones = async () => {
+      try {
+        const res = await ApiService.get("/Opcion", { page: 1, pageSize: 1000 });
+        setOpciones(res.data || []);
+      } catch {
+        setOpciones([]);
+      }
+    };
+    fetchOpciones();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -90,13 +105,28 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Icono</label>
-            <input
-              type="text"
-              name="icono"
-              value={form.icono}
-              onChange={handleChange}
-              className="form-input w-full"
-            />
+
+            <div className="flex items-center gap-2">
+              <select
+                name="icono"
+                value={form.icono}
+                onChange={handleChange}
+                className="form-select w-full"
+              >
+                <option value="">Sin icono</option>
+                {Object.keys(iconMap).map((key) => (
+                  <option key={key} value={key}>
+                    {key}
+                  </option>
+                ))}
+              </select>
+              {form.icono && (
+                React.createElement(iconMap[form.icono], {
+                  className: "w-6 h-6 text-gray-600",
+                })
+              )}
+            </div>
+
           </div>
           <div className="flex items-center">
             <input
@@ -120,13 +150,20 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Id Padre</label>
-            <input
-              type="number"
+            <select
               name="idPadre"
               value={form.idPadre}
               onChange={handleChange}
-              className="form-input w-full"
-            />
+              className="form-select w-full"
+            >
+              <option value="">Sin padre</option>
+              {opciones.map((op) => (
+                <option key={op.opcionId} value={op.opcionId}>
+                  {op.nombre}
+                </option>
+              ))}
+            </select>
+
           </div>
           {error && <div className="text-red-600 text-sm">{error}</div>}
           <div className="flex justify-end gap-2">
