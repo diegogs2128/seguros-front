@@ -13,7 +13,9 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
     orden: 0,
     idPadre: "",
   });
+
   const [opciones, setOpciones] = useState([]);
+
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -30,6 +32,7 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
     }
   }, [opcion]);
 
+
   useEffect(() => {
     const fetchOpciones = async () => {
       try {
@@ -41,6 +44,7 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
     };
     fetchOpciones();
   }, []);
+
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -148,7 +152,7 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Id Padre</label>
+            <label className="block text-sm font-medium mb-1">Padre</label>
             <select
               name="idPadre"
               value={form.idPadre}

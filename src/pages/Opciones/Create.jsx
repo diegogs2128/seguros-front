@@ -3,6 +3,7 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 import { iconMap } from "../../utils/iconMap";
 
+
 export default function NuevaOpcionModal({ open, onClose, onSaved }) {
   const [form, setForm] = useState({
     nombre: "",
@@ -104,6 +105,7 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
           </div>
           <div>
             <label className="block text-sm font-medium mb-1">Icono</label>
+
             <div className="flex items-center gap-2">
               <select
                 name="icono"
@@ -124,6 +126,7 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
                 })
               )}
             </div>
+
           </div>
           <div className="flex items-center">
             <input
@@ -160,6 +163,7 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
                 </option>
               ))}
             </select>
+
           </div>
           {error && <div className="text-red-600 text-sm">{error}</div>}
           <div className="flex justify-end gap-2">

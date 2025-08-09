@@ -48,8 +48,7 @@ function App() {
           <PrivateRoute>
             <MainLayout />
           </PrivateRoute>
-        }
-      >
+        }>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/cia/ramos" element={<Ramos />} />
         <Route path="/cia/compania" element={<Companias />} />
@@ -61,9 +60,9 @@ function App() {
         />
 
         <Route path="/usuario/roles" element={<Roles />} />
-        <Route path="/usuario/permisos" element={<Permisos />} />
-        <Route path="/usuario/acciones" element={<Acciones />} />
-        <Route path="/usuario/opciones" element={<Opciones />} />
+        <Route path="/sistema/permisos" element={<Permisos />} />
+        <Route path="/sistema/acciones" element={<Acciones />} />
+        <Route path="/sistema/opciones" element={<Opciones />} />
         <Route path="/usuario/rol-permisos" element={<RolPermisos />} />
         <Route path="/usuario/gestion" element={<Usuarios />} />
         <Route path="/gestion/tipodocumento" element={<TipoDocumento />} />

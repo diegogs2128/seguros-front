@@ -11,6 +11,7 @@ import EditOpcionModal from "./Edit";
 import ConfirmDeleteModalOpcion from "./Delete";
 import { iconMap } from "../../utils/iconMap";
 
+
 export default function Opciones() {
   const [opciones, setOpciones] = useState([]);
   const [search, setSearch] = useState("");
