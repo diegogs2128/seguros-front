@@ -13,9 +13,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
       <ThemeProvider>
         <AuthProvider>
           <MenuProvider>
-            <ExchangeRateProvider>
-              <App />
-            </ExchangeRateProvider>
+            <App />
           </MenuProvider>
         </AuthProvider>
       </ThemeProvider>

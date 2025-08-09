@@ -9,7 +9,7 @@ import { ExchangeRateContext } from "../context/ExchangeRateContext";
 
 function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
   const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const { exchangeRate } = useContext(ExchangeRateContext);
+  //const { exchangeRate } = useContext(ExchangeRateContext);
 
   return (
     <header
@@ -52,13 +52,14 @@ function Header({ sidebarOpen, setSidebarOpen, variant = "default" }) {
 
           {/* Header: Right side */}
           <div className="flex items-center space-x-3">
-            {exchangeRate && (
+            {/*{exchangeRate && (
               <div className="text-sm text-gray-800 dark:text-gray-800">
                 {exchangeRate.precioCompra && exchangeRate.precioVenta
                   ? `TC Compra: ${exchangeRate.precioCompra} | Venta: ${exchangeRate.precioVenta}`
                   : `TC: ${exchangeRate.precioCompra ?? exchangeRate}`}
               </div>
-            )}
+            )} */}
+
             <div>
               <button
                 className={`w-8 h-8 flex items-center justify-center hover:bg-gray-100 lg:hover:bg-gray-200 dark:hover:bg-gray-700/50 dark:lg:hover:bg-gray-800 rounded-full ml-3 ${
