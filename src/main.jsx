@@ -9,7 +9,7 @@ import App from "./App";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Router>
+    <Router basename={import.meta.env.BASE_URL}>
       <ThemeProvider>
         <AuthProvider>
           <MenuProvider>
