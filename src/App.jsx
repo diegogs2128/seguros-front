@@ -13,6 +13,7 @@ import Permisos from "./pages/Permisos/Permisos";
 import Acciones from "./pages/Acciones/Acciones";
 import Opciones from "./pages/Opciones/Opciones";
 import RolPermisos from "./pages/RolPermisos/RolPermisos";
+import RolOpciones from "./pages/RolOpciones/RolOpciones";
 import TipoDocumento from "./pages/TipoDocumento/TipoDocumento";
 import Departamentos from "./pages/Departamento/Departamentos";
 import Provincias from "./pages/Provincia/Provincias";
@@ -64,6 +65,7 @@ function App() {
         <Route path="/sistema/acciones" element={<Acciones />} />
         <Route path="/sistema/opciones" element={<Opciones />} />
         <Route path="/usuario/rol-permisos" element={<RolPermisos />} />
+        <Route path="/usuario/rol-opciones" element={<RolOpciones />} />
         <Route path="/usuario/gestion" element={<Usuarios />} />
         <Route path="/gestion/tipodocumento" element={<TipoDocumento />} />
         <Route path="/gestion/departamentos" element={<Departamentos />} />
