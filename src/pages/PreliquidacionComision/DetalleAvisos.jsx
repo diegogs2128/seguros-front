@@ -5,8 +5,10 @@ import {
   ArrowLeftIcon,
   PlusCircleIcon,
   TrashIcon,
+  ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import AvisosModal from "./AvisosModal";
+import Swal from "sweetalert2";
 
 export default function DetalleAvisos() {
   const { id } = useParams();
@@ -21,6 +23,7 @@ export default function DetalleAvisos() {
   const [search, setSearch] = useState("");
   const [importePreliquidacion, setImportePreliquidacion] = useState(0);
   const [totalAvisos, setTotalAvisos] = useState(0);
+  const [importing, setImporting] = useState(false);
 
   const faltante = importePreliquidacion - totalAvisos;
   const estaCompleto = faltante <= 0;
@@ -79,11 +82,18 @@ export default function DetalleAvisos() {
     const data = new FormData();
     data.append("IdPreLiquidacion", id);
     data.append("Archivo", file);
-    await ApiService.post("/PreliquidacionAviso/ImportarAvisos", data, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-    setFile(null);
-    loadDetalles();
+    setImporting(true);
+    try {
+      await ApiService.post("/PreliquidacionAviso/ImportarAvisos", data, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      setFile(null);
+      loadDetalles();
+    } catch {
+      // manejar error
+    } finally {
+      setImporting(false);
+    }
   };
 
   const loadDetalles = async () => {
@@ -107,11 +117,24 @@ export default function DetalleAvisos() {
   };
 
   const handleEliminar = async (idPreliquidacionAviso) => {
-    debugger;
-    await ApiService.delete(
-      `/PreliquidacionAviso/Eliminar/${idPreliquidacionAviso}`
-    );
-    loadDetalles();
+    const res = await Swal.fire({
+      title: "¿Eliminar aviso?",
+      text: "Esta acción no se puede deshacer.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+
+    if (res.isConfirmed) {
+      await ApiService.delete(
+        `/PreliquidacionAviso/Eliminar/${idPreliquidacionAviso}`
+      );
+      loadDetalles();
+      Swal.fire("Eliminado", "El aviso ha sido eliminado.", "success");
+    }
   };
 
   return (
@@ -140,13 +163,21 @@ export default function DetalleAvisos() {
             accept=".xlsx,.xls"
             onChange={(e) => setFile(e.target.files[0])}
             className="form-input"
-            disabled={totalAvisos >= importePreliquidacion}
+            disabled={totalAvisos >= importePreliquidacion || importing}
           />
           <button
             type="submit"
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={totalAvisos >= importePreliquidacion}>
-            Importar Excel
+            className="flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={totalAvisos >= importePreliquidacion || importing}
+          >
+            {importing ? (
+              <>
+                <ArrowPathIcon className="w-5 h-5 mr-2 animate-spin" />
+                Procesando...
+              </>
+            ) : (
+              "Importar Excel"
+            )}
           </button>
         </form>
       </div>
