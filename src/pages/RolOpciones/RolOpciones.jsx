@@ -44,7 +44,9 @@ export default function RolOpciones() {
       try {
         const res = await ApiService.get(`/RolOpcion/${rolId}`);
         const ids = Array.isArray(res.data)
-          ? res.data.map((o) => (typeof o === "object" ? o.idOpcion ?? o.opcionId ?? o.id : o))
+          ? res.data.map((o) =>
+              typeof o === "object" ? o.idOpcion ?? o.opcionId ?? o.id : o
+            )
           : [];
         setSelected(new Set(ids));
       } catch (err) {
@@ -119,8 +121,7 @@ export default function RolOpciones() {
         <select
           value={rolId}
           onChange={(e) => setRolId(e.target.value)}
-          className="form-select w-full"
-        >
+          className="form-select w-full">
           <option value="">Seleccione...</option>
           {roles.map((r) => (
             <option key={r.id} value={r.id}>
@@ -140,12 +141,10 @@ export default function RolOpciones() {
         <button
           onClick={handleSave}
           disabled={!rolId || saving}
-          className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-        >
+          className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
           {saving ? "Guardando..." : "Guardar"}
         </button>
       </div>
     </div>
   );
 }
-

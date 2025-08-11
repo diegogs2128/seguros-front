@@ -65,7 +65,7 @@ function App() {
         <Route path="/sistema/acciones" element={<Acciones />} />
         <Route path="/sistema/opciones" element={<Opciones />} />
         <Route path="/usuario/rol-permisos" element={<RolPermisos />} />
-        <Route path="/usuario/rol-opciones" element={<RolOpciones />} />
+        <Route path="/sistema/rol-opciones" element={<RolOpciones />} />
         <Route path="/usuario/gestion" element={<Usuarios />} />
         <Route path="/gestion/tipodocumento" element={<TipoDocumento />} />
         <Route path="/gestion/departamentos" element={<Departamentos />} />
