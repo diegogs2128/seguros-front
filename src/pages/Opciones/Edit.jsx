@@ -32,11 +32,13 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
     }
   }, [opcion]);
 
-
   useEffect(() => {
     const fetchOpciones = async () => {
       try {
-        const res = await ApiService.get("/Opcion", { page: 1, pageSize: 1000 });
+        const res = await ApiService.get("/Opcion", {
+          page: 1,
+          pageSize: 1000,
+        });
         setOpciones(res.data || []);
       } catch {
         setOpciones([]);
@@ -44,7 +46,6 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
     };
     fetchOpciones();
   }, []);
-
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -55,7 +56,7 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
     e.preventDefault();
     setLoading(true);
     await onSave({
-      opcionId: opcion.opcionId,
+      id: opcion.id,
       nombre: form.nombre,
       codigo: form.codigo,
       ruta: form.ruta,
@@ -115,8 +116,7 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
                 name="icono"
                 value={form.icono}
                 onChange={handleChange}
-                className="form-select w-full"
-              >
+                className="form-select w-full">
                 <option value="">Sin icono</option>
                 {Object.keys(iconMap).map((key) => (
                   <option key={key} value={key}>
@@ -124,11 +124,10 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
                   </option>
                 ))}
               </select>
-              {form.icono && (
+              {form.icono &&
                 React.createElement(iconMap[form.icono], {
                   className: "w-6 h-6 text-gray-600",
-                })
-              )}
+                })}
             </div>
           </div>
           <div className="flex items-center">
@@ -157,8 +156,7 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
               name="idPadre"
               value={form.idPadre}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Sin padre</option>
               {opciones
                 .filter((op) => !opcion || op.opcionId !== opcion.opcionId)
@@ -173,15 +171,13 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -190,4 +186,3 @@ export default function EditOpcionModal({ open, opcion, onClose, onSave }) {
     </div>
   );
 }
-

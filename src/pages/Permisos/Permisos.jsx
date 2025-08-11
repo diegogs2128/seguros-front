@@ -48,7 +48,11 @@ export default function Permisos() {
   };
 
   const handleSaveEdit = async (permisoData) => {
-    await ApiService.put("/Permiso/Editar", permisoData);
+    await ApiService.put("/Permiso/Editar", {
+      Id: permisoData.idPermiso,
+      IdAccion: permisoData.accionId,
+      IdOpcion: permisoData.opcionId,
+    });
     setEditModalOpen(false);
     setSelectedPermiso(null);
     DataInicial();
@@ -58,7 +62,8 @@ export default function Permisos() {
     if (!permisoToDelete) return;
     setDeleteLoading(true);
     try {
-      await ApiService.delete(`/Permiso/Eliminar/${permisoToDelete.permisoId}`);
+      debugger;
+      await ApiService.delete(`/Permiso/Eliminar/${permisoToDelete.idPermiso}`);
       setDeleteModalOpen(false);
       setPermisoToDelete(null);
       DataInicial();
@@ -83,8 +88,7 @@ export default function Permisos() {
         </div>
         <button
           className="flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition"
-          onClick={() => setModalOpen(true)}
-        >
+          onClick={() => setModalOpen(true)}>
           <PlusIcon className="w-5 h-5 mr-2" />
           Nuevo permiso
         </button>
@@ -148,9 +152,8 @@ export default function Permisos() {
             ) : (
               permisos.map((permiso) => (
                 <tr
-                  key={permiso.permisoId}
-                  className="hover:bg-slate-50 dark:hover:bg-gray-800"
-                >
+                  key={permiso.idPermiso}
+                  className="hover:bg-slate-50 dark:hover:bg-gray-800">
                   <td className="px-4 py-2">{permiso.opcionNombre}</td>
                   <td className="px-4 py-2">{permiso.accionNombre}</td>
                   <td className="px-4 py-2 flex gap-2">
@@ -160,8 +163,7 @@ export default function Permisos() {
                       onClick={() => {
                         setSelectedPermiso(permiso);
                         setEditModalOpen(true);
-                      }}
-                    >
+                      }}>
                       <PencilSquareIcon className="w-5 h-5" />
                     </button>
                     <button
@@ -170,8 +172,7 @@ export default function Permisos() {
                       onClick={() => {
                         setDeleteModalOpen(true);
                         setPermisoToDelete(permiso);
-                      }}
-                    >
+                      }}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
@@ -184,8 +185,7 @@ export default function Permisos() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === 1}
-          >
+            disabled={page === 1}>
             Anterior
           </button>
           <span className="text-sm text-gray-600">
@@ -194,8 +194,7 @@ export default function Permisos() {
           <button
             onClick={() => setPage((p) => (p < totalPages ? p + 1 : p))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === totalPages}
-          >
+            disabled={page === totalPages}>
             Siguiente
           </button>
         </div>
@@ -213,4 +212,3 @@ export default function Permisos() {
     </div>
   );
 }
-

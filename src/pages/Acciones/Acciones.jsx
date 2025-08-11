@@ -39,6 +39,7 @@ export default function Acciones() {
         pageSize,
         search,
       });
+      debugger;
       setAcciones(response.data);
       setTotal(response.total);
     } catch (err) {
@@ -48,7 +49,12 @@ export default function Acciones() {
   };
 
   const handleSaveEdit = async (accionData) => {
-    await ApiService.put("/Accion/Editar", accionData);
+    debugger;
+    await ApiService.put("/Accion/Editar", {
+      Id: accionData.id,
+      Nombre: accionData.nombre,
+      Codigo: accionData.codigo,
+    });
     setEditModalOpen(false);
     setSelectedAccion(null);
     fetchAcciones();
@@ -58,7 +64,7 @@ export default function Acciones() {
     if (!accionToDelete) return;
     setDeleteLoading(true);
     try {
-      await ApiService.delete(`/Accion/Eliminar/${accionToDelete.accionId}`);
+      await ApiService.delete(`/Accion/Eliminar/${accionToDelete.id}`);
       setDeleteModalOpen(false);
       setAccionToDelete(null);
       fetchAcciones();
@@ -83,8 +89,7 @@ export default function Acciones() {
         </div>
         <button
           className="flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition"
-          onClick={() => setModalOpen(true)}
-        >
+          onClick={() => setModalOpen(true)}>
           <PlusIcon className="w-5 h-5 mr-2" />
           Nueva acción
         </button>
@@ -148,9 +153,8 @@ export default function Acciones() {
             ) : (
               acciones.map((accion) => (
                 <tr
-                  key={accion.accionId}
-                  className="hover:bg-slate-50 dark:hover:bg-gray-800"
-                >
+                  key={accion.id}
+                  className="hover:bg-slate-50 dark:hover:bg-gray-800">
                   <td className="px-4 py-2">{accion.nombre}</td>
                   <td className="px-4 py-2">{accion.codigo}</td>
                   <td className="px-4 py-2 flex gap-2">
@@ -160,8 +164,7 @@ export default function Acciones() {
                       onClick={() => {
                         setSelectedAccion(accion);
                         setEditModalOpen(true);
-                      }}
-                    >
+                      }}>
                       <PencilSquareIcon className="w-5 h-5" />
                     </button>
                     <button
@@ -170,8 +173,7 @@ export default function Acciones() {
                       onClick={() => {
                         setDeleteModalOpen(true);
                         setAccionToDelete(accion);
-                      }}
-                    >
+                      }}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
@@ -184,8 +186,7 @@ export default function Acciones() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === 1}
-          >
+            disabled={page === 1}>
             Anterior
           </button>
           <span className="text-sm text-gray-600">
@@ -194,8 +195,7 @@ export default function Acciones() {
           <button
             onClick={() => setPage((p) => (p < totalPages ? p + 1 : p))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === totalPages}
-          >
+            disabled={page === totalPages}>
             Siguiente
           </button>
         </div>
@@ -213,4 +213,3 @@ export default function Acciones() {
     </div>
   );
 }
-

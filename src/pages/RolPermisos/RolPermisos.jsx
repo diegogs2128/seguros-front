@@ -58,7 +58,9 @@ export default function RolPermisos() {
     if (!rpToDelete) return;
     setDeleteLoading(true);
     try {
-      await ApiService.delete(`/RolPermiso/Eliminar/${rpToDelete.rolPermisoId}`);
+      await ApiService.delete(
+        `/RolPermiso/Eliminar/${rpToDelete.rolPermisoId}`
+      );
       setDeleteModalOpen(false);
       setRpToDelete(null);
       fetchData();
@@ -83,8 +85,7 @@ export default function RolPermisos() {
         </div>
         <button
           className="flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition"
-          onClick={() => setModalOpen(true)}
-        >
+          onClick={() => setModalOpen(true)}>
           <PlusIcon className="w-5 h-5 mr-2" />
           Nuevo rol-permiso
         </button>
@@ -129,9 +130,6 @@ export default function RolPermisos() {
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                 Opción
               </th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
-                Acción
-              </th>
               <th className="px-4 py-2"></th>
             </tr>
           </thead>
@@ -150,10 +148,11 @@ export default function RolPermisos() {
               </tr>
             ) : (
               rolPermisos.map((rp) => (
-                <tr key={rp.rolPermisoId} className="hover:bg-slate-50 dark:hover:bg-gray-800">
+                <tr
+                  key={rp.rolPermisoId}
+                  className="hover:bg-slate-50 dark:hover:bg-gray-800">
                   <td className="px-4 py-2">{rp.rolNombre}</td>
                   <td className="px-4 py-2">{rp.opcionNombre}</td>
-                  <td className="px-4 py-2">{rp.accionNombre}</td>
                   <td className="px-4 py-2 flex gap-2">
                     <button
                       className="p-1 rounded hover:bg-blue-100 text-blue-600"
@@ -161,8 +160,7 @@ export default function RolPermisos() {
                       onClick={() => {
                         setSelectedRP(rp);
                         setEditModalOpen(true);
-                      }}
-                    >
+                      }}>
                       <PencilSquareIcon className="w-5 h-5" />
                     </button>
                     <button
@@ -171,8 +169,7 @@ export default function RolPermisos() {
                       onClick={() => {
                         setDeleteModalOpen(true);
                         setRpToDelete(rp);
-                      }}
-                    >
+                      }}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
@@ -185,8 +182,7 @@ export default function RolPermisos() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === 1}
-          >
+            disabled={page === 1}>
             Anterior
           </button>
           <span className="text-sm text-gray-600">
@@ -195,8 +191,7 @@ export default function RolPermisos() {
           <button
             onClick={() => setPage((p) => (p < totalPages ? p + 1 : p))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === totalPages}
-          >
+            disabled={page === totalPages}>
             Siguiente
           </button>
         </div>
@@ -214,4 +209,3 @@ export default function RolPermisos() {
     </div>
   );
 }
-

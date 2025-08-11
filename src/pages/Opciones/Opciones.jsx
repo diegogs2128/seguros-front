@@ -11,7 +11,6 @@ import EditOpcionModal from "./Edit";
 import ConfirmDeleteModalOpcion from "./Delete";
 import { iconMap } from "../../utils/iconMap";
 
-
 export default function Opciones() {
   const [opciones, setOpciones] = useState([]);
   const [search, setSearch] = useState("");
@@ -60,7 +59,7 @@ export default function Opciones() {
     if (!opcionToDelete) return;
     setDeleteLoading(true);
     try {
-      await ApiService.delete(`/Opcion/Eliminar/${opcionToDelete.opcionId}`);
+      await ApiService.delete(`/Opcion/Eliminar/${opcionToDelete.id}`);
       setDeleteModalOpen(false);
       setOpcionToDelete(null);
       fetchOpciones();
@@ -85,8 +84,7 @@ export default function Opciones() {
         </div>
         <button
           className="flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition"
-          onClick={() => setModalOpen(true)}
-        >
+          onClick={() => setModalOpen(true)}>
           <PlusIcon className="w-5 h-5 mr-2" />
           Nueva opción
         </button>
@@ -157,8 +155,7 @@ export default function Opciones() {
               opciones.map((opcion) => (
                 <tr
                   key={opcion.opcionId}
-                  className="hover:bg-slate-50 dark:hover:bg-gray-800"
-                >
+                  className="hover:bg-slate-50 dark:hover:bg-gray-800">
                   <td className="px-4 py-2">{opcion.nombre}</td>
                   <td className="px-4 py-2">{opcion.codigo}</td>
                   <td className="px-4 py-2">
@@ -175,8 +172,7 @@ export default function Opciones() {
                       onClick={() => {
                         setSelectedOpcion(opcion);
                         setEditModalOpen(true);
-                      }}
-                    >
+                      }}>
                       <PencilSquareIcon className="w-5 h-5" />
                     </button>
                     <button
@@ -185,8 +181,7 @@ export default function Opciones() {
                       onClick={() => {
                         setDeleteModalOpen(true);
                         setOpcionToDelete(opcion);
-                      }}
-                    >
+                      }}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
@@ -199,8 +194,7 @@ export default function Opciones() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === 1}
-          >
+            disabled={page === 1}>
             Anterior
           </button>
           <span className="text-sm text-gray-600">
@@ -209,8 +203,7 @@ export default function Opciones() {
           <button
             onClick={() => setPage((p) => (p < totalPages ? p + 1 : p))}
             className="px-4 py-2 rounded bg-gray-200 disabled:opacity-50"
-            disabled={page === totalPages}
-          >
+            disabled={page === totalPages}>
             Siguiente
           </button>
         </div>
@@ -228,4 +221,3 @@ export default function Opciones() {
     </div>
   );
 }
-

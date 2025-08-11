@@ -10,8 +10,8 @@ export default function EditPermisoModal({ open, permiso, onClose, onSave }) {
 
   useEffect(() => {
     if (open) {
-      setOpcionId(permiso?.opcionId || "");
-      setAccionId(permiso?.accionId || "");
+      setOpcionId(permiso?.idOpcion || "");
+      setAccionId(permiso?.idAccion || "");
       fetchData();
     }
   }, [open, permiso]);
@@ -19,8 +19,8 @@ export default function EditPermisoModal({ open, permiso, onClose, onSave }) {
   const fetchData = async () => {
     try {
       const [optRes, actRes] = await Promise.all([
-        ApiService.get("/Opcion"),
-        ApiService.get("/Accion"),
+        ApiService.get("/Opcion/Obtener"),
+        ApiService.get("/Accion/Obtener"),
       ]);
       setOpciones(optRes.data);
       setAcciones(actRes.data);
@@ -31,7 +31,7 @@ export default function EditPermisoModal({ open, permiso, onClose, onSave }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    onSave({ permisoId: permiso.permisoId, opcionId, accionId });
+    onSave({ idPermiso: permiso.idPermiso, opcionId, accionId });
   };
 
   if (!open) return null;
@@ -49,11 +49,10 @@ export default function EditPermisoModal({ open, permiso, onClose, onSave }) {
               value={opcionId}
               onChange={(e) => setOpcionId(e.target.value)}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {opciones.map((opt) => (
-                <option key={opt.opcionId} value={opt.opcionId}>
+                <option key={opt.id} value={opt.id}>
                   {opt.nombre}
                 </option>
               ))}
@@ -65,11 +64,10 @@ export default function EditPermisoModal({ open, permiso, onClose, onSave }) {
               value={accionId}
               onChange={(e) => setAccionId(e.target.value)}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {acciones.map((act) => (
-                <option key={act.accionId} value={act.accionId}>
+                <option key={act.id} value={act.id}>
                   {act.nombre}
                 </option>
               ))}
@@ -79,14 +77,12 @@ export default function EditPermisoModal({ open, permiso, onClose, onSave }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">
               Guardar
             </button>
           </div>
@@ -95,4 +91,3 @@ export default function EditPermisoModal({ open, permiso, onClose, onSave }) {
     </div>
   );
 }
-

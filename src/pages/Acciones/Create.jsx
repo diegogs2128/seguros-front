@@ -17,7 +17,10 @@ export default function NuevoAccionModal({ open, onClose, onSaved }) {
     }
     setLoading(true);
     try {
-      await ApiService.post("/Accion/Crear", { nombre, codigo });
+      await ApiService.post("/Accion/Crear", {
+        Nombre: nombre,
+        Codigo: codigo,
+      });
       setNombre("");
       setCodigo("");
       onSaved();
@@ -62,15 +65,13 @@ export default function NuevoAccionModal({ open, onClose, onSaved }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -79,4 +80,3 @@ export default function NuevoAccionModal({ open, onClose, onSaved }) {
     </div>
   );
 }
-

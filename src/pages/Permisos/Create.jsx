@@ -19,8 +19,8 @@ export default function NuevoPermisoModal({ open, onClose, onSaved }) {
   const fetchData = async () => {
     try {
       const [optRes, actRes] = await Promise.all([
-        ApiService.get("/Opcion"),
-        ApiService.get("/Accion"),
+        ApiService.get("/Opcion/Obtener"),
+        ApiService.get("/Accion/Obtener"),
       ]);
       setOpciones(optRes.data);
       setAcciones(actRes.data);
@@ -38,7 +38,10 @@ export default function NuevoPermisoModal({ open, onClose, onSaved }) {
     }
     setLoading(true);
     try {
-      await ApiService.post("/Permiso/Crear", { opcionId, accionId });
+      await ApiService.post("/Permiso/Crear", {
+        IdOpcion: opcionId,
+        IdAccion: accionId,
+      });
       setOpcionId("");
       setAccionId("");
       onSaved();
@@ -64,11 +67,10 @@ export default function NuevoPermisoModal({ open, onClose, onSaved }) {
               value={opcionId}
               onChange={(e) => setOpcionId(e.target.value)}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {opciones.map((opt) => (
-                <option key={opt.opcionId} value={opt.opcionId}>
+                <option key={opt.id} value={opt.id}>
                   {opt.nombre}
                 </option>
               ))}
@@ -80,11 +82,10 @@ export default function NuevoPermisoModal({ open, onClose, onSaved }) {
               value={accionId}
               onChange={(e) => setAccionId(e.target.value)}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {acciones.map((act) => (
-                <option key={act.accionId} value={act.accionId}>
+                <option key={act.id} value={act.id}>
                   {act.nombre}
                 </option>
               ))}
@@ -95,15 +96,13 @@ export default function NuevoPermisoModal({ open, onClose, onSaved }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -112,4 +111,3 @@ export default function NuevoPermisoModal({ open, onClose, onSaved }) {
     </div>
   );
 }
-

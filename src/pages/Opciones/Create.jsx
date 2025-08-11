@@ -3,7 +3,6 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 import { iconMap } from "../../utils/iconMap";
 
-
 export default function NuevaOpcionModal({ open, onClose, onSaved }) {
   const [form, setForm] = useState({
     nombre: "",
@@ -21,7 +20,8 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
   useEffect(() => {
     const fetchOpciones = async () => {
       try {
-        const res = await ApiService.get("/Opcion", { page: 1, pageSize: 1000 });
+        debugger;
+        const res = await ApiService.get("/Opcion/ObtenerPadres");
         setOpciones(res.data || []);
       } catch {
         setOpciones([]);
@@ -53,7 +53,15 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
         orden: Number(form.orden) || 0,
         idPadre: form.idPadre ? Number(form.idPadre) : null,
       });
-      setForm({ nombre: "", codigo: "", ruta: "", icono: "", esBoton: false, orden: 0, idPadre: "" });
+      setForm({
+        nombre: "",
+        codigo: "",
+        ruta: "",
+        icono: "",
+        esBoton: false,
+        orden: 0,
+        idPadre: "",
+      });
       onSaved();
       onClose();
     } catch (err) {
@@ -111,8 +119,7 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
                 name="icono"
                 value={form.icono}
                 onChange={handleChange}
-                className="form-select w-full"
-              >
+                className="form-select w-full">
                 <option value="">Sin icono</option>
                 {Object.keys(iconMap).map((key) => (
                   <option key={key} value={key}>
@@ -120,13 +127,11 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
                   </option>
                 ))}
               </select>
-              {form.icono && (
+              {form.icono &&
                 React.createElement(iconMap[form.icono], {
                   className: "w-6 h-6 text-gray-600",
-                })
-              )}
+                })}
             </div>
-
           </div>
           <div className="flex items-center">
             <input
@@ -149,36 +154,32 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Id Padre</label>
+            <label className="block text-sm font-medium mb-1">Padre</label>
             <select
               name="idPadre"
               value={form.idPadre}
               onChange={handleChange}
-              className="form-select w-full"
-            >
+              className="form-select w-full">
               <option value="">Sin padre</option>
               {opciones.map((op) => (
-                <option key={op.opcionId} value={op.opcionId}>
+                <option key={op.idPadre} value={op.idPadre}>
                   {op.nombre}
                 </option>
               ))}
             </select>
-
           </div>
           {error && <div className="text-red-600 text-sm">{error}</div>}
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -187,4 +188,3 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
     </div>
   );
 }
-

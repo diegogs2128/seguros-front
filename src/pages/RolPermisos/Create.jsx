@@ -20,7 +20,7 @@ export default function NuevoRolPermisoModal({ open, onClose, onSaved }) {
     try {
       const [rolesRes, permisosRes] = await Promise.all([
         ApiService.get("/Roles"),
-        ApiService.get("/Permiso"),
+        ApiService.get("/Permiso/Obtener"),
       ]);
       setRoles(rolesRes.data);
       setPermisos(permisosRes.data);
@@ -38,7 +38,10 @@ export default function NuevoRolPermisoModal({ open, onClose, onSaved }) {
     }
     setLoading(true);
     try {
-      await ApiService.post("/RolPermiso/Crear", { rolId, permisoId });
+      await ApiService.post("/RolPermiso/Crear", {
+        IdRol: rolId,
+        IdPermiso: permisoId,
+      });
       setRolId("");
       setPermisoId("");
       onSaved();
@@ -64,8 +67,7 @@ export default function NuevoRolPermisoModal({ open, onClose, onSaved }) {
               value={rolId}
               onChange={(e) => setRolId(e.target.value)}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {roles.map((r) => (
                 <option key={r.id} value={r.id}>
@@ -80,11 +82,10 @@ export default function NuevoRolPermisoModal({ open, onClose, onSaved }) {
               value={permisoId}
               onChange={(e) => setPermisoId(e.target.value)}
               className="form-select w-full"
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {permisos.map((p) => (
-                <option key={p.permisoId} value={p.permisoId}>
+                <option key={p.idPermiso} value={p.idPermiso}>
                   {p.opcionNombre} - {p.accionNombre}
                 </option>
               ))}
@@ -95,15 +96,13 @@ export default function NuevoRolPermisoModal({ open, onClose, onSaved }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -112,4 +111,3 @@ export default function NuevoRolPermisoModal({ open, onClose, onSaved }) {
     </div>
   );
 }
-
