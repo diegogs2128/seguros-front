@@ -106,9 +106,10 @@ export default function DetalleAvisos() {
     setLoadingDetalles(false);
   };
 
-  const handleEliminar = async (detalleId) => {
+  const handleEliminar = async (idPreliquidacionAviso) => {
+    debugger;
     await ApiService.delete(
-      `/PreliquidacionComision/EliminarAviso/${detalleId}`
+      `/PreliquidacionAviso/Eliminar/${idPreliquidacionAviso}`
     );
     loadDetalles();
   };
@@ -185,7 +186,9 @@ export default function DetalleAvisos() {
               </tr>
             ) : (
               detalles.map((d) => (
-                <tr key={d.idPolizaPrima} className="border-b last:border-0">
+                <tr
+                  key={d.idPreliquidacionAviso}
+                  className="border-b last:border-0">
                   <td className="px-4 py-2">{d.avisoCobranza}</td>
                   <td className="px-4 py-2">{d.numero}</td>
                   <td className="px-4 py-2">{d.cliente}</td>
@@ -198,7 +201,7 @@ export default function DetalleAvisos() {
                     <button
                       className="p-1 rounded hover:bg-red-100 text-red-600"
                       title="Eliminar"
-                      onClick={() => handleEliminar(d.idPolizaPrima)}>
+                      onClick={() => handleEliminar(d.idPreliquidacionAviso)}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
@@ -212,8 +215,7 @@ export default function DetalleAvisos() {
                 estaCompleto
                   ? "bg-green-50 text-green-700"
                   : "bg-red-50 text-red-700"
-              }
-            >
+              }>
               <td colSpan={6} className="px-4 py-2 text-right font-semibold">
                 Total
               </td>
