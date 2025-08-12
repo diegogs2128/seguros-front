@@ -117,14 +117,15 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           numeroDocumento: form.numeroDocumento,
         });
         if (data) {
+          debugger;
           const nombre =
-            data.razonSocial ||
-            data.nombreCompleto ||
-            [data.nombres, data.apellidoPaterno, data.apellidoMaterno]
+            data.full_name ||
+            [data.first_name, data.first_last_name, data.second_last_name]
               .filter(Boolean)
               .join(" ");
           setForm((f) => ({
             ...f,
+            direccion: " ",
             razonSocial: nombre || f.razonSocial,
             tipoPersona: "N",
           }));
@@ -135,7 +136,8 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           numeroDocumento: form.numeroDocumento,
         });
         if (data) {
-          const nombre = data.razonSocial || data.nombre || data.nombreCompleto;
+          debugger;
+          const nombre = data.razon_social;
           setForm((f) => ({
             ...f,
             razonSocial: nombre || f.razonSocial,
