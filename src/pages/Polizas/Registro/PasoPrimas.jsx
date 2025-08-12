@@ -10,8 +10,9 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
     nroDocumento: "",
     nroCuotas: "",
     primaNeta: "",
-    primaComercial: "",
     primaTotal: "",
+    primaComercial: "",
+    porcentajeGastos: "21.52",
     inicioVigencia: "",
     finVigencia: "",
     fechaEmision: "",
@@ -43,22 +44,24 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
   };
 
   useEffect(() => {
-    if (form.primaTotal && !isNaN(Number(form.primaTotal))) {
-      const primaNeta = Number(form.primaTotal) / 1.2152;
+    if (form.primaNeta && !isNaN(Number(form.primaNeta))) {
+      const primaNeta = Number(form.primaNeta);
+      const gastos = Number(form.porcentajeGastos) || 0;
+      const primaTotal = primaNeta * (1 + gastos / 100);
       const primaComercial = primaNeta * 1.03;
       setForm((prev) => ({
         ...prev,
-        primaNeta: primaNeta ? primaNeta.toFixed(2) : "",
+        primaTotal: primaTotal ? primaTotal.toFixed(2) : "",
         primaComercial: primaComercial ? primaComercial.toFixed(2) : "",
       }));
     } else {
       setForm((prev) => ({
         ...prev,
-        primaNeta: "",
+        primaTotal: "",
         primaComercial: "",
       }));
     }
-  }, [form.primaTotal]);
+  }, [form.primaNeta, form.porcentajeGastos]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -71,6 +74,7 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
     "avisoCobranza",
     "polizaEstadoId",
     "nroCuotas",
+    "primaNeta",
     "primaTotal",
     "inicioVigencia",
     "finVigencia",
@@ -92,6 +96,7 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
       PrimaNeta: form.primaNeta,
       PrimaComercial: form.primaComercial,
       PrimaTotal: form.primaTotal,
+      PorcentajeGastos: form.porcentajeGastos,
       InicioVigencia: form.inicioVigencia,
       FinVigencia: form.finVigencia,
       FechaEmision: form.fechaEmision,
@@ -172,7 +177,21 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
         {/* Primas */}
         <div className="mb-6">
           <h2 className="font-semibold text-lg mb-3">Primas</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label className="text-sm font-medium mb-1">Prima Neta</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                className="form-input w-full"
+                name="primaNeta"
+                value={form.primaNeta}
+                onChange={handleChange}
+                required
+                placeholder="Ingresar prima neta"
+              />
+            </div>
             <div>
               <label className="text-sm font-medium mb-1">Total</label>
               <input
@@ -188,22 +207,7 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1">Prima neta</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                className="form-input w-full"
-                name="primaNeta"
-                value={form.primaNeta}
-                tabIndex={-1}
-                style={{ backgroundColor: "#f1f5f9" }}
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1">
-                Prima Comercial
-              </label>
+              <label className="text-sm font-medium mb-1">Prima Comercial</label>
               <input
                 type="number"
                 min="0"
@@ -211,8 +215,21 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
                 className="form-input w-full"
                 name="primaComercial"
                 value={form.primaComercial}
-                tabIndex={-1}
-                style={{ backgroundColor: "#f1f5f9" }}
+                onChange={handleChange}
+                placeholder="Ingresar prima comercial"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium mb-1">% Gastos</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                className="form-input w-full"
+                name="porcentajeGastos"
+                value={form.porcentajeGastos}
+                onChange={handleChange}
+                placeholder="% Gastos"
               />
             </div>
           </div>

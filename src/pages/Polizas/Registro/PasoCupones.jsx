@@ -152,6 +152,7 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
           PrimaNeta: polizaData.PolizaPrima.PrimaNeta,
           PrimaComercial: polizaData.PolizaPrima.PrimaComercial,
           PrimaTotal: polizaData.PolizaPrima.PrimaTotal,
+          PorcentajeGastos: polizaData.PolizaPrima.PorcentajeGastos,
           InicioVigencia: polizaData.PolizaPrima.InicioVigencia,
           FinVigencia: polizaData.PolizaPrima.FinVigencia,
           FechaEmision: polizaData.PolizaPrima.FechaEmision,
