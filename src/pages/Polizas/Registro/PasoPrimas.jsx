@@ -12,7 +12,7 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
     primaNeta: "",
     primaTotal: "",
     primaComercial: "",
-    porcentajeGastos: "21.52",
+    porcentajeGastos: "0",
     inicioVigencia: "",
     finVigencia: "",
     fechaEmision: "",
@@ -138,8 +138,7 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
                 onChange={handleChange}
                 className="form-select w-full"
                 value={form.polizaEstadoId}
-                required
-              >
+                required>
                 <option value="">Seleccione...</option>
                 {polizaEstado.map((pe) => (
                   <option key={pe.id} value={pe.id}>
@@ -207,7 +206,9 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1">Prima Comercial</label>
+              <label className="text-sm font-medium mb-1">
+                Prima Comercial
+              </label>
               <input
                 type="number"
                 min="0"
@@ -302,8 +303,7 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
                 onChange={handleChange}
                 className="form-select w-full"
                 value={form.formaPago}
-                required
-              >
+                required>
                 <option value="">Seleccione...</option>
                 {formaPago.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -342,14 +342,12 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
         <button
           type="button"
           className="px-5 py-2 rounded bg-gray-200 hover:bg-gray-300"
-          onClick={onBack}
-        >
+          onClick={onBack}>
           Anterior
         </button>
         <button
           type="submit"
-          className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold"
-        >
+          className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold">
           Siguiente
         </button>
       </div>

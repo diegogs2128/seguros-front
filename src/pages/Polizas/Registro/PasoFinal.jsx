@@ -119,9 +119,6 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
             <div>
               <b>Prima Total</b> {resumen.primaTotal}
             </div>
-            <div>
-              <b>% Gastos</b> {resumen.porcentajeGastos}
-            </div>
           </div>
         </div>
 
