@@ -29,6 +29,10 @@ export default function PolizaList() {
   const [polizaLoading, setPolizaLoading] = useState(false);
   const [viewModalOpen, setViewModalOpen] = useState(false);
 
+  const handleNuevo = () => {
+    navigate("/poliza/registro");
+  };
+
   const loadPolizas = async () => {
     setLoading(true);
     try {
@@ -123,9 +127,7 @@ export default function PolizaList() {
         <h1 className="text-2xl font-bold">Pólizas</h1>
         <button
           className="bg-blue-600 text-white px-4 py-2 rounded-lg"
-          onClick={() => {
-            /* lógica de Nuevo */
-          }}>
+          onClick={handleNuevo}>
           Nueva Póliza
         </button>
       </div>

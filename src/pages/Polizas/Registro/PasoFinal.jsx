@@ -7,7 +7,9 @@ import {
 } from "@heroicons/react/24/outline";
 import ApiService from "../../../services/api";
 import { useNavigate } from "react-router-dom";
-export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
+import Swal from "sweetalert2";
+
+export default function PasoFinal({ polizaData = {}, onBack }) {
   const prima = polizaData?.primas ?? polizaData?.PolizaPrima ?? {};
   const cliente = polizaData?.cliente ?? {};
   const poliza = polizaData ?? {};
@@ -34,12 +36,18 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
     setLoading(false);
   };
 
-  const handleGuardar = async (e) => {
+  const handleCerrar = async (e) => {
     e.preventDefault();
-    // Confirmación simple (puedes cambiar por sweetalert2 si prefieres)
-    if (window.confirm("¿Está seguro que desea guardar la póliza?")) {
-      // Aquí podrías hacer un llamado a API real si quieres
-      onNext(polizaData); // Siguiente paso (pantalla resumen final, etc.)
+    const result = await Swal.fire({
+      title: "¿Desea cerrar?",
+      text: "Serás redirigido a la lista de pólizas.",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Sí, cerrar",
+      cancelButtonText: "Cancelar",
+    });
+    if (result.isConfirmed) {
+      navigate("/poliza/lista");
     }
   };
   if (loading) {
@@ -65,7 +73,7 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
     );
   }
   return (
-    <form onSubmit={handleGuardar} className="space-y-8">
+    <form className="space-y-8">
       <div className="bg-white rounded-xl p-6 shadow">
         {/* === Datos de la Poliza === */}
         <div className="mb-4">
@@ -148,7 +156,8 @@ export default function PasoFinal({ polizaData = {}, onBack, onNext }) {
 
       <div className="flex justify-between mt-8">
         <button
-          type="submit"
+          type="button"
+          onClick={handleCerrar}
           className="px-5 py-2 rounded bg-cyan-600 text-white hover:bg-cyan-700 font-semibold">
           Cerrar
         </button>
