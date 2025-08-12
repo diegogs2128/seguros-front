@@ -19,6 +19,7 @@ export default function EditRolModal({ open, ramo, onClose, onSave }) {
     e.preventDefault();
     setError("");
     try {
+      debugger;
       await onSave({
         id: ramo.id,
         nombre,
@@ -62,8 +63,7 @@ export default function EditRolModal({ open, ramo, onClose, onSave }) {
             <select
               value={activo ? "1" : "0"}
               onChange={(e) => setActivo(e.target.value === "1")}
-              className="form-select w-full border border-slate-300 rounded-lg px-3 py-2"
-            >
+              className="form-select w-full border border-slate-300 rounded-lg px-3 py-2">
               <option value="1">Activo</option>
               <option value="0">Inactivo</option>
             </select>
@@ -73,14 +73,12 @@ export default function EditRolModal({ open, ramo, onClose, onSave }) {
             <button
               type="button"
               className="px-4 py-2 rounded bg-gray-200"
-              onClick={onClose}
-            >
+              onClick={onClose}>
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded bg-blue-600 text-white font-semibold"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white font-semibold">
               Guardar
             </button>
           </div>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ApiService from "../../services/api";
 import { buildMenuTree } from "../../utils/menuHelpers";
-
+import Swal from "sweetalert2";
 export default function RolOpciones() {
   const [roles, setRoles] = useState([]);
   const [opciones, setOpciones] = useState([]);
@@ -99,12 +99,21 @@ export default function RolOpciones() {
     if (!rolId) return;
     setSaving(true);
     try {
-      await ApiService.post("/RolOpcion/Asignar", {
+      var result = await ApiService.post("/RolPermiso/Asignar", {
         IdRol: Number(rolId),
         OpcionesIds: Array.from(selected).map(Number),
       });
+      if (result.data) {
+        Swal.fire("Registrado", "Roles agregados correctamente.", "success");
+        setRolId(null);
+      }
     } catch (err) {
-      // ignore error for now
+      Swal.fire(
+        "Error",
+        "Ocurrió un error al momento de guardar la información.",
+        "error"
+      );
+      setRolId(null);
     }
     setSaving(false);
   };
