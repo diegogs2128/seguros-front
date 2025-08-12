@@ -138,11 +138,46 @@ export default function CreateCliente({ open, onClose, onSaved }) {
         if (data) {
           debugger;
           const nombre = data.razon_social;
+          // Buscar y asignar ubicación según los nombres recibidos en el servicio
+          let departamentoId = "";
+          let provinciaId = "";
+          let distritoId = "";
+          try {
+            const dep = departamentos.find(
+              (d) => d.nombre.toUpperCase() === data.departamento?.toUpperCase()
+            );
+            if (dep) {
+              departamentoId = String(dep.departamentoId);
+              const { data: provData } = await ApiService.get(
+                `/Provincia/Obtener?departamentoId=${dep.departamentoId}`
+              );
+              setProvincias(provData);
+              const prov = provData.find(
+                (p) => p.nombre.toUpperCase() === data.provincia?.toUpperCase()
+              );
+              if (prov) {
+                provinciaId = String(prov.provinciaId);
+                const { data: distData } = await ApiService.get(
+                  `/Distrito/Obtener?provinciaId=${prov.provinciaId}`
+                );
+                setDistritos(distData);
+                const dist = distData.find(
+                  (d) => d.nombre.toUpperCase() === data.distrito?.toUpperCase()
+                );
+                if (dist) distritoId = String(dist.distritoId);
+              }
+            }
+          } catch (e) {
+            // en caso de error al cargar ubicación, continuar sin interrumpir
+          }
           setForm((f) => ({
             ...f,
             razonSocial: nombre || f.razonSocial,
             direccion: data.direccion || f.direccion,
             tipoPersona: "J",
+            departamentoId,
+            provinciaId,
+            distritoId,
           }));
         }
       }
