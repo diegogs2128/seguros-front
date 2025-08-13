@@ -1,12 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Transition from '../utils/Transition';
+import ApiService from '../services/api';
+import { formatDate } from '../lib/utils';
 
 function DropdownNotifications({
   align
 }) {
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
 
   const trigger = useRef(null);
   const dropdown = useRef(null);
@@ -32,6 +35,26 @@ function DropdownNotifications({
     return () => document.removeEventListener('keydown', keyHandler);
   });
 
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const { data } = await ApiService.get('/Poliza', { page: 1, pageSize: 100 });
+        const today = new Date();
+        const limit = new Date();
+        limit.setDate(today.getDate() + 30);
+        const expiring = (data || []).filter((p) => {
+          if (!p.fechaFinVigencia) return false;
+          const end = new Date(p.fechaFinVigencia);
+          return end >= today && end <= limit;
+        });
+        setNotifications(expiring);
+      } catch (error) {
+        console.error('Error loading notifications', error);
+      }
+    };
+    fetchNotifications();
+  }, []);
+
   return (
     <div className="relative inline-flex">
       <button
@@ -52,7 +75,9 @@ function DropdownNotifications({
           <path d="M7 0a7 7 0 0 0-7 7c0 1.202.308 2.33.84 3.316l-.789 2.368a1 1 0 0 0 1.265 1.265l2.595-.865a1 1 0 0 0-.632-1.898l-.698.233.3-.9a1 1 0 0 0-.104-.85A4.97 4.97 0 0 1 2 7a5 5 0 0 1 5-5 4.99 4.99 0 0 1 4.093 2.135 1 1 0 1 0 1.638-1.148A6.99 6.99 0 0 0 7 0Z" />
           <path d="M11 6a5 5 0 0 0 0 10c.807 0 1.567-.194 2.24-.533l1.444.482a1 1 0 0 0 1.265-1.265l-.482-1.444A4.962 4.962 0 0 0 16 11a5 5 0 0 0-5-5Zm-3 5a3 3 0 0 1 6 0c0 .588-.171 1.134-.466 1.6a1 1 0 0 0-.115.82 1 1 0 0 0-.82.114A2.973 2.973 0 0 1 11 14a3 3 0 0 1-3-3Z" />
         </svg>
-        <div className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 border-2 border-gray-100 dark:border-gray-900 rounded-full"></div>
+        {notifications.length > 0 && (
+          <div className="absolute top-0 right-0 w-2.5 h-2.5 bg-red-500 border-2 border-gray-100 dark:border-gray-900 rounded-full"></div>
+        )}
       </button>
 
       <Transition
@@ -70,38 +95,24 @@ function DropdownNotifications({
           onFocus={() => setDropdownOpen(true)}
           onBlur={() => setDropdownOpen(false)}
         >
-          <div className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase pt-1.5 pb-2 px-4">Notifications</div>
+          <div className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase pt-1.5 pb-2 px-4">Notificaciones</div>
           <ul>
-            <li className="border-b border-gray-200 dark:border-gray-700/60 last:border-0">
-              <Link
-                className="block py-2 px-4 hover:bg-gray-50 dark:hover:bg-gray-700/20"
-                to="#0"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-              >
-                <span className="block text-sm mb-2">📣 <span className="font-medium text-gray-800 dark:text-gray-100">Edit your information in a swipe</span> Sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.</span>
-                <span className="block text-xs font-medium text-gray-400 dark:text-gray-500">Feb 12, 2024</span>
-              </Link>
-            </li>
-            <li className="border-b border-gray-200 dark:border-gray-700/60 last:border-0">
-              <Link
-                className="block py-2 px-4 hover:bg-gray-50 dark:hover:bg-gray-700/20"
-                to="#0"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-              >
-                <span className="block text-sm mb-2">📣 <span className="font-medium text-gray-800 dark:text-gray-100">Edit your information in a swipe</span> Sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.</span>
-                <span className="block text-xs font-medium text-gray-400 dark:text-gray-500">Feb 9, 2024</span>
-              </Link>
-            </li>
-            <li className="border-b border-gray-200 dark:border-gray-700/60 last:border-0">
-              <Link
-                className="block py-2 px-4 hover:bg-gray-50 dark:hover:bg-gray-700/20"
-                to="#0"
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-              >
-                <span className="block text-sm mb-2">🚀<span className="font-medium text-gray-800 dark:text-gray-100">Say goodbye to paper receipts!</span> Sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim.</span>
-                <span className="block text-xs font-medium text-gray-400 dark:text-gray-500">Jan 24, 2024</span>
-              </Link>
-            </li>
+            {notifications.length === 0 && (
+              <li className="py-2 px-4 text-sm text-gray-500 dark:text-gray-400">Sin notificaciones</li>
+            )}
+            {notifications.map((n) => (
+              <li key={n.id} className="border-b border-gray-200 dark:border-gray-700/60 last:border-0">
+                <Link
+                  className="block py-2 px-4 hover:bg-gray-50 dark:hover:bg-gray-700/20"
+                  to={`/polizas/${n.id}/renovacion`}
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  <span className="block text-sm mb-2">
+                    📅 La póliza <span className="font-medium text-gray-800 dark:text-gray-100">#{n.numero}</span> vence el {formatDate(n.fechaFinVigencia)}
+                  </span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
       </Transition>
