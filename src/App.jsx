@@ -60,7 +60,6 @@ function App() {
           path="/cia/repartocomisiones"
           element={<RepartoGeneralComision />}
         />
-
         <Route path="/usuario/roles" element={<Roles />} />
         <Route path="/sistema/permisos" element={<Permisos />} />
         <Route path="/sistema/acciones" element={<Acciones />} />

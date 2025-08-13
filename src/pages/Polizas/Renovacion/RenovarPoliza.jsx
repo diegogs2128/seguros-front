@@ -9,13 +9,9 @@ export default function RenovarPoliza() {
   const navigate = useNavigate();
   const [poliza, setPoliza] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [form, setForm] = useState({
-    inicio: "",
-    fin: "",
-  });
+  const [form, setForm] = useState({ inicio: "", fin: "" });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-
 
   useEffect(() => {
     const loadPoliza = async () => {
@@ -36,6 +32,7 @@ export default function RenovarPoliza() {
     };
     loadPoliza();
   }, [id]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
@@ -57,20 +54,24 @@ export default function RenovarPoliza() {
     }
     setSaving(false);
   };
+
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl p-8 shadow-lg">Cargando...</div>
+      <div className="bg-white rounded-2xl p-8 shadow-lg w-full max-w-none">
+        Cargando...
+      </div>
     );
   }
 
   if (!poliza) {
     return (
-      <div className="bg-white rounded-2xl p-8 shadow-lg">
-        <div className="text-red-600 font-bold mb-4">No se encontró la póliza.</div>
+      <div className="bg-white rounded-2xl p-8 shadow-lg w-full max-w-none">
+        <div className="text-red-600 font-bold mb-4">
+          No se encontró la póliza.
+        </div>
         <button
           onClick={() => navigate(-1)}
-          className="bg-slate-100 rounded p-2 flex items-center gap-2"
-        >
+          className="bg-slate-100 rounded p-2 flex items-center gap-2">
           <ArrowLeftIcon className="w-5 h-5" /> Volver
         </button>
       </div>
@@ -78,25 +79,28 @@ export default function RenovarPoliza() {
   }
 
   return (
-    <div className="bg-white rounded-2xl p-8 shadow-lg max-w-3xl mx-auto">
+    <div className="bg-white rounded-2xl p-8 shadow-lg w-full max-w-none">
       <div className="flex items-center gap-4 mb-6">
         <button
           className="bg-slate-100 rounded-full p-2 hover:bg-slate-200 transition"
-          onClick={() => navigate(-1)}
-        >
+          onClick={() => navigate(-1)}>
           <ArrowLeftIcon className="w-5 h-5 text-slate-500" />
         </button>
         <h2 className="text-2xl font-bold text-slate-800">
           Renovar póliza #{poliza.numero}
         </h2>
       </div>
+
       <p className="text-slate-700 mb-6">
-        Vigente del {formatDate(poliza.fechaInicioVigencia)} al {""}
+        Vigente del {formatDate(poliza.fechaInicioVigencia)} al{" "}
         {formatDate(poliza.fechaFinVigencia)}.
       </p>
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="inicio">
+          <label
+            className="block text-sm font-medium text-slate-700 mb-1"
+            htmlFor="inicio">
             Nuevo inicio de vigencia
           </label>
           <input
@@ -110,7 +114,9 @@ export default function RenovarPoliza() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="fin">
+          <label
+            className="block text-sm font-medium text-slate-700 mb-1"
+            htmlFor="fin">
             Nuevo fin de vigencia
           </label>
           <input
@@ -127,8 +133,7 @@ export default function RenovarPoliza() {
         <button
           type="submit"
           disabled={saving}
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
-        >
+          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50">
           {saving ? "Guardando..." : "Actualizar vigencia"}
         </button>
       </form>

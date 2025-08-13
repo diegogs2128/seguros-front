@@ -68,8 +68,7 @@ export default function DetallePrimas() {
         <div className="flex justify-center">
           <button
             onClick={() => navigate(-1)}
-            className="bg-slate-100 rounded p-2 flex items-center gap-2"
-          >
+            className="bg-slate-100 rounded p-2 flex items-center gap-2">
             <ArrowLeftIcon className="w-5 h-5" /> Volver
           </button>
         </div>
@@ -83,8 +82,7 @@ export default function DetallePrimas() {
       <div className="flex items-center gap-4 mb-6">
         <button
           className="bg-slate-100 rounded-full p-2 hover:bg-slate-200 transition"
-          onClick={() => navigate(-1)}
-        >
+          onClick={() => navigate(-1)}>
           <ArrowLeftIcon className="w-5 h-5 text-slate-500" />
         </button>
         <h2 className="text-2xl font-bold text-slate-800">
@@ -93,8 +91,7 @@ export default function DetallePrimas() {
         </h2>
         <button
           className="ml-auto flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded shadow font-semibold transition"
-          onClick={handleNuevo}
-        >
+          onClick={handleNuevo}>
           <PlusCircleIcon className="w-5 h-5" /> Nuevo Aviso
         </button>
       </div>
@@ -175,8 +172,7 @@ export default function DetallePrimas() {
               primas.map((a) => (
                 <tr
                   key={a.idPolizaPrima}
-                  className="hover:bg-slate-50 transition border-b border-slate-100"
-                >
+                  className="hover:bg-slate-50 transition border-b border-slate-100">
                   <td className="px-4 py-3">{a.avisoCobranza}</td>
                   <td className="px-4 py-3">{a.tipo}</td>
                   <td className="px-4 py-3">{a.motivo}</td>
@@ -195,22 +191,19 @@ export default function DetallePrimas() {
                         title="Adjuntar documentos"
                         onClick={() =>
                           navigate(`/documentos/avisos/${a.idPolizaPrima}`)
-                        }
-                      >
+                        }>
                         <PaperClipIcon className="w-5 h-5" />
                       </button>
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-emerald-600"
                         title="Editar cupón"
-                        onClick={() => handleEditar(a.idPolizaPrima)}
-                      >
+                        onClick={() => handleEditar(a.idPolizaPrima)}>
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-slate-600"
                         title="Ver cupones"
-                        onClick={() => handleVerCupones(a.idPolizaPrima)}
-                      >
+                        onClick={() => handleVerCupones(a.idPolizaPrima)}>
                         <EyeIcon className="w-5 h-5" />
                       </button>
                     </div>
