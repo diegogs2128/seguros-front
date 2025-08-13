@@ -9,6 +9,13 @@ export default function RenovarPoliza() {
   const navigate = useNavigate();
   const [poliza, setPoliza] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [form, setForm] = useState({
+    inicio: "",
+    fin: "",
+  });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
 
   useEffect(() => {
     const loadPoliza = async () => {
@@ -17,6 +24,10 @@ export default function RenovarPoliza() {
           Id: id,
         });
         setPoliza(data);
+        setForm({
+          inicio: data.fechaInicioVigencia?.substring(0, 10) || "",
+          fin: data.fechaFinVigencia?.substring(0, 10) || "",
+        });
       } catch {
         setPoliza(null);
       } finally {
@@ -25,7 +36,27 @@ export default function RenovarPoliza() {
     };
     loadPoliza();
   }, [id]);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      await ApiService.put("/Poliza/Renovar", {
+        Id: poliza.id,
+        FechaInicioVigencia: form.inicio,
+        FechaFinVigencia: form.fin,
+      });
+      navigate(-1);
+    } catch (err) {
+      setError(err.response?.data?.message || "Error al renovar");
+    }
+    setSaving(false);
+  };
   if (loading) {
     return (
       <div className="bg-white rounded-2xl p-8 shadow-lg">Cargando...</div>
@@ -59,12 +90,48 @@ export default function RenovarPoliza() {
           Renovar póliza #{poliza.numero}
         </h2>
       </div>
-      <p className="text-slate-700 mb-4">
-        Vigente hasta el {formatDate(poliza.fechaFinVigencia)}.
+      <p className="text-slate-700 mb-6">
+        Vigente del {formatDate(poliza.fechaInicioVigencia)} al {""}
+        {formatDate(poliza.fechaFinVigencia)}.
       </p>
-      <p className="text-slate-700">
-        Aquí irá el formulario de renovación de la póliza.
-      </p>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="inicio">
+            Nuevo inicio de vigencia
+          </label>
+          <input
+            id="inicio"
+            name="inicio"
+            type="date"
+            value={form.inicio}
+            onChange={handleChange}
+            className="w-full border rounded px-3 py-2"
+            required
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-700 mb-1" htmlFor="fin">
+            Nuevo fin de vigencia
+          </label>
+          <input
+            id="fin"
+            name="fin"
+            type="date"
+            value={form.fin}
+            onChange={handleChange}
+            className="w-full border rounded px-3 py-2"
+            required
+          />
+        </div>
+        {error && <div className="text-sm text-red-600">{error}</div>}
+        <button
+          type="submit"
+          disabled={saving}
+          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:opacity-50"
+        >
+          {saving ? "Guardando..." : "Actualizar vigencia"}
+        </button>
+      </form>
     </div>
   );
 }
