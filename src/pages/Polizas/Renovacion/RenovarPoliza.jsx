@@ -16,6 +16,7 @@ export default function RenovarPoliza() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+
   useEffect(() => {
     const loadPoliza = async () => {
       try {
@@ -35,7 +36,6 @@ export default function RenovarPoliza() {
     };
     loadPoliza();
   }, [id]);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((f) => ({ ...f, [name]: value }));
@@ -57,7 +57,6 @@ export default function RenovarPoliza() {
     }
     setSaving(false);
   };
-
   if (loading) {
     return (
       <div className="bg-white rounded-2xl p-8 shadow-lg">Cargando...</div>
