@@ -173,8 +173,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[95vh] overflow-auto p-8 relative">
         <button
           className="absolute top-4 right-6 text-2xl text-gray-400 hover:text-gray-700"
-          onClick={onClose}
-        >
+          onClick={onClose}>
           ×
         </button>
         <h2 className="text-2xl font-bold mb-6 text-slate-800">
@@ -182,8 +181,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
         </h2>
         <form
           className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4"
-          onSubmit={handleGuardar}
-        >
+          onSubmit={handleGuardar}>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">
               Aviso Cobro
@@ -205,8 +203,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               name="idTipo"
               value={form.idTipo}
               onChange={handleChange}
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {tipos.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -247,8 +244,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-select w-full"
               name="idMoneda"
               value={form.idMoneda}
-              onChange={handleChange}
-            >
+              onChange={handleChange}>
               <option value="">Seleccione...</option>
               {monedas.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -281,7 +277,6 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaNeta"
               value={form.primaNeta}
-              readOnly
             />
           </div>
           <div>
@@ -294,7 +289,6 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaComercial"
               value={form.primaComercial}
-              readOnly
             />
           </div>
           <div>
@@ -355,8 +349,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               name="idFormaPago"
               value={form.idFormaPago}
               onChange={handleChange}
-              required
-            >
+              required>
               <option value="">Seleccione...</option>
               {formaPago.map((fp) => (
                 <option key={fp.id} value={fp.id}>
@@ -453,14 +446,12 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
             <button
               type="button"
               className="bg-gray-100 px-6 py-2 rounded hover:bg-gray-200"
-              onClick={onClose}
-            >
+              onClick={onClose}>
               Cancelar
             </button>
             <button
               type="submit"
-              className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700"
-            >
+              className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700">
               Guardar
             </button>
           </div>

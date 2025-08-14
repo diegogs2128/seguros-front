@@ -16,7 +16,7 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
     inicioVigencia: "",
     finVigencia: "",
     fechaEmision: "",
-    sumaAsegurada: "",
+    sumaAsegurada: "0",
     formaPago: "",
     nroConvenio: "",
     motivo: "",
@@ -79,7 +79,6 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
     "inicioVigencia",
     "finVigencia",
     "fechaEmision",
-    "sumaAsegurada",
     "formaPago",
   ];
   const camposValidos = camposObligatorios.every((campo) => !!form[campo]);
@@ -192,20 +191,6 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1">Total</label>
-              <input
-                type="number"
-                min="0"
-                step="0.01"
-                className="form-input w-full"
-                name="primaTotal"
-                value={form.primaTotal}
-                onChange={handleChange}
-                required
-                placeholder="Ingresar el total del Aviso"
-              />
-            </div>
-            <div>
               <label className="text-sm font-medium mb-1">
                 Prima Comercial
               </label>
@@ -221,7 +206,22 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1">% Gastos</label>
+              <label className="text-sm font-medium mb-1">Total</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                className="form-input w-full"
+                name="primaTotal"
+                value={form.primaTotal}
+                onChange={handleChange}
+                required
+                placeholder="Ingresar el total del Aviso"
+              />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium mb-1">% Impuestos</label>
               <input
                 type="number"
                 min="0"

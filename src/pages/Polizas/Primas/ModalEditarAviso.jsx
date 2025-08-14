@@ -135,7 +135,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               className="form-input w-full"
               value={form.avisoCobranza || ""}
               onChange={(e) =>
-                setForm((f) => ({ ...f, avisoCobro: e.target.value }))
+                setForm((f) => ({ ...f, avisoCobranza: e.target.value }))
               }
             />
           </div>

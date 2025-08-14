@@ -21,7 +21,6 @@ export default function PolizaList() {
   const [pageSize] = useState(10);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(false);
-
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedPoliza, setSelectedPoliza] = useState(null);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -163,6 +162,15 @@ export default function PolizaList() {
                 Ejecutivo
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
+                Ejecutivo
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
+                Inicio Vigencia
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
+                Fin Vigencia
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
                 Estado
               </th>
               <th className="px-4 py-2"></th>
@@ -190,6 +198,12 @@ export default function PolizaList() {
                   <td className="px-4 py-2">{p.nombreProducto}</td>
                   <td className="px-4 py-2">{p.ramoNombre}</td>
                   <td className="px-4 py-2">{p.ejecutivo || "-"}</td>
+                  <td className="px-4 py-2">
+                    {p.fechaInicioVigencia.substring(0, 10)}
+                  </td>
+                  <td className="px-4 py-2">
+                    {p.fechaFinVigencia.substring(0, 10)}
+                  </td>
                   <td className="px-4 py-2">{p.polizaEstado}</td>
                   <td className="px-4 py-2">
                     <div className="flex">
