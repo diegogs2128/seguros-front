@@ -134,7 +134,20 @@ export default function Versiones() {
                       {v.esVigente ? "Sí" : "No"}
                     </span>
                   </td>
-                  <td className="px-4 py-2">{v.plantillaUrl}</td>
+                  <td className="px-4 py-2">
+                    {v.plantillaUrl ? (
+                      <a
+                        href={v.plantillaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-indigo-600 hover:underline"
+                      >
+                        Descargar
+                      </a>
+                    ) : (
+                      ""
+                    )}
+                  </td>
                   <td className="px-4 py-2 text-right">
                     <div className="flex justify-end gap-2">
                       <button

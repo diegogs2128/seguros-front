@@ -5,6 +5,7 @@ import ApiService from "../../services/api";
 export default function EditVersionModal({ open, onClose, version, onSave }) {
   const [versionTxt, setVersionTxt] = useState("");
   const [plantillaUrl, setPlantillaUrl] = useState("");
+  const [plantilla, setPlantilla] = useState(null);
   const [esVigente, setEsVigente] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -13,6 +14,7 @@ export default function EditVersionModal({ open, onClose, version, onSave }) {
     if (version) {
       setVersionTxt(version.version || "");
       setPlantillaUrl(version.plantillaUrl || "");
+      setPlantilla(null);
       setEsVigente(version.esVigente || false);
     }
   }, [version]);
@@ -23,12 +25,18 @@ export default function EditVersionModal({ open, onClose, version, onSave }) {
     setLoading(true);
     setError("");
     try {
-      await ApiService.put("/FormatoVersion/Editar", {
-        idFormatoVersion: version.idFormatoVersion,
-        idFormato: version.idFormato,
-        version: versionTxt,
-        plantillaUrl,
-        esVigente,
+      const fd = new FormData();
+      fd.append("idFormatoVersion", version.idFormatoVersion);
+      fd.append("idFormato", version.idFormato);
+      fd.append("version", versionTxt);
+      fd.append("esVigente", esVigente);
+      if (plantilla) {
+        fd.append("Plantilla", plantilla);
+      } else {
+        fd.append("plantillaUrl", plantillaUrl);
+      }
+      await ApiService.put("/FormatoVersion/Editar", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
       onSave();
     } catch (err) {
@@ -57,12 +65,22 @@ export default function EditVersionModal({ open, onClose, version, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Plantilla URL</label>
+            <label className="block text-sm font-medium mb-1">Plantilla</label>
+            {plantillaUrl && (
+              <a
+                href={plantillaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-indigo-600 text-sm underline"
+              >
+                Descargar actual
+              </a>
+            )}
             <input
-              type="text"
-              value={plantillaUrl}
-              onChange={(e) => setPlantillaUrl(e.target.value)}
-              className="form-input w-full"
+              type="file"
+              accept=".xls,.xlsx"
+              onChange={(e) => setPlantilla(e.target.files[0])}
+              className="form-input w-full mt-2"
             />
           </div>
           <div>
