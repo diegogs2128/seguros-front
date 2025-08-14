@@ -10,6 +10,7 @@ import {
   EyeIcon,
   PencilSquareIcon,
   TrashIcon,
+  ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -140,7 +141,7 @@ export default function PolizaList() {
         }}
       />
       <div className="overflow-x-auto rounded-lg shadow">
-        <table className="min-w-[700px] w-full bg-white divide-y divide-gray-200">
+        <table className="min-w-[700px] w-full bg-white divide-y divide-gray-200 text-sm">
           <thead>
             <tr>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
@@ -259,6 +260,19 @@ export default function PolizaList() {
                       opacity-0 group-hover:opacity-100 pointer-events-none
                       transition-all duration-200 z-10 whitespace-nowrap">
                           Siniestros
+                        </span>
+                      </button>
+                      {/* Renovar */}
+                      <button
+                        className="relative group p-1 text-teal-600 hover:bg-teal-50 rounded"
+                        onClick={() => navigate(`/polizas/${p.id}/renovacion`)}>
+                        <ArrowPathIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap">
+                          Renovar
                         </span>
                       </button>
                       {/* Ver */}
