@@ -15,6 +15,10 @@ import DeleteFormatoModal from "./Delete";
 export default function Formatos() {
   const navigate = useNavigate();
   const [formatos, setFormatos] = useState([]);
+  const [page, setPage] = useState(1);
+  const [pageSize] = useState(10);
+  const [total, setTotal] = useState(0);
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -23,15 +27,20 @@ export default function Formatos() {
 
   useEffect(() => {
     loadFormatos();
-  }, []);
+  }, [page, pageSize]);
 
   const loadFormatos = async () => {
     setLoading(true);
     try {
-      const response = await ApiService.get("/FormatoAdjunto");
+      const response = await ApiService.get("/FormatoAdjunto", {
+        page,
+        pageSize,
+      });
       setFormatos(response.data || response);
+      setTotal(response.total || 0);
     } catch (err) {
       setFormatos([]);
+      setTotal(0);
     }
     setLoading(false);
   };
@@ -162,6 +171,25 @@ export default function Formatos() {
             )}
           </tbody>
         </table>
+        <div className="flex justify-between items-center mt-4">
+          <button
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page === 1}
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+          >
+            Anterior
+          </button>
+          <span>
+            Página {page} de {totalPages}
+          </span>
+          <button
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page === totalPages}
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+          >
+            Siguiente
+          </button>
+        </div>
       </div>
     </div>
   );
