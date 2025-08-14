@@ -4,7 +4,7 @@ import ApiService from "../../services/api";
 
 export default function CreateVersionModal({ open, onClose, onSaved, idFormato }) {
   const [version, setVersion] = useState("");
-  const [plantillaUrl, setPlantillaUrl] = useState("");
+  const [plantilla, setPlantilla] = useState(null);
   const [esVigente, setEsVigente] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -18,14 +18,16 @@ export default function CreateVersionModal({ open, onClose, onSaved, idFormato }
     }
     setLoading(true);
     try {
-      await ApiService.post("/FormatoVersion/Crear", {
-        idFormato,
-        version,
-        plantillaUrl,
-        esVigente,
+      const fd = new FormData();
+      fd.append("idFormato", idFormato);
+      fd.append("version", version);
+      fd.append("esVigente", esVigente);
+      if (plantilla) fd.append("Plantilla", plantilla);
+      await ApiService.post("/FormatoVersion/Crear", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
       setVersion("");
-      setPlantillaUrl("");
+      setPlantilla(null);
       setEsVigente(false);
       onSaved();
     } catch (err) {
@@ -54,12 +56,13 @@ export default function CreateVersionModal({ open, onClose, onSaved, idFormato }
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Plantilla URL</label>
+            <label className="block text-sm font-medium mb-1">Plantilla</label>
             <input
-              type="text"
-              value={plantillaUrl}
-              onChange={(e) => setPlantillaUrl(e.target.value)}
+              type="file"
+              accept=".xls,.xlsx"
+              onChange={(e) => setPlantilla(e.target.files[0])}
               className="form-input w-full"
+              required
             />
           </div>
           <div>
