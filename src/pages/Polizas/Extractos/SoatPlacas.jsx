@@ -14,13 +14,14 @@ const columns = [
   "N° de documento Asegurado",
 ];
 
-export default function SoatPlacas({ polizaId }) {
+export default function SoatPlacas({ polizaId, plantillaUrl }) {
   return (
     <ExtractoLayout
       title="SOAT Placas"
       columns={columns}
       modulo="SOAT_PLACAS"
       polizaId={polizaId}
+      plantillaUrl={plantillaUrl}
     />
   );
 }

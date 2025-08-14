@@ -14,13 +14,14 @@ const columns = [
   "N° de documento Asegurado",
 ];
 
-export default function VehicularUnidades({ polizaId }) {
+export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   return (
     <ExtractoLayout
       title="Vehicular Unidades"
       columns={columns}
       modulo="VEHICULAR_UNIDADES"
       polizaId={polizaId}
+      plantillaUrl={plantillaUrl}
     />
   );
 }

@@ -34,14 +34,17 @@ const layouts = {
 export default function ExtractoView() {
   const { id: polizaId } = useParams();
   const [codigo, setCodigo] = useState("");
+  const [plantillaUrl, setPlantillaUrl] = useState("");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchFormato() {
       try {
-        const data = await ApiService.getFormatoAdjunto(polizaId);
-        debugger;
+        const data = await ApiService.get(
+          `/FormatoAdjunto/Obtener/${polizaId}`
+        );
         setCodigo(data?.data.codigo || "");
+        setPlantillaUrl(data?.data.plantillaUrl || "");
       } catch {
         setCodigo("");
       } finally {
@@ -77,5 +80,5 @@ export default function ExtractoView() {
     );
   }
 
-  return <LayoutComponent polizaId={polizaId} />;
+  return <LayoutComponent polizaId={polizaId} plantillaUrl={plantillaUrl} />;
 }
