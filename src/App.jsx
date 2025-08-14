@@ -33,6 +33,8 @@ import PreliquidacionComision from "./pages/PreliquidacionComision/Preliquidacio
 import DetalleAvisos from "./pages/PreliquidacionComision/DetalleAvisos";
 import RenovarPoliza from "./pages/Polizas/Renovacion/RenovarPoliza";
 import ExtractoView from "./pages/Polizas/Extractos/ExtractoView";
+import Formatos from "./pages/Formatos/Formatos";
+import Versiones from "./pages/FormatoVersion/Versiones";
 
 function App() {
   const location = useLocation();
@@ -89,6 +91,11 @@ function App() {
           element={<PreliquidacionComision />}
         />
         <Route path="/preliquidacion/:id/avisos" element={<DetalleAvisos />} />
+        <Route path="/formatos" element={<Formatos />} />
+        <Route
+          path="/formatos/:idFormato/versiones"
+          element={<Versiones />}
+        />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
