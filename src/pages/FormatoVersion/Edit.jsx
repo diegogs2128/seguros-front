@@ -26,14 +26,12 @@ export default function EditVersionModal({ open, onClose, version, onSave }) {
     setError("");
     try {
       const fd = new FormData();
-      fd.append("idFormatoVersion", version.idFormatoVersion);
-      fd.append("idFormato", version.idFormato);
-      fd.append("version", versionTxt);
-      fd.append("esVigente", esVigente);
+      fd.append("IdFormatoVersion", version.idFormatoVersion);
+      fd.append("IdFormato", version.idFormato);
+      fd.append("Version", versionTxt);
+      fd.append("EsVigente", esVigente);
       if (plantilla) {
-        fd.append("Plantilla", plantilla);
-      } else {
-        fd.append("plantillaUrl", plantillaUrl);
+        fd.append("Archivo", plantilla);
       }
       await ApiService.put("/FormatoVersion/Editar", fd, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -71,8 +69,7 @@ export default function EditVersionModal({ open, onClose, version, onSave }) {
                 href={plantillaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-indigo-600 text-sm underline"
-              >
+                className="text-indigo-600 text-sm underline">
                 Descargar actual
               </a>
             )}
@@ -99,15 +96,13 @@ export default function EditVersionModal({ open, onClose, version, onSave }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -116,4 +111,3 @@ export default function EditVersionModal({ open, onClose, version, onSave }) {
     </div>
   );
 }
-

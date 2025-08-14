@@ -2,7 +2,12 @@ import React, { useState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 
-export default function CreateVersionModal({ open, onClose, onSaved, idFormato }) {
+export default function CreateVersionModal({
+  open,
+  onClose,
+  onSaved,
+  idFormato,
+}) {
   const [version, setVersion] = useState("");
   const [plantilla, setPlantilla] = useState(null);
   const [esVigente, setEsVigente] = useState(false);
@@ -19,10 +24,10 @@ export default function CreateVersionModal({ open, onClose, onSaved, idFormato }
     setLoading(true);
     try {
       const fd = new FormData();
-      fd.append("idFormato", idFormato);
-      fd.append("version", version);
-      fd.append("esVigente", esVigente);
-      if (plantilla) fd.append("Plantilla", plantilla);
+      fd.append("IdFormato", idFormato);
+      fd.append("Version", version);
+      fd.append("EsVigente", esVigente);
+      if (plantilla) fd.append("Archivo", plantilla);
       await ApiService.post("/FormatoVersion/Crear", fd, {
         headers: { "Content-Type": "multipart/form-data" },
       });
@@ -81,15 +86,13 @@ export default function CreateVersionModal({ open, onClose, onSaved, idFormato }
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -98,4 +101,3 @@ export default function CreateVersionModal({ open, onClose, onSaved, idFormato }
     </div>
   );
 }
-
