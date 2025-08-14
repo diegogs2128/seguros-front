@@ -25,6 +25,7 @@ export default function EditFormatoModal({ open, onClose, formato, onSave }) {
     setLoading(true);
     setError("");
     try {
+      debugger;
       await ApiService.put("/FormatoAdjunto/Editar", {
         idFormato: formato.idFormato,
         codigo,
@@ -69,7 +70,9 @@ export default function EditFormatoModal({ open, onClose, formato, onSave }) {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1">Descripción</label>
+            <label className="block text-sm font-medium mb-1">
+              Descripción
+            </label>
             <textarea
               value={descripcion}
               onChange={(e) => setDescripcion(e.target.value)}
@@ -93,15 +96,13 @@ export default function EditFormatoModal({ open, onClose, formato, onSave }) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
-            >
+              className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
               {loading ? "Guardando..." : "Guardar"}
             </button>
           </div>
@@ -110,4 +111,3 @@ export default function EditFormatoModal({ open, onClose, formato, onSave }) {
     </div>
   );
 }
-
