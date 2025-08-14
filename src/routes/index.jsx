@@ -2,7 +2,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "../pages/Login";
 import Dashboard from "../pages/Dashboard";
 import PrivateRoute from "./PrivateRoute";
-import Ramos from "../pages/Ramos/Ramos";
+import Formatos from "../pages/Formatos/Formatos";
+import Versiones from "../pages/FormatoVersion/Versiones";
 
 export default function AppRoutes() {
   return (
@@ -14,6 +15,22 @@ export default function AppRoutes() {
           element={
             <PrivateRoute>
               <Dashboard />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/formatos"
+          element={
+            <PrivateRoute>
+              <Formatos />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/formatos/:idFormato/versiones"
+          element={
+            <PrivateRoute>
+              <Versiones />
             </PrivateRoute>
           }
         />
