@@ -1,0 +1,15 @@
+import React from "react";
+import ExtractoLayout from "./ExtractoLayout";
+
+const columns = ["Actividades", "Aforo/Ingresos", "Ubicaciones"];
+
+export default function RcDeclaracion({ polizaId }) {
+  return (
+    <ExtractoLayout
+      title="RC Declaración"
+      columns={columns}
+      modulo="RC_DECLARACION"
+      polizaId={polizaId}
+    />
+  );
+}

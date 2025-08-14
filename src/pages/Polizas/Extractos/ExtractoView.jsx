@@ -3,10 +3,32 @@ import { useParams } from "react-router-dom";
 import ApiService from "../../../services/api";
 import VehicularUnidades from "./VehicularUnidades";
 import SoatPlacas from "./SoatPlacas";
+import MaquinariaRelacion from "./MaquinariaRelacion";
+import PersonalNomina from "./PersonalNomina";
+import UbicacionesValores from "./UbicacionesValores";
+import RcDeclaracion from "./RcDeclaracion";
+import ObraCarEar from "./ObraCarEar";
+import EquiposElectronicos from "./EquiposElectronicos";
+import TransporteEmbarques from "./TransporteEmbarques";
+import ViajerosRelacion from "./ViajerosRelacion";
+import RoboAsaltoValores from "./RoboAsaltoValores";
+import FianzaContrato from "./FianzaContrato";
+import HidrocarburosDetalle from "./HidrocarburosDetalle";
 
 const layouts = {
-  VehicularUnidades,
-  SoatPlacas,
+  VEHICULAR_UNIDADES: VehicularUnidades,
+  SOAT_PLACAS: SoatPlacas,
+  MAQUINARIA_RELACION: MaquinariaRelacion,
+  PERSONAL_NOMINA: PersonalNomina,
+  UBICACIONES_VALORES: UbicacionesValores,
+  RC_DECLARACION: RcDeclaracion,
+  OBRA_CAR_EAR: ObraCarEar,
+  EQUIPOS_ELECTRONICOS: EquiposElectronicos,
+  TRANSPORTE_EMBARQUES: TransporteEmbarques,
+  VIAJEROS_RELACION: ViajerosRelacion,
+  ROBO_ASALTO_VALORES: RoboAsaltoValores,
+  FIANZA_CONTRATO: FianzaContrato,
+  HIDROCARBUROS_DETALLE: HidrocarburosDetalle,
 };
 
 export default function ExtractoView() {
@@ -56,4 +78,3 @@ export default function ExtractoView() {
 
   return <LayoutComponent polizaId={polizaId} />;
 }
-
