@@ -32,6 +32,7 @@ import Documentos from "./pages/Documentos/Documentos";
 import PreliquidacionComision from "./pages/PreliquidacionComision/PreliquidacionComision";
 import DetalleAvisos from "./pages/PreliquidacionComision/DetalleAvisos";
 import RenovarPoliza from "./pages/Polizas/Renovacion/RenovarPoliza";
+import ExtractoView from "./pages/Polizas/Extractos/ExtractoView";
 
 function App() {
   const location = useLocation();
@@ -75,6 +76,7 @@ function App() {
         <Route path="/poliza/registro" element={<NuevaPolizaPasoCliente />} />
         <Route path="/poliza/registro-pdf" element={<RegistroPdf />} />
         <Route path="/polizas/:id/primas" element={<DetallePrimas />} />
+        <Route path="/polizas/:id/extractos" element={<ExtractoView />} />
         <Route path="/polizas/:id/renovacion" element={<RenovarPoliza />} />
         <Route path="/cupones/:idAviso" element={<DetalleCupones />} />
         <Route
