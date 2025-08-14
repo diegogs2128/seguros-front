@@ -46,7 +46,9 @@ const ApiService = {
   delete: (url, config = {}) => api.delete(url, config).then((res) => res.data),
 
   getFormatoAdjunto: (polizaId: string | number, config = {}) =>
-    api.get(`/FormatoAdjunto/${polizaId}`, config).then((res) => res.data),
+    api
+      .get(`/FormatoAdjunto/Obtener/${polizaId}`, config)
+      .then((res) => res.data),
 
   getFormatos: (params = {}, config = {}) =>
     api.get("/FormatoAdjunto", { params, ...config }).then((res) => res.data),
@@ -55,22 +57,25 @@ const ApiService = {
   updateFormato: (data = {}, config = {}) =>
     api.put("/FormatoAdjunto/Editar", data, config).then((res) => res.data),
   deleteFormato: (id: string | number, config = {}) =>
-    api.delete(`/FormatoAdjunto/Eliminar/${id}`, config).then((res) => res.data),
-
-  getFormatoVersiones: (
-    formatoId: string | number,
-    params = {},
-    config = {}
-  ) =>
     api
-      .get("/FormatoVersion", { params: { idFormato: formatoId, ...params }, ...config })
+      .delete(`/FormatoAdjunto/Eliminar/${id}`, config)
+      .then((res) => res.data),
+
+  getFormatoVersiones: (formatoId: string | number, params = {}, config = {}) =>
+    api
+      .get("/FormatoVersion", {
+        params: { idFormato: formatoId, ...params },
+        ...config,
+      })
       .then((res) => res.data),
   createFormatoVersion: (data = {}, config = {}) =>
     api.post("/FormatoVersion/Crear", data, config).then((res) => res.data),
   updateFormatoVersion: (data = {}, config = {}) =>
     api.put("/FormatoVersion/Editar", data, config).then((res) => res.data),
   deleteFormatoVersion: (id: string | number, config = {}) =>
-    api.delete(`/FormatoVersion/Eliminar/${id}`, config).then((res) => res.data),
+    api
+      .delete(`/FormatoVersion/Eliminar/${id}`, config)
+      .then((res) => res.data),
 };
 
 export default ApiService;

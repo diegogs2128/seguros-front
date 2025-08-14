@@ -277,6 +277,12 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaNeta"
               value={form.primaNeta}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  primaNeta: e.target.value,
+                }))
+              }
             />
           </div>
           <div>
@@ -289,6 +295,12 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaComercial"
               value={form.primaComercial}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  primaComercial: e.target.value,
+                }))
+              }
             />
           </div>
           <div>

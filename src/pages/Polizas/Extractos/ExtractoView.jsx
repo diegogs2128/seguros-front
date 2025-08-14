@@ -40,7 +40,8 @@ export default function ExtractoView() {
     async function fetchFormato() {
       try {
         const data = await ApiService.getFormatoAdjunto(polizaId);
-        setCodigo(data?.codigo || data?.Codigo || "");
+        debugger;
+        setCodigo(data?.data.codigo || "");
       } catch {
         setCodigo("");
       } finally {
