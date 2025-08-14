@@ -44,6 +44,9 @@ const ApiService = {
     api.put(url, data, config).then((res) => res.data),
 
   delete: (url, config = {}) => api.delete(url, config).then((res) => res.data),
+
+  getFormatoAdjunto: (polizaId: string | number, config = {}) =>
+    api.get(`/FormatoAdjunto/${polizaId}`, config).then((res) => res.data),
 };
 
 export default ApiService;

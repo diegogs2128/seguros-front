@@ -142,7 +142,8 @@ export default function PasoFinal({ polizaData = {}, onBack }) {
           <button
             type="button"
             className="p-2 rounded-full hover:bg-gray-100"
-            title="Extractos">
+            title="Extractos"
+            onClick={() => navigate(`/polizas/${polizaId}/extractos`)}>
             <ListBulletIcon className="w-6 h-6" />
           </button>
           <button

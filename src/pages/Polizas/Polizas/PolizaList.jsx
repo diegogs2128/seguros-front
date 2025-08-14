@@ -209,9 +209,7 @@ export default function PolizaList() {
                       {/* Extractos */}
                       <button
                         className="relative group p-1 text-amber-600 hover:bg-amber-50 rounded"
-                        onClick={() => {
-                          /* lógica de extractos */
-                        }}>
+                        onClick={() => navigate(`/polizas/${p.id}/extractos`)}>
                         <DocumentTextIcon className="w-5 h-5" />
                         <span
                           className="absolute left-1/2 -translate-x-1/2 -top-8
