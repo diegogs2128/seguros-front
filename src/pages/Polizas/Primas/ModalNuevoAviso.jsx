@@ -74,18 +74,19 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
   };
 
   useEffect(() => {
-    if (form.primaTotal && !isNaN(Number(form.primaTotal))) {
-      const primaNeta = Number(form.primaTotal) / 1.2152;
+    if (form.primaNeta && !isNaN(Number(form.primaNeta))) {
+      const primaNeta = Number(form.primaNeta);
       const primaComercial = primaNeta * 1.03;
+      const primaTotal = primaNeta * 1.2154;
       setForm((f) => ({
         ...f,
-        primaNeta: primaNeta.toFixed(2),
         primaComercial: primaComercial.toFixed(2),
+        primaTotal: primaTotal.toFixed(2),
       }));
     } else {
-      setForm((f) => ({ ...f, primaNeta: "", primaComercial: "" }));
+      setForm((f) => ({ ...f, primaComercial: "", primaTotal: "" }));
     }
-  }, [form.primaTotal]);
+  }, [form.primaNeta]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -263,12 +264,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaNeta"
               value={form.primaNeta}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  primaNeta: e.target.value,
-                }))
-              }
+              onChange={handlePrimaNeta}
             />
           </div>
           <div>
@@ -281,12 +277,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaComercial"
               value={form.primaComercial}
-              onChange={(e) =>
-                setForm((f) => ({
-                  ...f,
-                  primaComercial: e.target.value,
-                }))
-              }
+              readOnly
             />
           </div>
           <div>
@@ -299,7 +290,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaTotal"
               value={form.primaTotal}
-              onChange={handleChange}
+              readOnly
               required
             />
           </div>

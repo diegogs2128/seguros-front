@@ -3,6 +3,7 @@ import { TrashIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import ApiService from "../../../services/api";
 import ModalSubComision from "../Registro/ComisionCompania";
 import CreatableSelect from "react-select/creatable";
+import Swal from "sweetalert2";
 
 export default function PasoComision({
   polizaData,
@@ -129,6 +130,11 @@ export default function PasoComision({
         !esComisionPrincipalValida
           ? "La comisión debe ser mayor a 0."
           : "Debe registrar al menos un agente con comisión válida."
+      );
+      Swal.fire(
+        "Campos obligatorios",
+        "Por favor complete los datos de comisión",
+        "warning"
       );
       return;
     }
