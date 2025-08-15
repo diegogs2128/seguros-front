@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 export default function RcDeclaracion({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
@@ -7,6 +8,7 @@ export default function RcDeclaracion({ polizaId, plantillaUrl }) {
   const [form, setForm] = useState({ actividades: "", aforo: "", ubicaciones: "" });
   const rowsPerPage = 5;
   const [page, setPage] = useState(1);
+  const navigate = useNavigate();
 
   const openNew = () => {
     setEditingIndex(null);
@@ -41,9 +43,30 @@ export default function RcDeclaracion({ polizaId, plantillaUrl }) {
     <div className="bg-white rounded-xl p-6 shadow">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-lg font-semibold">RC Declaración</h1>
-        <button className="text-sm text-blue-600 hover:underline" onClick={openNew}>
-          Nuevo
-        </button>
+        <div className="flex items-center gap-4">
+          <button className="text-sm text-blue-600 hover:underline" onClick={openNew}>
+            Nuevo
+          </button>
+          <button
+            className="text-sm text-blue-600 hover:underline"
+            onClick={() => navigate(`/documentos/RC_DECLARACION/${polizaId}`)}
+          >
+            Documentos
+          </button>
+        </div>
+      </div>
+      <div className="mb-4 flex items-center gap-4">
+        <input type="file" accept=".xls,.xlsx" />
+        {plantillaUrl && (
+          <a
+            href={plantillaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm text-blue-600 hover:underline"
+          >
+            Descargar plantilla
+          </a>
+        )}
       </div>
       <div className="overflow-x-auto mb-4">
         <table className="min-w-full divide-y divide-gray-200">
