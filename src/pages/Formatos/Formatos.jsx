@@ -65,17 +65,10 @@ export default function Formatos() {
   return (
     <div className="flex flex-col h-full bg-white rounded-2xl shadow-lg p-6">
       <div className="flex items-center mb-6">
-        <button
-          className="bg-slate-100 rounded-full p-2 hover:bg-slate-200 transition mr-4"
-          onClick={() => navigate(-1)}
-        >
-          <ArrowLeftIcon className="w-5 h-5 text-slate-500" />
-        </button>
         <h1 className="text-2xl font-bold text-slate-800">Formatos</h1>
         <button
           className="ml-auto flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition"
-          onClick={() => setModalOpen(true)}
-        >
+          onClick={() => setModalOpen(true)}>
           <PlusIcon className="w-5 h-5 mr-2" /> Nuevo
         </button>
         <CreateFormatoModal
@@ -100,10 +93,18 @@ export default function Formatos() {
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-slate-100">
             <tr>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Código</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Nombre</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Descripción</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">Activo</th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                Código
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                Nombre
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                Descripción
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                Activo
+              </th>
               <th className="px-4 py-2"></th>
             </tr>
           </thead>
@@ -129,9 +130,10 @@ export default function Formatos() {
                   <td className="px-4 py-2">
                     <span
                       className={`inline-block px-2 py-1 text-xs rounded-full font-semibold ${
-                        f.activo ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-                      }`}
-                    >
+                        f.activo
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700"
+                      }`}>
                       {f.activo ? "Sí" : "No"}
                     </span>
                   </td>
@@ -140,8 +142,9 @@ export default function Formatos() {
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-indigo-600"
                         title="Versiones"
-                        onClick={() => navigate(`/formatos/${f.idFormato}/versiones`)}
-                      >
+                        onClick={() =>
+                          navigate(`/formatos/${f.idFormato}/versiones`)
+                        }>
                         <DocumentTextIcon className="w-5 h-5" />
                       </button>
                       <button
@@ -150,8 +153,7 @@ export default function Formatos() {
                         onClick={() => {
                           setSelected(f);
                           setEditModalOpen(true);
-                        }}
-                      >
+                        }}>
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
                       <button
@@ -160,8 +162,7 @@ export default function Formatos() {
                         onClick={() => {
                           setSelected(f);
                           setDeleteModalOpen(true);
-                        }}
-                      >
+                        }}>
                         <TrashIcon className="w-5 h-5" />
                       </button>
                     </div>
@@ -175,8 +176,7 @@ export default function Formatos() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-          >
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50">
             Anterior
           </button>
           <span>
@@ -185,8 +185,7 @@ export default function Formatos() {
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-          >
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50">
             Siguiente
           </button>
         </div>
@@ -194,4 +193,3 @@ export default function Formatos() {
     </div>
   );
 }
-
