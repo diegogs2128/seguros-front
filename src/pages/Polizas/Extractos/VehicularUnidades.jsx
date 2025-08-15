@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import ApiService from "../../services/api";
 
 export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
@@ -48,12 +49,25 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     setRows((r) => r.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    debugger;
     if (editingIndex !== null) {
       setRows((r) => r.map((row, i) => (i === editingIndex ? form : row)));
     } else {
-      setRows((r) => [...r, form]);
+      await ApiService.post("/ExtractoVehiculoItem/Crear", {
+        IdPoliza: polizaId,
+        Placa: form.placa,
+        Marca: form.marca,
+        Modelo: form.modelo,
+        NumeroSerie: form.serie,
+        NumeroMotor: form.motor,
+        Anio: form.ano,
+        Uso: form.uso,
+        Valor: form.valor,
+        Endosatario: form.endosatario,
+        DocumentoAsegurado: form.documento,
+      });
     }
     setModalOpen(false);
   };
@@ -66,13 +80,16 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-lg font-semibold">Vehicular Unidades</h1>
         <div className="flex items-center gap-4">
-          <button className="text-sm text-blue-600 hover:underline" onClick={openNew}>
+          <button
+            className="text-sm text-blue-600 hover:underline"
+            onClick={openNew}>
             Nuevo
           </button>
           <button
             className="text-sm text-blue-600 hover:underline"
-            onClick={() => navigate(`/documentos/VEHICULAR_UNIDADES/${polizaId}`)}
-          >
+            onClick={() =>
+              navigate(`/documentos/VEHICULAR_UNIDADES/${polizaId}`)
+            }>
             Documentos
           </button>
         </div>
@@ -84,8 +101,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
             href={plantillaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-blue-600 hover:underline"
-          >
+            className="text-sm text-blue-600 hover:underline">
             Descargar plantilla
           </a>
         )}
@@ -154,14 +170,12 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                     <td className="px-4 py-2 text-sm space-x-2">
                       <button
                         className="text-blue-600 hover:underline"
-                        onClick={() => openEdit(realIndex)}
-                      >
+                        onClick={() => openEdit(realIndex)}>
                         Editar
                       </button>
                       <button
                         className="text-red-600 hover:underline"
-                        onClick={() => handleDelete(realIndex)}
-                      >
+                        onClick={() => handleDelete(realIndex)}>
                         Eliminar
                       </button>
                     </td>
@@ -176,8 +190,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
         <button
           className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-50"
           onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-        >
+          disabled={page === 1}>
           Anterior
         </button>
         <span className="text-sm self-center">
@@ -186,8 +199,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
         <button
           className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-50"
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-        >
+          disabled={page === totalPages}>
           Siguiente
         </button>
       </div>
@@ -197,8 +209,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-auto p-8 relative">
             <button
               className="absolute top-4 right-6 text-2xl text-gray-400 hover:text-gray-700"
-              onClick={() => setModalOpen(false)}
-            >
+              onClick={() => setModalOpen(false)}>
               ×
             </button>
             <h2 className="text-xl font-bold mb-6 text-slate-800">
@@ -213,7 +224,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.placa}
-                  onChange={(e) => setForm((f) => ({ ...f, placa: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, placa: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -225,7 +238,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.marca}
-                  onChange={(e) => setForm((f) => ({ ...f, marca: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, marca: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -237,7 +252,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.modelo}
-                  onChange={(e) => setForm((f) => ({ ...f, modelo: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, modelo: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -249,7 +266,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.serie}
-                  onChange={(e) => setForm((f) => ({ ...f, serie: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, serie: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -261,7 +280,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.motor}
-                  onChange={(e) => setForm((f) => ({ ...f, motor: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, motor: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -273,7 +294,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.ano}
-                  onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, ano: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -285,7 +308,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.uso}
-                  onChange={(e) => setForm((f) => ({ ...f, uso: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, uso: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -297,7 +322,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.valor}
-                  onChange={(e) => setForm((f) => ({ ...f, valor: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, valor: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -309,7 +336,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.endosatario}
-                  onChange={(e) => setForm((f) => ({ ...f, endosatario: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, endosatario: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -321,7 +350,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   type="text"
                   className="form-input w-full"
                   value={form.documento}
-                  onChange={(e) => setForm((f) => ({ ...f, documento: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, documento: e.target.value }))
+                  }
                   required
                 />
               </div>
@@ -329,14 +360,12 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 <button
                   type="button"
                   className="bg-gray-100 px-6 py-2 rounded hover:bg-gray-200"
-                  onClick={() => setModalOpen(false)}
-                >
+                  onClick={() => setModalOpen(false)}>
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700"
-                >
+                  className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700">
                   Guardar
                 </button>
               </div>

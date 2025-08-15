@@ -89,12 +89,8 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
     e.preventDefault();
     const faltantes = validarCampos();
     if (faltantes.length) {
-      const nombres = faltantes.map((c) => camposObligatorios[c]).join(', ');
-      Swal.fire(
-        "Campos obligatorios",
-        `Faltan: ${nombres}`,
-        "warning"
-      );
+      const nombres = faltantes.map((c) => camposObligatorios[c]).join(", ");
+      Swal.fire("Campos obligatorios", `Faltan: ${nombres}`, "warning");
       return;
     }
     const polizaPrima = {
@@ -212,8 +208,13 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
                 className="form-input w-full"
                 name="primaComercial"
                 value={form.primaComercial}
-                readOnly
                 placeholder="Prima comercial"
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    [e.target.name]: e.target.value,
+                  }))
+                }
               />
             </div>
             <div>
@@ -225,9 +226,14 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
                 className="form-input w-full"
                 name="primaTotal"
                 value={form.primaTotal}
-                readOnly
                 required
                 placeholder="Prima total"
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    [e.target.name]: e.target.value,
+                  }))
+                }
               />
             </div>
 

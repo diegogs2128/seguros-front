@@ -228,7 +228,12 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               step="0.01"
               className="form-input w-full"
               value={form.primaComercial || ""}
-              readOnly
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  primaComercial: e.target.value,
+                }))
+              }
             />
           </div>
           <div>
@@ -240,7 +245,12 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               step="0.01"
               className="form-input w-full"
               value={form.primaTotal || ""}
-              readOnly
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  primaTotal: e.target.value,
+                }))
+              }
             />
           </div>
           <div>

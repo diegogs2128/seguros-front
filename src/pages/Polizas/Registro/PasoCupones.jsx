@@ -20,13 +20,14 @@ function formatoISO(date) {
 }
 
 export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
+  debugger;
   const [cuponEditar, setCuponEditar] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const primaTotal = Number(polizaData.PolizaPrima?.PrimaTotal ?? 0);
   const nroCuotas = Number(polizaData.PolizaPrima?.NroCuotas ?? 1);
   const fechaEmision = polizaData.PolizaPrima?.InicioVigencia;
   const nroCuponBase = Number(polizaData.PolizaPrima?.AvisoCobranza ?? "1");
-
+  const Moneda = Number(polizaData.moneda) == 3 ? "S/." : "$";
   const importePorCuota =
     nroCuotas > 0 ? Math.floor((primaTotal / nroCuotas) * 100) / 100 : 0;
   let resto =
@@ -247,7 +248,7 @@ export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
                   <td className="py-2 px-2">{c.vencimiento}</td>
                   <td className="py-2 px-2">{c.orden}</td>
                   <td className="py-2 px-2">
-                    S/. {Number(c.importe).toFixed(2)}
+                    {Moneda + " " + Number(c.importe).toFixed(2)}
                   </td>
                   <td className="py-2 px-2">
                     <button

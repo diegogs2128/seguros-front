@@ -277,7 +277,12 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaComercial"
               value={form.primaComercial}
-              readOnly
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  [e.target.name]: e.target.value,
+                }))
+              }
             />
           </div>
           <div>
@@ -290,8 +295,13 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
               className="form-input w-full"
               name="primaTotal"
               value={form.primaTotal}
-              readOnly
               required
+              onChange={(e) =>
+                setForm((prev) => ({
+                  ...prev,
+                  [e.target.name]: e.target.value,
+                }))
+              }
             />
           </div>
           <div>
