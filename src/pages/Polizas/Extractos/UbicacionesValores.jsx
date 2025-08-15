@@ -1,5 +1,7 @@
 import React, { useState } from "react";
+
 import { useNavigate } from "react-router-dom";
+
 
 export default function UbicacionesValores({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
@@ -8,7 +10,9 @@ export default function UbicacionesValores({ polizaId, plantillaUrl }) {
   const [form, setForm] = useState({ edificacion: "", contenido: "", mercaderia: "", direcciones: "" });
   const rowsPerPage = 5;
   const [page, setPage] = useState(1);
+
   const navigate = useNavigate();
+
 
   const openNew = () => {
     setEditingIndex(null);

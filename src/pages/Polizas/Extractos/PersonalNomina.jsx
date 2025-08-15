@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+
 import { useNavigate } from "react-router-dom";
 
 export default function PersonalNomina({ polizaId, plantillaUrl }) {
@@ -16,6 +17,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
   const rowsPerPage = 5;
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
+
 
   const openNew = () => {
     setEditingIndex(null);

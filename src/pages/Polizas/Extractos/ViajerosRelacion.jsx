@@ -8,8 +8,8 @@ export default function ViajerosRelacion({ polizaId, plantillaUrl }) {
   const [form, setForm] = useState({ nombres: "", fechas: "", destino: "", cobertura: "" });
   const rowsPerPage = 5;
   const [page, setPage] = useState(1);
-  const navigate = useNavigate();
 
+  const navigate = useNavigate();
   const openNew = () => {
     setEditingIndex(null);
     setForm({ nombres: "", fechas: "", destino: "", cobertura: "" });

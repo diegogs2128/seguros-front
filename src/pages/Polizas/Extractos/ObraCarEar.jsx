@@ -10,6 +10,7 @@ export default function ObraCarEar({ polizaId, plantillaUrl }) {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
 
+
   const openNew = () => {
     setEditingIndex(null);
     setForm({ presupuesto: "", plazo: "", direccion: "", contratista: "" });

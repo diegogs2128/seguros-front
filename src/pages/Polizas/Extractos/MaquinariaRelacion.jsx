@@ -51,6 +51,7 @@ export default function MaquinariaRelacion({ polizaId, plantillaUrl }) {
     <div className="bg-white rounded-xl p-6 shadow">
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-lg font-semibold">Maquinaria Relación</h1>
+
         <div className="flex items-center gap-4">
           <button className="text-sm text-blue-600 hover:underline" onClick={openNew}>
             Nuevo
@@ -77,7 +78,6 @@ export default function MaquinariaRelacion({ polizaId, plantillaUrl }) {
             Descargar plantilla
           </a>
         )}
-      </div>
       <div className="overflow-x-auto mb-4">
         <table className="min-w-full divide-y divide-gray-200">
           <thead>

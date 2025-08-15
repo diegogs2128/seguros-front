@@ -10,6 +10,7 @@ export default function HidrocarburosDetalle({ polizaId, plantillaUrl }) {
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
 
+
   const openNew = () => {
     setEditingIndex(null);
     setForm({ instalaciones: "", tanques: "", capacidades: "" });

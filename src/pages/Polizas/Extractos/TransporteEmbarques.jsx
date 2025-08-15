@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+
 export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -9,6 +10,7 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
   const rowsPerPage = 5;
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
+
 
   const openNew = () => {
     setEditingIndex(null);
@@ -69,6 +71,7 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
             Descargar plantilla
           </a>
         )}
+
       </div>
       <div className="overflow-x-auto mb-4">
         <table className="min-w-full divide-y divide-gray-200">

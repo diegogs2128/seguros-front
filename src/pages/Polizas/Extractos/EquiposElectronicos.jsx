@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 export default function EquiposElectronicos({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -9,6 +8,7 @@ export default function EquiposElectronicos({ polizaId, plantillaUrl }) {
   const rowsPerPage = 5;
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
+
 
   const openNew = () => {
     setEditingIndex(null);

@@ -20,7 +20,6 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
   const rowsPerPage = 5;
   const [page, setPage] = useState(1);
   const navigate = useNavigate();
-
   const openNew = () => {
     setEditingIndex(null);
     setForm({
