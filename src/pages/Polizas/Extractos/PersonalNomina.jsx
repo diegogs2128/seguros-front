@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import ApiService from "../../../services/api";
+import Swal from "sweetalert2";
 
 export default function PersonalNomina({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
@@ -14,11 +15,28 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
     sueldo: "",
     fechaNacimiento: "",
   });
-  const rowsPerPage = 5;
   const [page, setPage] = useState(1);
+  const [pageSize] = useState(5);
+  const [total, setTotal] = useState(0);
   const navigate = useNavigate();
+  const loadData = async () => {
+    try {
+      const response = await ApiService.get("/PersonalNomina/Obtener", {
+        polizaId,
+        page,
+        pageSize,
+      });
+      setRows(response.data || []);
+      setTotal(response.total || 0);
+    } catch {
+      setRows([]);
+      setTotal(0);
+    }
+  };
 
-
+  useEffect(() => {
+    loadData();
+  }, [polizaId, page, pageSize]);
   const openNew = () => {
     setEditingIndex(null);
     setForm({
@@ -38,22 +56,89 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
     setModalOpen(true);
   };
 
-  const handleDelete = (index) => {
-    setRows((r) => r.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (editingIndex !== null) {
-      setRows((r) => r.map((row, i) => (i === editingIndex ? form : row)));
-    } else {
-      setRows((r) => [...r, form]);
+  const handleDelete = async (id) => {
+    const res = await Swal.fire({
+      title: "¿Eliminar registro?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+    if (res.isConfirmed) {
+      await ApiService.delete(`/PersonalNomina/Eliminar/${id}`);
+      await loadData();
+      Swal.fire("Eliminado", "Registro eliminado correctamente.", "success");
     }
-    setModalOpen(false);
   };
 
-  const paginated = rows.slice((page - 1) * rowsPerPage, page * rowsPerPage);
-  const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage));
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const required = {
+      dni: "DNI",
+      nombre: "Nombre",
+      apellidoPaterno: "Apellido Paterno",
+      apellidoMaterno: "Apellido Materno",
+      sueldo: "Sueldo",
+      fechaNacimiento: "Fecha de Nacimiento",
+    };
+    const missing = Object.entries(required)
+      .filter(([k]) => !form[k])
+      .map(([, v]) => v);
+    if (missing.length) {
+      Swal.fire(
+        "Campos obligatorios",
+        `Faltan: ${missing.join(", ")}`,
+        "warning"
+      );
+      return;
+    }
+    const payload = {
+      IdPoliza: polizaId,
+      Dni: form.dni,
+      Nombre: form.nombre,
+      ApellidoPaterno: form.apellidoPaterno,
+      ApellidoMaterno: form.apellidoMaterno,
+      Sueldo: form.sueldo,
+      FechaNacimiento: form.fechaNacimiento,
+    };
+    try {
+      if (editingIndex !== null) {
+        await ApiService.put(`/PersonalNomina/Editar/${form.id}`, payload);
+        Swal.fire(
+          "Actualizado",
+          "Registro actualizado correctamente.",
+          "success"
+        );
+      } else {
+        await ApiService.post("/PersonalNomina/Crear", payload);
+        Swal.fire("Registrado", "Registro creado correctamente.", "success");
+      }
+      setModalOpen(false);
+      setEditingIndex(null);
+      await loadData();
+    } catch {
+      Swal.fire("Error", "No se pudo guardar el registro.", "error");
+    }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("polizaId", polizaId);
+    try {
+      await ApiService.post("/PersonalNomina/Importar", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      Swal.fire("Importado", "Archivo importado correctamente.", "success");
+      loadData();
+    } catch {
+      Swal.fire("Error", "No se pudo importar el archivo.", "error");
+    }
+  };
 
   return (
     <div className="bg-white rounded-xl p-6 shadow">
@@ -72,7 +157,11 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
         </div>
       </div>
       <div className="mb-4 flex items-center gap-4">
-        <input type="file" accept=".xls,.xlsx" />
+        <input
+          type="file"
+          accept=".xls,.xlsx"
+          onChange={handleFileUpload}
+        />
         {plantillaUrl && (
           <a
             href={plantillaUrl}
@@ -112,40 +201,37 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
             </tr>
           </thead>
           <tbody>
-            {paginated.length === 0 ? (
+            {rows.length === 0 ? (
               <tr>
                 <td className="px-4 py-2" colSpan={7}>
                   Sin registros
                 </td>
               </tr>
             ) : (
-              paginated.map((row, idx) => {
-                const realIndex = (page - 1) * rowsPerPage + idx;
-                return (
-                  <tr key={realIndex}>
-                    <td className="px-4 py-2 text-sm">{row.dni}</td>
-                    <td className="px-4 py-2 text-sm">{row.nombre}</td>
-                    <td className="px-4 py-2 text-sm">{row.apellidoPaterno}</td>
-                    <td className="px-4 py-2 text-sm">{row.apellidoMaterno}</td>
-                    <td className="px-4 py-2 text-sm">{row.sueldo}</td>
-                    <td className="px-4 py-2 text-sm">{row.fechaNacimiento}</td>
-                    <td className="px-4 py-2 text-sm space-x-2">
-                      <button
-                        className="text-blue-600 hover:underline"
-                        onClick={() => openEdit(realIndex)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        className="text-red-600 hover:underline"
-                        onClick={() => handleDelete(realIndex)}
-                      >
-                        Eliminar
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
+              rows.map((row, idx) => (
+                <tr key={row.id || idx}>
+                  <td className="px-4 py-2 text-sm">{row.dni}</td>
+                  <td className="px-4 py-2 text-sm">{row.nombre}</td>
+                  <td className="px-4 py-2 text-sm">{row.apellidoPaterno}</td>
+                  <td className="px-4 py-2 text-sm">{row.apellidoMaterno}</td>
+                  <td className="px-4 py-2 text-sm">{row.sueldo}</td>
+                  <td className="px-4 py-2 text-sm">{row.fechaNacimiento}</td>
+                  <td className="px-4 py-2 text-sm space-x-2">
+                    <button
+                      className="text-blue-600 hover:underline"
+                      onClick={() => openEdit(idx)}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      className="text-red-600 hover:underline"
+                      onClick={() => handleDelete(row.id)}
+                    >
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>
@@ -192,6 +278,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   className="form-input w-full"
                   value={form.dni}
                   onChange={(e) => setForm((f) => ({ ...f, dni: e.target.value }))}
+                  placeholder="DNI"
                   required
                 />
               </div>
@@ -204,6 +291,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   className="form-input w-full"
                   value={form.nombre}
                   onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
+                  placeholder="Nombre"
                   required
                 />
               </div>
@@ -218,6 +306,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, apellidoPaterno: e.target.value }))
                   }
+                  placeholder="Apellido Paterno"
                   required
                 />
               </div>
@@ -232,6 +321,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, apellidoMaterno: e.target.value }))
                   }
+                  placeholder="Apellido Materno"
                   required
                 />
               </div>
@@ -244,6 +334,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   className="form-input w-full"
                   value={form.sueldo}
                   onChange={(e) => setForm((f) => ({ ...f, sueldo: e.target.value }))}
+                  placeholder="Sueldo"
                   required
                 />
               </div>
@@ -258,6 +349,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   onChange={(e) =>
                     setForm((f) => ({ ...f, fechaNacimiento: e.target.value }))
                   }
+                  placeholder="Fecha de Nacimiento"
                   required
                 />
               </div>

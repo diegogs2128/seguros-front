@@ -1,16 +1,34 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-
+import ApiService from "../../../services/api";
+import Swal from "sweetalert2";
 
 export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
   const [form, setForm] = useState({ rutas: "", flota: "", valores: "" });
-  const rowsPerPage = 5;
   const [page, setPage] = useState(1);
+  const [pageSize] = useState(5);
+  const [total, setTotal] = useState(0);
   const navigate = useNavigate();
+  const loadData = async () => {
+    try {
+      const response = await ApiService.get(
+        "/TransporteEmbarques/Obtener",
+        { polizaId, page, pageSize }
+      );
+      setRows(response.data || []);
+      setTotal(response.total || 0);
+    } catch {
+      setRows([]);
+      setTotal(0);
+    }
+  };
 
+  useEffect(() => {
+    loadData();
+  }, [polizaId, page, pageSize]);
 
   const openNew = () => {
     setEditingIndex(null);
@@ -24,22 +42,86 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
     setModalOpen(true);
   };
 
-  const handleDelete = (index) => {
-    setRows((r) => r.filter((_, i) => i !== index));
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (editingIndex !== null) {
-      setRows((r) => r.map((row, i) => (i === editingIndex ? form : row)));
-    } else {
-      setRows((r) => [...r, form]);
+  const handleDelete = async (id) => {
+    const res = await Swal.fire({
+      title: "¿Eliminar registro?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+    if (res.isConfirmed) {
+      await ApiService.delete(`/TransporteEmbarques/Eliminar/${id}`);
+      await loadData();
+      Swal.fire("Eliminado", "Registro eliminado correctamente.", "success");
     }
-    setModalOpen(false);
   };
 
-  const paginated = rows.slice((page - 1) * rowsPerPage, page * rowsPerPage);
-  const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage));
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const required = {
+      rutas: "Rutas",
+      flota: "Flota",
+      valores: "Valores por embarque",
+    };
+    const missing = Object.entries(required)
+      .filter(([k]) => !form[k])
+      .map(([, v]) => v);
+    if (missing.length) {
+      Swal.fire(
+        "Campos obligatorios",
+        `Faltan: ${missing.join(", ")}`,
+        "warning"
+      );
+      return;
+    }
+    const payload = {
+      IdPoliza: polizaId,
+      Rutas: form.rutas,
+      Flota: form.flota,
+      Valores: form.valores,
+    };
+    try {
+      if (editingIndex !== null) {
+        await ApiService.put(
+          `/TransporteEmbarques/Editar/${form.id}`,
+          payload
+        );
+        Swal.fire(
+          "Actualizado",
+          "Registro actualizado correctamente.",
+          "success"
+        );
+      } else {
+        await ApiService.post("/TransporteEmbarques/Crear", payload);
+        Swal.fire("Registrado", "Registro creado correctamente.", "success");
+      }
+      setModalOpen(false);
+      setEditingIndex(null);
+      await loadData();
+    } catch {
+      Swal.fire("Error", "No se pudo guardar el registro.", "error");
+    }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("polizaId", polizaId);
+    try {
+      await ApiService.post("/TransporteEmbarques/Importar", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      Swal.fire("Importado", "Archivo importado correctamente.", "success");
+      loadData();
+    } catch {
+      Swal.fire("Error", "No se pudo importar el archivo.", "error");
+    }
+  };
 
   return (
     <div className="bg-white rounded-xl p-6 shadow">
@@ -60,7 +142,11 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
         </div>
       </div>
       <div className="mb-4 flex items-center gap-4">
-        <input type="file" accept=".xls,.xlsx" />
+        <input
+          type="file"
+          accept=".xls,.xlsx"
+          onChange={handleFileUpload}
+        />
         {plantillaUrl && (
           <a
             href={plantillaUrl}
@@ -92,37 +178,34 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
             </tr>
           </thead>
           <tbody>
-            {paginated.length === 0 ? (
+            {rows.length === 0 ? (
               <tr>
                 <td className="px-4 py-2" colSpan={4}>
                   Sin registros
                 </td>
               </tr>
             ) : (
-              paginated.map((row, idx) => {
-                const realIndex = (page - 1) * rowsPerPage + idx;
-                return (
-                  <tr key={realIndex}>
-                    <td className="px-4 py-2 text-sm">{row.rutas}</td>
-                    <td className="px-4 py-2 text-sm">{row.flota}</td>
-                    <td className="px-4 py-2 text-sm">{row.valores}</td>
-                    <td className="px-4 py-2 text-sm space-x-2">
-                      <button
-                        className="text-blue-600 hover:underline"
-                        onClick={() => openEdit(realIndex)}
-                      >
-                        Editar
-                      </button>
-                      <button
-                        className="text-red-600 hover:underline"
-                        onClick={() => handleDelete(realIndex)}
-                      >
-                        Eliminar
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })
+              rows.map((row, idx) => (
+                <tr key={row.id || idx}>
+                  <td className="px-4 py-2 text-sm">{row.rutas}</td>
+                  <td className="px-4 py-2 text-sm">{row.flota}</td>
+                  <td className="px-4 py-2 text-sm">{row.valores}</td>
+                  <td className="px-4 py-2 text-sm space-x-2">
+                    <button
+                      className="text-blue-600 hover:underline"
+                      onClick={() => openEdit(idx)}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      className="text-red-600 hover:underline"
+                      onClick={() => handleDelete(row.id)}
+                    >
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              ))
             )}
           </tbody>
         </table>
@@ -169,6 +252,7 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
                   className="form-input w-full"
                   value={form.rutas}
                   onChange={(e) => setForm((f) => ({ ...f, rutas: e.target.value }))}
+                  placeholder="Rutas"
                   required
                 />
               </div>
@@ -181,6 +265,7 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
                   className="form-input w-full"
                   value={form.flota}
                   onChange={(e) => setForm((f) => ({ ...f, flota: e.target.value }))}
+                  placeholder="Flota"
                   required
                 />
               </div>
@@ -193,6 +278,7 @@ export default function TransporteEmbarques({ polizaId, plantillaUrl }) {
                   className="form-input w-full"
                   value={form.valores}
                   onChange={(e) => setForm((f) => ({ ...f, valores: e.target.value }))}
+                  placeholder="Valores por embarque"
                   required
                 />
               </div>
