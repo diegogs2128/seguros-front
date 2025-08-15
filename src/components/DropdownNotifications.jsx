@@ -96,7 +96,7 @@ function DropdownNotifications({
           onBlur={() => setDropdownOpen(false)}
         >
           <div className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase pt-1.5 pb-2 px-4">Notificaciones</div>
-          <ul>
+          <ul className="max-h-60 overflow-y-auto">
             {notifications.length === 0 && (
               <li className="py-2 px-4 text-sm text-gray-500 dark:text-gray-400">Sin notificaciones</li>
             )}

@@ -126,16 +126,11 @@ export default function PasoComision({
     e.preventDefault();
 
     if (!esComisionPrincipalValida || requiereSubcomisiones) {
-      setError(
-        !esComisionPrincipalValida
-          ? "La comisión debe ser mayor a 0."
-          : "Debe registrar al menos un agente con comisión válida."
-      );
-      Swal.fire(
-        "Campos obligatorios",
-        "Por favor complete los datos de comisión",
-        "warning"
-      );
+      const msg = !esComisionPrincipalValida
+        ? "La comisión debe ser mayor a 0."
+        : "Debe registrar al menos un agente con comisión válida.";
+      setError(msg);
+      Swal.fire("Campos obligatorios", msg, "warning");
       return;
     }
     setError("");

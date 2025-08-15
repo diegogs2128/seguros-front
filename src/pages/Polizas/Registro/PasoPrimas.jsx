@@ -70,25 +70,29 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
       [name]: value,
     }));
   };
-  const camposObligatorios = [
-    "avisoCobranza",
-    "polizaEstadoId",
-    "nroCuotas",
-    "primaNeta",
-    "primaTotal",
-    "inicioVigencia",
-    "finVigencia",
-    "fechaEmision",
-    "formaPago",
-  ];
-  const camposValidos = camposObligatorios.every((campo) => !!form[campo]);
+  const camposObligatorios = {
+    avisoCobranza: "Aviso de cobranza",
+    polizaEstadoId: "Estado de póliza",
+    nroCuotas: "Número de cuotas",
+    primaNeta: "Prima neta",
+    primaTotal: "Prima total",
+    inicioVigencia: "Inicio de vigencia",
+    finVigencia: "Fin de vigencia",
+    fechaEmision: "Fecha de emisión",
+    formaPago: "Forma de pago",
+  };
+
+  const validarCampos = () =>
+    Object.keys(camposObligatorios).filter((campo) => !form[campo]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!camposValidos) {
+    const faltantes = validarCampos();
+    if (faltantes.length) {
+      const nombres = faltantes.map((c) => camposObligatorios[c]).join(', ');
       Swal.fire(
         "Campos obligatorios",
-        "Por favor complete todos los campos requeridos",
+        `Faltan: ${nombres}`,
         "warning"
       );
       return;

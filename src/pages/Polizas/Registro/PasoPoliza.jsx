@@ -164,27 +164,31 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
   }, [form.desde, form.tipoVigencia, tipoVigencias]);
 
   const validate = () => {
-    const requiredFields = [
-      "numero",
-      "fechaSolicitud",
-      "fechaAceptacionPoliza",
-      "fechaEntregaPoliza",
-      "moneda",
-      "tipoVigencia",
-      "fechaEmision",
-      "desde",
-      "hasta",
-      "companiaId",
-      "ramoId",
-      "productoId",
-      "ejecutivoId",
-    ];
+    const fieldLabels = {
+      numero: "Número",
+      fechaSolicitud: "Fecha de solicitud",
+      fechaAceptacionPoliza: "Fecha de aceptación",
+      fechaEntregaPoliza: "Fecha de entrega",
+      moneda: "Moneda",
+      tipoVigencia: "Tipo de vigencia",
+      fechaEmision: "Fecha de emisión",
+      desde: "Desde",
+      hasta: "Hasta",
+      companiaId: "Compañía",
+      ramoId: "Ramo",
+      productoId: "Producto",
+      ejecutivoId: "Ejecutivo",
+    };
     const newErrors = {};
-    requiredFields.forEach((field) => {
-      if (!form[field]) newErrors[field] = "Este campo es obligatorio";
+    const missing = [];
+    Object.keys(fieldLabels).forEach((field) => {
+      if (!form[field]) {
+        newErrors[field] = "Este campo es obligatorio";
+        missing.push(fieldLabels[field]);
+      }
     });
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return missing;
   };
 
   const loadOptions = async (inputValue, callback) => {
@@ -204,11 +208,11 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!validate()) {
+    const missing = validate();
+    if (missing.length) {
       Swal.fire(
         "Campos obligatorios",
-        "Por favor complete todos los campos requeridos",
+        `Faltan: ${missing.join(', ')}`,
         "warning"
       );
       return;
