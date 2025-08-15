@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ApiService from "../../../services/api";
 import Swal from "sweetalert2";
+import AsyncSelect from "react-select/async";
 
 export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
@@ -23,6 +24,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     endosatario: "",
     documento: "",
   });
+  const [aseguradoOption, setAseguradoOption] = useState(null);
   const [page, setPage] = useState(1);
   const [pageSize] = useState(5);
   const [total, setTotal] = useState(0);
@@ -55,6 +57,27 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     setUso(data);
   }
 
+  const loadClientes = async (inputValue, callback) => {
+    if (!inputValue || inputValue.length < 4) {
+      callback([]);
+      return;
+    }
+    try {
+      const res = await ApiService.get("/Cliente", {
+        page: 1,
+        pageSize: 10,
+        search: inputValue,
+      });
+      const options = res.data.map((c) => ({
+        value: c.numeroDocumento,
+        label: `${c.razonSocial} - ${c.numeroDocumento}`,
+      }));
+      callback(options);
+    } catch {
+      callback([]);
+    }
+  };
+
   useEffect(() => {
     loadData();
     cargarBancos();
@@ -76,12 +99,17 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       endosatario: "",
       documento: "",
     });
+    setAseguradoOption(null);
     setModalOpen(true);
   };
 
   const openEdit = (index) => {
     setEditingIndex(index);
     setForm(rows[index]);
+    setAseguradoOption({
+      value: rows[index].documento,
+      label: rows[index].documento,
+    });
     setModalOpen(true);
   };
 
@@ -489,15 +517,21 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 <label className="block text-xs font-medium text-slate-500 mb-1">
                   N° de documento Asegurado
                 </label>
-                <input
-                  type="text"
-                  className="form-input w-full"
-                  value={form.documento}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, documento: e.target.value }))
-                  }
-                  placeholder="N° de documento Asegurado"
-                  required
+                <AsyncSelect
+                  cacheOptions
+                  defaultOptions={false}
+                  loadOptions={loadClientes}
+                  value={aseguradoOption}
+                  onChange={(option) => {
+                    setAseguradoOption(option);
+                    setForm((f) => ({
+                      ...f,
+                      documento: option ? option.value : "",
+                    }));
+                  }}
+                  isClearable
+                  placeholder="Buscar asegurado..."
+                  noOptionsMessage={() => "No hay clientes"}
                 />
               </div>
               <div className="flex justify-end gap-3 mt-8">
