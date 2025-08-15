@@ -208,7 +208,6 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
     const missing = validate();
     if (missing.length) {
       Swal.fire(
