@@ -7,6 +7,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
+  const [bancos, setBancos] = useState([]);
+  const [usos, setUso] = useState([]);
+  const [clases, setClase] = useState([]);
   const [form, setForm] = useState({
     placa: "",
     marca: "",
@@ -14,6 +17,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     serie: "",
     motor: "",
     ano: "",
+    clase: "",
     uso: "",
     valor: "",
     endosatario: "",
@@ -26,10 +30,11 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
 
   const loadData = async () => {
     try {
-      const response = await ApiService.get(
-        "/ExtractoVehiculoItem/Obtener",
-        { polizaId, page, pageSize }
-      );
+      const response = await ApiService.get("/ExtractoVehiculoItem/Obtener", {
+        polizaId,
+        page,
+        pageSize,
+      });
       setRows(response.data || []);
       setTotal(response.total || 0);
     } catch {
@@ -37,9 +42,24 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       setTotal(0);
     }
   };
+  async function cargarBancos() {
+    const { data } = await ApiService.get("/Banco/Obtener");
+    setBancos(data);
+  }
+  async function cargarClase() {
+    const { data } = await ApiService.get("/Clase/Obtener");
+    setClase(data);
+  }
+  async function cargarUso() {
+    const { data } = await ApiService.get("/Uso/Obtener");
+    setUso(data);
+  }
 
   useEffect(() => {
     loadData();
+    cargarBancos();
+    cargarClase();
+    cargarUso();
   }, [polizaId, page, pageSize]);
 
   const openNew = () => {
@@ -126,6 +146,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
           "success"
         );
       } else {
+        debugger;
         await ApiService.post("/ExtractoVehiculoItem/Crear", {
           IdPoliza: polizaId,
           Placa: form.placa,
@@ -148,7 +169,10 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       Swal.fire("Error", "No se pudo guardar el registro.", "error");
     }
   };
-
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const handleFileUpload = async (e) => {
@@ -261,14 +285,12 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   <td className="px-4 py-2 text-sm space-x-2">
                     <button
                       className="text-blue-600 hover:underline"
-                      onClick={() => openEdit(idx)}
-                    >
+                      onClick={() => openEdit(idx)}>
                       Editar
                     </button>
                     <button
                       className="text-red-600 hover:underline"
-                      onClick={() => handleDelete(row.id)}
-                    >
+                      onClick={() => handleDelete(row.id)}>
                       Eliminar
                     </button>
                   </td>
@@ -399,19 +421,36 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
-                  Uso
-                </label>
-                <input
-                  type="text"
-                  className="form-input w-full"
-                  value={form.uso}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, uso: e.target.value }))
-                  }
-                  placeholder="Uso"
-                  required
-                />
+                <label className="block text-sm font-medium mb-1">Clase</label>
+                <select
+                  name="idClase"
+                  value={form.id}
+                  onChange={handleChange}
+                  className="form-select w-full"
+                  required>
+                  <option value="">Seleccione...</option>
+                  {clases.map((c) => (
+                    <option key={c.idClase} value={c.idClase}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Uso</label>
+                <select
+                  name="idUso"
+                  value={form.id}
+                  onChange={handleChange}
+                  className="form-select w-full"
+                  required>
+                  <option value="">Seleccione...</option>
+                  {usos.map((c) => (
+                    <option key={c.idUso} value={c.idUso}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">
@@ -429,19 +468,22 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-sm font-medium mb-1">
                   Endosatario
                 </label>
-                <input
-                  type="text"
-                  className="form-input w-full"
-                  value={form.endosatario}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, endosatario: e.target.value }))
-                  }
-                  placeholder="Endosatario"
-                  required
-                />
+                <select
+                  name="idBanco"
+                  value={form.id}
+                  onChange={handleChange}
+                  className="form-select w-full"
+                  required>
+                  <option value="">Seleccione...</option>
+                  {bancos.map((c) => (
+                    <option key={c.idBanco} value={c.idBanco}>
+                      {c.nombre}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">
