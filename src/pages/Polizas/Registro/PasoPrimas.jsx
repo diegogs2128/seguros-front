@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import ApiService from "../../../services/api";
+import Swal from "sweetalert2";
 
 export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
   const [polizaEstado, setPolizaEstado] = useState([]);
@@ -46,22 +47,21 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
   useEffect(() => {
     if (form.primaNeta && !isNaN(Number(form.primaNeta))) {
       const primaNeta = Number(form.primaNeta);
-      const gastos = Number(form.porcentajeGastos) || 0;
-      const primaTotal = primaNeta * (1 + gastos / 100);
       const primaComercial = primaNeta * 1.03;
+      const primaTotal = primaNeta * 1.2154;
       setForm((prev) => ({
         ...prev,
-        primaTotal: primaTotal ? primaTotal.toFixed(2) : "",
-        primaComercial: primaComercial ? primaComercial.toFixed(2) : "",
+        primaComercial: primaComercial.toFixed(2),
+        primaTotal: primaTotal.toFixed(2),
       }));
     } else {
       setForm((prev) => ({
         ...prev,
-        primaTotal: "",
         primaComercial: "",
+        primaTotal: "",
       }));
     }
-  }, [form.primaNeta, form.porcentajeGastos]);
+  }, [form.primaNeta]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -85,7 +85,14 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!camposValidos) return;
+    if (!camposValidos) {
+      Swal.fire(
+        "Campos obligatorios",
+        "Por favor complete todos los campos requeridos",
+        "warning"
+      );
+      return;
+    }
     const polizaPrima = {
       PolizaId: polizaData?.polizaId,
       AvisoCobranza: form.avisoCobranza,
@@ -201,8 +208,8 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
                 className="form-input w-full"
                 name="primaComercial"
                 value={form.primaComercial}
-                onChange={handleChange}
-                placeholder="Ingresar prima comercial"
+                readOnly
+                placeholder="Prima comercial"
               />
             </div>
             <div>
@@ -214,9 +221,9 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
                 className="form-input w-full"
                 name="primaTotal"
                 value={form.primaTotal}
-                onChange={handleChange}
+                readOnly
                 required
-                placeholder="Ingresar el total del Aviso"
+                placeholder="Prima total"
               />
             </div>
 

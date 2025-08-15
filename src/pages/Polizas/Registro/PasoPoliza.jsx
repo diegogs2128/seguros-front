@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import ApiService from "../../../services/api";
 import AsyncSelect from "react-select/async";
 import { addMonths, addYears, format } from "date-fns";
+import Swal from "sweetalert2";
 
 export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
   const [companias, setCompanias] = useState([]);
@@ -204,7 +205,14 @@ export default function PasoPoliza({ clienteId, onNext, onBack, dataInicial }) {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!validate()) return;
+    if (!validate()) {
+      Swal.fire(
+        "Campos obligatorios",
+        "Por favor complete todos los campos requeridos",
+        "warning"
+      );
+      return;
+    }
     onNext({
       ...form,
       idCliente,
