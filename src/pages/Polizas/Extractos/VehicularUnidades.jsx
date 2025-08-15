@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import ApiService from "../../services/api";
+import ApiService from "../../../services/api";
 
 export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
