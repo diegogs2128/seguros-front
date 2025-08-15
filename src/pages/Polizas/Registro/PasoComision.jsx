@@ -3,6 +3,7 @@ import { TrashIcon, PlusCircleIcon } from "@heroicons/react/24/outline";
 import ApiService from "../../../services/api";
 import ModalSubComision from "../Registro/ComisionCompania";
 import CreatableSelect from "react-select/creatable";
+import Swal from "sweetalert2";
 
 export default function PasoComision({
   polizaData,
@@ -125,11 +126,11 @@ export default function PasoComision({
     e.preventDefault();
 
     if (!esComisionPrincipalValida || requiereSubcomisiones) {
-      setError(
-        !esComisionPrincipalValida
-          ? "La comisión debe ser mayor a 0."
-          : "Debe registrar al menos un agente con comisión válida."
-      );
+      const msg = !esComisionPrincipalValida
+        ? "La comisión debe ser mayor a 0."
+        : "Debe registrar al menos un agente con comisión válida.";
+      setError(msg);
+      Swal.fire("Campos obligatorios", msg, "warning");
       return;
     }
     setError("");

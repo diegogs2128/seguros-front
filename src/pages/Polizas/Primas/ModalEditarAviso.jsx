@@ -26,6 +26,21 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
       setMonedas([]);
     }
   };
+
+  useEffect(() => {
+    if (form.primaNeta && !isNaN(Number(form.primaNeta))) {
+      const primaNeta = Number(form.primaNeta);
+      const primaComercial = primaNeta * 1.03;
+      const primaTotal = primaNeta * 1.2154;
+      setForm((f) => ({
+        ...f,
+        primaComercial: primaComercial.toFixed(2),
+        primaTotal: primaTotal.toFixed(2),
+      }));
+    } else {
+      setForm((f) => ({ ...f, primaComercial: "", primaTotal: "" }));
+    }
+  }, [form.primaNeta]);
   const actualizarAviso = async (form) => {
     try {
       const data = {
@@ -213,9 +228,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               step="0.01"
               className="form-input w-full"
               value={form.primaComercial || ""}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, primaComercial: e.target.value }))
-              }
+              readOnly
             />
           </div>
           <div>
@@ -227,9 +240,7 @@ export default function ModalEditarAviso({ open, aviso, onClose, onSave }) {
               step="0.01"
               className="form-input w-full"
               value={form.primaTotal || ""}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, primaTotal: e.target.value }))
-              }
+              readOnly
             />
           </div>
           <div>

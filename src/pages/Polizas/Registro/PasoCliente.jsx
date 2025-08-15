@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../../../services/api";
 import { MagnifyingGlassIcon, UserIcon } from "@heroicons/react/24/outline";
+import Swal from "sweetalert2";
 
 export default function PasoCliente({ clienteSeleccionado, onNext }) {
   const [tiposDocumento, setTiposDocumento] = useState([]);
@@ -188,9 +189,16 @@ export default function PasoCliente({ clienteSeleccionado, onNext }) {
           className="bg-cyan-600 text-white px-8 py-2 rounded-lg font-semibold shadow-md hover:bg-cyan-700 transition"
           onClick={(e) => {
             e.preventDefault();
+            if (!cliente) {
+              Swal.fire(
+                "Campos obligatorios",
+                "Debe seleccionar un cliente",
+                "warning"
+              );
+              return;
+            }
             onNext(cliente);
           }}
-          disabled={!cliente}
         >
           Siguiente
         </button>
