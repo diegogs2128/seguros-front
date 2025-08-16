@@ -13,6 +13,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const [usos, setUso] = useState([]);
   const [clases, setClase] = useState([]);
   const [form, setForm] = useState({
+    id: null,
     placa: "",
     marca: "",
     modelo: "",
@@ -23,7 +24,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     idUso: "",
     valor: "",
     idBanco: "",
-    icCliente: "",
+    documento: "",
   });
   const [aseguradoOption, setAseguradoOption] = useState(null);
   const [page, setPage] = useState(1);
@@ -90,6 +91,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const openNew = () => {
     setEditingIndex(null);
     setForm({
+      id: null,
       placa: "",
       marca: "",
       modelo: "",
@@ -100,19 +102,39 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       idUso: "",
       valor: "",
       idBanco: "",
-      icCliente: "",
+      documento: "",
     });
     setAseguradoOption(null);
     setModalOpen(true);
   };
 
   const openEdit = (index) => {
+    const row = rows[index];
     setEditingIndex(index);
-    setForm(rows[index]);
-    setAseguradoOption({
-      value: rows[index].documento,
-      label: rows[index].documento,
+    setForm({
+      id: row.id,
+      placa: row.placa || "",
+      marca: row.marca || "",
+      modelo: row.modelo || "",
+      serie: row.numeroSerie || "",
+      motor: row.numeroMotor || "",
+      ano: row.ano || "",
+      idClase: row.idClase || "",
+      idUso: row.idUso || "",
+      valor: row.valor || "",
+      idBanco: row.idBanco || "",
+      documento: row.documento || "",
     });
+    setAseguradoOption(
+      row.documento
+        ? {
+            value: row.documento,
+            label: row.asegurado
+              ? `${row.asegurado} - ${row.documento}`
+              : row.documento,
+          }
+        : null
+    );
     setModalOpen(true);
   };
 
@@ -146,7 +168,6 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       idBanco: "Endosatario",
       documento: "N° de documento Asegurado",
     };
-    debugger;
     const missing = Object.entries(required)
       .filter(([k]) => !form[k])
       .map(([, v]) => v);
@@ -180,7 +201,6 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
           "success"
         );
       } else {
-        debugger;
         const data = {
           IdPoliza: Number(polizaId),
           Placa: form.placa,
@@ -366,7 +386,10 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
             <h2 className="text-xl font-bold mb-6 text-slate-800">
               {editingIndex !== null ? "Editar" : "Crear"} registro
             </h2>
-            <form className="grid grid-cols-1 gap-4" onSubmit={handleSubmit}>
+            <form
+              className="grid grid-cols-1 md:grid-cols-2 gap-4"
+              onSubmit={handleSubmit}
+            >
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">
                   Placa
@@ -522,7 +545,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   ))}
                 </select>
               </div>
-              <div>
+              <div className="md:col-span-2">
                 <label className="block text-xs font-medium text-slate-500 mb-1">
                   N° de documento Asegurado
                 </label>
@@ -543,7 +566,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   noOptionsMessage={() => "No hay clientes"}
                 />
               </div>
-              <div className="flex justify-end gap-3 mt-8">
+              <div className="flex justify-end gap-3 mt-8 md:col-span-2">
                 <button
                   type="button"
                   className="bg-gray-100 px-6 py-2 rounded hover:bg-gray-200"
