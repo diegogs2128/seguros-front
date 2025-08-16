@@ -8,6 +8,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const [rows, setRows] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
+  const [search, setSearch] = useState("");
   const [bancos, setBancos] = useState([]);
   const [usos, setUso] = useState([]);
   const [clases, setClase] = useState([]);
@@ -18,11 +19,11 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     serie: "",
     motor: "",
     ano: "",
-    clase: "",
-    uso: "",
+    idClase: "",
+    idUso: "",
     valor: "",
-    endosatario: "",
-    documento: "",
+    idBanco: "",
+    icCliente: "",
   });
   const [aseguradoOption, setAseguradoOption] = useState(null);
   const [page, setPage] = useState(1);
@@ -32,10 +33,11 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
 
   const loadData = async () => {
     try {
-      const response = await ApiService.get("/ExtractoVehiculoItem/Obtener", {
+      const response = await ApiService.get("/ExtractoVehiculoItem", {
         polizaId,
         page,
         pageSize,
+        search,
       });
       setRows(response.data || []);
       setTotal(response.total || 0);
@@ -69,7 +71,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
         search: inputValue,
       });
       const options = res.data.map((c) => ({
-        value: c.numeroDocumento,
+        value: c.clienteId,
         label: `${c.razonSocial} - ${c.numeroDocumento}`,
       }));
       callback(options);
@@ -94,10 +96,11 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       serie: "",
       motor: "",
       ano: "",
-      uso: "",
+      idClase: "",
+      idUso: "",
       valor: "",
-      endosatario: "",
-      documento: "",
+      idBanco: "",
+      icCliente: "",
     });
     setAseguradoOption(null);
     setModalOpen(true);
@@ -137,11 +140,13 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       serie: "N° Serie",
       motor: "N° Motor",
       ano: "Año",
-      uso: "Uso",
+      idUso: "Uso",
+      idClase: "Clase",
       valor: "Valor",
-      endosatario: "Endosatario",
+      idBanco: "Endosatario",
       documento: "N° de documento Asegurado",
     };
+    debugger;
     const missing = Object.entries(required)
       .filter(([k]) => !form[k])
       .map(([, v]) => v);
@@ -156,17 +161,18 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     try {
       if (editingIndex !== null) {
         await ApiService.put(`/ExtractoVehiculoItem/Editar/${form.id}`, {
-          IdPoliza: polizaId,
+          IdPoliza: Number(polizaId),
           Placa: form.placa,
           Marca: form.marca,
           Modelo: form.modelo,
           NumeroSerie: form.serie,
           NumeroMotor: form.motor,
-          Anio: form.ano,
-          Uso: form.uso,
-          Valor: form.valor,
-          Endosatario: form.endosatario,
-          DocumentoAsegurado: form.documento,
+          Anio: Number(form.ano),
+          Clase: Number(form.idClase),
+          Uso: Number(form.idUso),
+          Valor: Number(form.valor),
+          Endosatario: Number(form.idBanco),
+          DocumentoAsegurado: Number(aseguradoOption.value),
         });
         Swal.fire(
           "Actualizado",
@@ -175,19 +181,22 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
         );
       } else {
         debugger;
-        await ApiService.post("/ExtractoVehiculoItem/Crear", {
-          IdPoliza: polizaId,
+        const data = {
+          IdPoliza: Number(polizaId),
           Placa: form.placa,
           Marca: form.marca,
           Modelo: form.modelo,
           NumeroSerie: form.serie,
           NumeroMotor: form.motor,
-          Anio: form.ano,
-          Uso: form.uso,
-          Valor: form.valor,
-          Endosatario: form.endosatario,
-          DocumentoAsegurado: form.documento,
-        });
+          Anio: Number(form.ano),
+          Clase: Number(form.idClase),
+          Uso: Number(form.idUso),
+          Valor: Number(form.valor),
+          Endosatario: Number(form.idBanco),
+          DocumentoAsegurado: Number(aseguradoOption.value),
+        };
+
+        await ApiService.post("/ExtractoVehiculoItem/Crear", data);
         Swal.fire("Registrado", "Registro creado correctamente.", "success");
       }
       setModalOpen(false);
@@ -303,13 +312,13 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   <td className="px-4 py-2 text-sm">{row.placa}</td>
                   <td className="px-4 py-2 text-sm">{row.marca}</td>
                   <td className="px-4 py-2 text-sm">{row.modelo}</td>
-                  <td className="px-4 py-2 text-sm">{row.serie}</td>
-                  <td className="px-4 py-2 text-sm">{row.motor}</td>
+                  <td className="px-4 py-2 text-sm">{row.numeroSerie}</td>
+                  <td className="px-4 py-2 text-sm">{row.numeroMotor}</td>
                   <td className="px-4 py-2 text-sm">{row.ano}</td>
                   <td className="px-4 py-2 text-sm">{row.uso}</td>
                   <td className="px-4 py-2 text-sm">{row.valor}</td>
                   <td className="px-4 py-2 text-sm">{row.endosatario}</td>
-                  <td className="px-4 py-2 text-sm">{row.documento}</td>
+                  <td className="px-4 py-2 text-sm">{row.asegurado}</td>
                   <td className="px-4 py-2 text-sm space-x-2">
                     <button
                       className="text-blue-600 hover:underline"
@@ -452,7 +461,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 <label className="block text-sm font-medium mb-1">Clase</label>
                 <select
                   name="idClase"
-                  value={form.id}
+                  value={form.idClase}
                   onChange={handleChange}
                   className="form-select w-full"
                   required>
@@ -468,7 +477,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 <label className="block text-sm font-medium mb-1">Uso</label>
                 <select
                   name="idUso"
-                  value={form.id}
+                  value={form.idUso}
                   onChange={handleChange}
                   className="form-select w-full"
                   required>
@@ -501,7 +510,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 </label>
                 <select
                   name="idBanco"
-                  value={form.id}
+                  value={form.idBanco}
                   onChange={handleChange}
                   className="form-select w-full"
                   required>
