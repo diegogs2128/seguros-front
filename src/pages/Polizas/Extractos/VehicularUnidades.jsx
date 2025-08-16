@@ -231,9 +231,33 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    const confirm = await Swal.fire({
+      title: "¿Importar archivo?",
+      text: `Se importará el archivo ${file.name}`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Importar",
+      cancelButtonText: "Cancelar",
+    });
+
+    if (!confirm.isConfirmed) {
+      e.target.value = "";
+      return;
+    }
+
     const formData = new FormData();
     formData.append("IdPoliza", polizaId);
     formData.append("Archivo", file);
+
+    Swal.fire({
+      title: "Procesando...",
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
     try {
       await ApiService.post("/ExtractoVehiculoItem/ProcesarTrama", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -242,6 +266,8 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       loadData();
     } catch {
       Swal.fire("Error", "No se pudo importar el archivo.", "error");
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -266,13 +292,26 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       </div>
 
       <div className="mb-4 flex items-center gap-4">
-        <input type="file" accept=".xls,.xlsx" onChange={handleFileUpload} />
+        <input
+          id="excel-input"
+          type="file"
+          accept=".xls,.xlsx"
+          className="hidden"
+          onChange={handleFileUpload}
+        />
+        <label
+          htmlFor="excel-input"
+          className="btn bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+        >
+          Importar Excel
+        </label>
         {plantillaUrl && (
           <a
             href={plantillaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-blue-600 hover:underline">
+            className="text-sm text-blue-600 hover:underline"
+          >
             Descargar plantilla
           </a>
         )}
