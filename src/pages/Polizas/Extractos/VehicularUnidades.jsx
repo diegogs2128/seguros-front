@@ -19,12 +19,12 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     modelo: "",
     serie: "",
     motor: "",
-    ano: "",
+    anio: "",
     idClase: "",
     idUso: "",
     valor: "",
     idBanco: "",
-    documento: "",
+    idCliente: "",
   });
   const [aseguradoOption, setAseguradoOption] = useState(null);
   const [page, setPage] = useState(1);
@@ -47,19 +47,21 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       setTotal(0);
     }
   };
+
   async function cargarBancos() {
     const { data } = await ApiService.get("/Banco/Obtener");
-    setBancos(data);
+    setBancos(data || []);
   }
   async function cargarClase() {
     const { data } = await ApiService.get("/Clase/Obtener");
-    setClase(data);
+    setClase(data || []);
   }
   async function cargarUso() {
     const { data } = await ApiService.get("/Uso/Obtener");
-    setUso(data);
+    setUso(data || []);
   }
 
+  // Unificado: value = numeroDocumento para que matchee con el submit y openEdit
   const loadClientes = async (inputValue, callback) => {
     if (!inputValue || inputValue.length < 4) {
       callback([]);
@@ -71,8 +73,8 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
         pageSize: 10,
         search: inputValue,
       });
-      const options = res.data.map((c) => ({
-        value: c.clienteId,
+      const options = (res.data || []).map((c) => ({
+        value: String(c.clienteId), // <-- clave: usar numeroDocumento como value
         label: `${c.razonSocial} - ${c.numeroDocumento}`,
       }));
       callback(options);
@@ -86,7 +88,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
     cargarBancos();
     cargarClase();
     cargarUso();
-  }, [polizaId, page, pageSize]);
+  }, [polizaId, page, pageSize]); // eslint-disable-line
 
   const openNew = () => {
     setEditingIndex(null);
@@ -97,12 +99,12 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       modelo: "",
       serie: "",
       motor: "",
-      ano: "",
+      anio: "",
       idClase: "",
       idUso: "",
       valor: "",
       idBanco: "",
-      documento: "",
+      idCliente: "",
     });
     setAseguradoOption(null);
     setModalOpen(true);
@@ -111,6 +113,8 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const openEdit = (index) => {
     const row = rows[index];
     setEditingIndex(index);
+    debugger;
+
     setForm({
       id: row.id,
       placa: row.placa || "",
@@ -118,23 +122,25 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       modelo: row.modelo || "",
       serie: row.numeroSerie || "",
       motor: row.numeroMotor || "",
-      ano: row.ano || "",
-      idClase: row.idClase || "",
-      idUso: row.idUso || "",
-      valor: row.valor || "",
-      idBanco: row.idBanco || "",
-      documento: row.documento || "",
+      anio: row.anio != null ? String(row.anio) : "",
+      idClase: row.idClase != null ? String(row.idClase) : "",
+      idUso: row.idUso != null ? String(row.idUso) : "",
+      valor: row.valor != null ? String(row.valor) : "",
+      idBanco: row.idBanco != null ? String(row.idBanco) : "",
+      idCliente: row.idCliente != null ? String(row.idCliente) : "",
     });
+
     setAseguradoOption(
-      row.documento
+      row.idCliente
         ? {
-            value: row.documento,
+            value: String(row.idCliente),
             label: row.asegurado
-              ? `${row.asegurado} - ${row.documento}`
-              : row.documento,
+              ? `${row.asegurado} - ${row.idCliente}`
+              : String(row.idCliente),
           }
         : null
     );
+
     setModalOpen(true);
   };
 
@@ -160,14 +166,11 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       marca: "Marca",
       modelo: "Modelo",
       serie: "N° Serie",
-      motor: "N° Motor",
-      ano: "Año",
+      anio: "Año",
       idUso: "Uso",
       idClase: "Clase",
-      valor: "Valor",
-      idBanco: "Endosatario",
-      documento: "N° de documento Asegurado",
     };
+
     const missing = Object.entries(required)
       .filter(([k]) => !form[k])
       .map(([, v]) => v);
@@ -179,44 +182,35 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       );
       return;
     }
+    debugger;
     try {
+      const payload = {
+        IdPoliza: polizaId ? Number(polizaId) : null,
+        Placa: form.placa?.trim() || null,
+        Marca: form.marca?.trim() || null,
+        Modelo: form.modelo?.trim() || null,
+        NumeroSerie: form.serie?.trim() || null,
+        NumeroMotor: form.motor?.trim() || null,
+        Anio: form.anio ? Number(form.anio) : null,
+        Clase: form.idClase ? Number(form.idClase) : null,
+        Uso: form.idUso ? Number(form.idUso) : null,
+        Valor: form.valor ? Number(form.valor) : null,
+        Endosatario: form.idBanco ? Number(form.idBanco) : null,
+        DocumentoAsegurado: aseguradoOption?.value
+          ? Number(aseguradoOption.value)
+          : null,
+      };
+
       if (editingIndex !== null) {
-        await ApiService.put(`/ExtractoVehiculoItem/Editar/${form.id}`, {
-          IdPoliza: Number(polizaId),
-          Placa: form.placa,
-          Marca: form.marca,
-          Modelo: form.modelo,
-          NumeroSerie: form.serie,
-          NumeroMotor: form.motor,
-          Anio: Number(form.ano),
-          Clase: Number(form.idClase),
-          Uso: Number(form.idUso),
-          Valor: Number(form.valor),
-          Endosatario: Number(form.idBanco),
-          DocumentoAsegurado: Number(aseguradoOption.value),
-        });
+        payload.Id = form.id;
+        await ApiService.put("/ExtractoVehiculoItem/Editar", payload);
         Swal.fire(
           "Actualizado",
           "Registro actualizado correctamente.",
           "success"
         );
       } else {
-        const data = {
-          IdPoliza: Number(polizaId),
-          Placa: form.placa,
-          Marca: form.marca,
-          Modelo: form.modelo,
-          NumeroSerie: form.serie,
-          NumeroMotor: form.motor,
-          Anio: Number(form.ano),
-          Clase: Number(form.idClase),
-          Uso: Number(form.idUso),
-          Valor: Number(form.valor),
-          Endosatario: Number(form.idBanco),
-          DocumentoAsegurado: Number(aseguradoOption.value),
-        };
-
-        await ApiService.post("/ExtractoVehiculoItem/Crear", data);
+        await ApiService.post("/ExtractoVehiculoItem/Crear", payload);
         Swal.fire("Registrado", "Registro creado correctamente.", "success");
       }
       setModalOpen(false);
@@ -226,20 +220,22 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       Swal.fire("Error", "No se pudo guardar el registro.", "error");
     }
   };
+
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, value } = e.target; // value ya viene como string, ideal para los selects
     setForm((f) => ({ ...f, [name]: value }));
   };
+
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const formData = new FormData();
-    formData.append("file", file);
-    formData.append("polizaId", polizaId);
+    formData.append("IdPoliza", polizaId);
+    formData.append("Archivo", file);
     try {
-      await ApiService.post("/ExtractoVehiculoItem/Importar", formData, {
+      await ApiService.post("/ExtractoVehiculoItem/ProcesarTrama", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       Swal.fire("Importado", "Archivo importado correctamente.", "success");
@@ -268,6 +264,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
           </button>
         </div>
       </div>
+
       <div className="mb-4 flex items-center gap-4">
         <input type="file" accept=".xls,.xlsx" onChange={handleFileUpload} />
         {plantillaUrl && (
@@ -280,6 +277,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
           </a>
         )}
       </div>
+
       <div className="overflow-x-auto mb-4">
         <table className="min-w-full divide-y divide-gray-200">
           <thead>
@@ -309,6 +307,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 Valor
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
+                Clase
+              </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
                 Endosatario
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
@@ -334,9 +335,10 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   <td className="px-4 py-2 text-sm">{row.modelo}</td>
                   <td className="px-4 py-2 text-sm">{row.numeroSerie}</td>
                   <td className="px-4 py-2 text-sm">{row.numeroMotor}</td>
-                  <td className="px-4 py-2 text-sm">{row.ano}</td>
+                  <td className="px-4 py-2 text-sm">{row.anio}</td>
                   <td className="px-4 py-2 text-sm">{row.uso}</td>
                   <td className="px-4 py-2 text-sm">{row.valor}</td>
+                  <td className="px-4 py-2 text-sm">{row.clase}</td>
                   <td className="px-4 py-2 text-sm">{row.endosatario}</td>
                   <td className="px-4 py-2 text-sm">{row.asegurado}</td>
                   <td className="px-4 py-2 text-sm space-x-2">
@@ -357,6 +359,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
           </tbody>
         </table>
       </div>
+
       <div className="flex justify-end gap-2">
         <button
           className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-50"
@@ -386,10 +389,10 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
             <h2 className="text-xl font-bold mb-6 text-slate-800">
               {editingIndex !== null ? "Editar" : "Crear"} registro
             </h2>
+
             <form
               className="grid grid-cols-1 md:grid-cols-2 gap-4"
-              onSubmit={handleSubmit}
-            >
+              onSubmit={handleSubmit}>
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">
                   Placa
@@ -447,7 +450,6 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                     setForm((f) => ({ ...f, serie: e.target.value }))
                   }
                   placeholder="N° Serie"
-                  required
                 />
               </div>
               <div>
@@ -462,7 +464,6 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                     setForm((f) => ({ ...f, motor: e.target.value }))
                   }
                   placeholder="N° Motor"
-                  required
                 />
               </div>
               <div>
@@ -472,14 +473,14 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 <input
                   type="text"
                   className="form-input w-full"
-                  value={form.ano}
+                  value={form.anio}
                   onChange={(e) =>
-                    setForm((f) => ({ ...f, ano: e.target.value }))
+                    setForm((f) => ({ ...f, anio: e.target.value }))
                   }
                   placeholder="Año"
-                  required
                 />
               </div>
+
               <div>
                 <label className="block text-sm font-medium mb-1">Clase</label>
                 <select
@@ -490,12 +491,13 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   required>
                   <option value="">Seleccione...</option>
                   {clases.map((c) => (
-                    <option key={c.idClase} value={c.idClase}>
+                    <option key={c.idClase} value={String(c.idClase)}>
                       {c.nombre}
                     </option>
                   ))}
                 </select>
               </div>
+
               <div>
                 <label className="block text-sm font-medium mb-1">Uso</label>
                 <select
@@ -506,12 +508,13 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   required>
                   <option value="">Seleccione...</option>
                   {usos.map((c) => (
-                    <option key={c.idUso} value={c.idUso}>
+                    <option key={c.idUso} value={String(c.idUso)}>
                       {c.nombre}
                     </option>
                   ))}
                 </select>
               </div>
+
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">
                   Valor
@@ -524,9 +527,9 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                     setForm((f) => ({ ...f, valor: e.target.value }))
                   }
                   placeholder="Valor"
-                  required
                 />
               </div>
+
               <div>
                 <label className="block text-sm font-medium mb-1">
                   Endosatario
@@ -535,16 +538,16 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   name="idBanco"
                   value={form.idBanco}
                   onChange={handleChange}
-                  className="form-select w-full"
-                  required>
+                  className="form-select w-full">
                   <option value="">Seleccione...</option>
                   {bancos.map((c) => (
-                    <option key={c.idBanco} value={c.idBanco}>
+                    <option key={c.idBanco} value={String(c.idBanco)}>
                       {c.nombre}
                     </option>
                   ))}
                 </select>
               </div>
+
               <div className="md:col-span-2">
                 <label className="block text-xs font-medium text-slate-500 mb-1">
                   N° de documento Asegurado
@@ -558,7 +561,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                     setAseguradoOption(option);
                     setForm((f) => ({
                       ...f,
-                      documento: option ? option.value : "",
+                      idCliente: option ? String(option.value) : "",
                     }));
                   }}
                   isClearable
@@ -566,6 +569,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                   noOptionsMessage={() => "No hay clientes"}
                 />
               </div>
+
               <div className="flex justify-end gap-3 mt-8 md:col-span-2">
                 <button
                   type="button"
