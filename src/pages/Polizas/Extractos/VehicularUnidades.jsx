@@ -28,7 +28,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   });
   const [aseguradoOption, setAseguradoOption] = useState(null);
   const [page, setPage] = useState(1);
-  const [pageSize] = useState(5);
+  const [pageSize] = useState(12);
   const [total, setTotal] = useState(0);
   const navigate = useNavigate();
 
@@ -301,8 +301,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
         />
         <label
           htmlFor="excel-input"
-          className="btn bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-        >
+          className="btn bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
           Importar Excel
         </label>
         {plantillaUrl && (
@@ -310,8 +309,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
             href={plantillaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-blue-600 hover:underline"
-          >
+            className="text-sm text-blue-600 hover:underline">
             Descargar plantilla
           </a>
         )}
@@ -352,7 +350,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
                 Endosatario
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
-                N° de documento Asegurado
+                Asegurado
               </th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">
                 Acciones
@@ -589,7 +587,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
 
               <div className="md:col-span-2">
                 <label className="block text-xs font-medium text-slate-500 mb-1">
-                  N° de documento Asegurado
+                  Asegurado
                 </label>
                 <AsyncSelect
                   cacheOptions
