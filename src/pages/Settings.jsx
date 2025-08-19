@@ -87,6 +87,7 @@ function Settings() {
         </p>
       </div>
 
+
       <form onSubmit={handlePasswordChange} className="space-y-4">
         <h2 className="text-lg font-semibold">Cambiar contraseña</h2>
         <div>
@@ -145,6 +146,7 @@ function Settings() {
           Actualizar contraseña
         </button>
       </form>
+
     </div>
   );
 }
