@@ -69,17 +69,18 @@ export default function ModalNuevoCupon({
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-500 mb-1">
-              Importe
-            </label>
-            <input
-              type="number"
-              className="form-input w-full"
-              value={form.importe}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, importe: e.target.value }))
-              }
-            />
+          <label className="block text-xs font-medium text-slate-500 mb-1">
+            Importe
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            className="form-input w-full"
+            value={form.importe}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, importe: e.target.value }))
+            }
+          />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-500 mb-1">

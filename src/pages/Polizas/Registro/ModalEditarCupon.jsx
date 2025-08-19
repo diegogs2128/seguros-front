@@ -68,7 +68,6 @@ export default function ModalEditarCupon({ open, cupon, onClose, onSave }) {
                 className="form-input w-full"
                 value={form.importe}
                 onChange={handleChange}
-                min={0}
                 step="0.01"
               />
             </div>

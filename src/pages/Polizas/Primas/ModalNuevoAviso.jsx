@@ -110,7 +110,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
     const comision = e.target.value;
     const primaNeta = parseFloat(form.primaNeta || 0);
     const porcentajeComision =
-      primaNeta > 0
+      primaNeta !== 0
         ? ((parseFloat(comision || 0) * 100) / primaNeta).toFixed(2)
         : "";
     setForm((f) => ({

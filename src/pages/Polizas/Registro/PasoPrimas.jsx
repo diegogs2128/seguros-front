@@ -187,7 +187,6 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               <label className="text-sm font-medium mb-1">Prima Neta</label>
               <input
                 type="number"
-                min="0"
                 step="0.01"
                 className="form-input w-full"
                 name="primaNeta"
@@ -203,7 +202,6 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               </label>
               <input
                 type="number"
-                min="0"
                 step="0.01"
                 className="form-input w-full"
                 name="primaComercial"
@@ -221,7 +219,6 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               <label className="text-sm font-medium mb-1">Total</label>
               <input
                 type="number"
-                min="0"
                 step="0.01"
                 className="form-input w-full"
                 name="primaTotal"
@@ -241,7 +238,6 @@ export default function PasoPrimas({ polizaData = {}, onBack, onNext }) {
               <label className="text-sm font-medium mb-1">% Impuestos</label>
               <input
                 type="number"
-                min="0"
                 step="0.01"
                 className="form-input w-full"
                 name="porcentajeGastos"
