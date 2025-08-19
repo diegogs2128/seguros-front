@@ -35,6 +35,7 @@ import RenovarPoliza from "./pages/Polizas/Renovacion/RenovarPoliza";
 import ExtractoView from "./pages/Polizas/Extractos/ExtractoView";
 import Formatos from "./pages/Formatos/Formatos";
 import Versiones from "./pages/FormatoVersion/Versiones";
+import Settings from "./pages/Settings";
 
 function App() {
   const location = useLocation();
@@ -96,6 +97,7 @@ function App() {
           path="/formatos/:idFormato/versiones"
           element={<Versiones />}
         />
+        <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
     </Routes>
