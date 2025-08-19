@@ -42,7 +42,7 @@ export default function Clientes() {
         pageSize,
         search,
       });
-
+      console.log(response.data);
       setClientes(response.data);
       setTotal(response.total);
     } catch (err) {
@@ -94,8 +94,7 @@ export default function Clientes() {
         </div>
         <button
           className="flex items-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow transition"
-          onClick={() => setModalOpen(true)}
-        >
+          onClick={() => setModalOpen(true)}>
           <PlusIcon className="w-5 h-5 mr-2" />
           Nuevo cliente
         </button>
@@ -175,8 +174,7 @@ export default function Clientes() {
               clientes.map((cliente) => (
                 <tr
                   key={cliente.clienteId}
-                  className="hover:bg-slate-50 dark:hover:bg-gray-800"
-                >
+                  className="hover:bg-slate-50 dark:hover:bg-gray-800">
                   <td className="px-4 py-2">{cliente.numeroDocumento}</td>
                   <td className="px-4 py-2">{cliente.razonSocial}</td>
                   <td className="px-4 py-2">
@@ -198,8 +196,7 @@ export default function Clientes() {
                         cliente.activo
                           ? "bg-green-100 text-green-700"
                           : "bg-gray-200 text-gray-500"
-                      }`}
-                    >
+                      }`}>
                       {cliente.activo ? "Activo" : "Inactivo"}
                     </span>
                   </td>
@@ -210,8 +207,7 @@ export default function Clientes() {
                       onClick={() => {
                         setSelectedCliente(cliente);
                         setEditModalOpen(true);
-                      }}
-                    >
+                      }}>
                       <PencilSquareIcon className="w-5 h-5" />
                     </button>
                     <button
@@ -220,8 +216,7 @@ export default function Clientes() {
                       onClick={() => {
                         setDeleteModalOpen(true);
                         setClienteToDelete(cliente);
-                      }}
-                    >
+                      }}>
                       <TrashIcon className="w-5 h-5" />
                     </button>
                   </td>
@@ -234,8 +229,7 @@ export default function Clientes() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-          >
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50">
             Anterior
           </button>
           <span>
@@ -244,8 +238,7 @@ export default function Clientes() {
           <button
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-          >
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50">
             Siguiente
           </button>
         </div>
