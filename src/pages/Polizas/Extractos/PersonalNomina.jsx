@@ -17,12 +17,12 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
     fechaNacimiento: "",
   });
   const [page, setPage] = useState(1);
-  const [pageSize] = useState(5);
+  const [pageSize] = useState(10);
   const [total, setTotal] = useState(0);
   const navigate = useNavigate();
   const loadData = async () => {
     try {
-      const response = await ApiService.get("/PersonalNomina/Obtener", {
+      const response = await ApiService.get("/ExtractoPersonalItem", {
         polizaId,
         page,
         pageSize,
@@ -55,6 +55,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
   const openEdit = (index) => {
     const row = rows[index];
     setEditingIndex(index);
+    debugger;
     setForm({
       id: row.id,
       dni: row.dni || "",
@@ -62,7 +63,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       apellidoPaterno: row.apellidoPaterno || "",
       apellidoMaterno: row.apellidoMaterno || "",
       sueldo: row.sueldo != null ? String(row.sueldo) : "",
-      fechaNacimiento: row.fechaNacimiento || "",
+      fechaNacimiento: row.fechaNacimiento.substring(0, 10) || "",
     });
     setModalOpen(true);
   };
@@ -76,7 +77,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       cancelButtonText: "Cancelar",
     });
     if (res.isConfirmed) {
-      await ApiService.delete(`/PersonalNomina/Eliminar/${id}`);
+      await ApiService.delete(`/ExtractoPersonalItem/Eliminar/${id}`);
       await loadData();
       Swal.fire("Eliminado", "Registro eliminado correctamente.", "success");
     }
@@ -113,15 +114,17 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       FechaNacimiento: form.fechaNacimiento || null,
     };
     try {
+      debugger;
       if (editingIndex !== null) {
-        await ApiService.put(`/PersonalNomina/Editar/${form.id}`, payload);
+        payload.Id = form.id;
+        await ApiService.put("/ExtractoPersonalItem/Editar", payload);
         Swal.fire(
           "Actualizado",
           "Registro actualizado correctamente.",
           "success"
         );
       } else {
-        await ApiService.post("/PersonalNomina/Crear", payload);
+        await ApiService.post("/ExtractoPersonalItem/Crear", payload);
         Swal.fire("Registrado", "Registro creado correctamente.", "success");
       }
       setModalOpen(false);
@@ -158,8 +161,8 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
     }
 
     const formData = new FormData();
-    formData.append("file", file);
-    formData.append("polizaId", polizaId);
+    formData.append("Archivo", file);
+    formData.append("IdPoliza", polizaId);
 
     Swal.fire({
       title: "Procesando...",
@@ -170,7 +173,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
     });
 
     try {
-      await ApiService.post("/PersonalNomina/Importar", formData, {
+      await ApiService.post("/ExtractoPersonalItem/ProcesarTrama", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       Swal.fire("Importado", "Archivo importado correctamente.", "success");
@@ -187,13 +190,14 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-lg font-semibold">Personal Nómina</h1>
         <div className="flex items-center gap-4">
-          <button className="text-sm text-blue-600 hover:underline" onClick={openNew}>
+          <button
+            className="text-sm text-blue-600 hover:underline"
+            onClick={openNew}>
             Nuevo
           </button>
           <button
             className="text-sm text-blue-600 hover:underline"
-            onClick={() => navigate(`/documentos/PERSONAL_NOMINA/${polizaId}`)}
-          >
+            onClick={() => navigate(`/documentos/PERSONAL_NOMINA/${polizaId}`)}>
             Documentos
           </button>
         </div>
@@ -208,8 +212,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
         />
         <label
           htmlFor="excel-input"
-          className="btn bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-        >
+          className="btn bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">
           Importar Excel
         </label>
         {plantillaUrl && (
@@ -217,8 +220,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
             href={plantillaUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-blue-600 hover:underline"
-          >
+            className="text-sm text-blue-600 hover:underline">
             Descargar plantilla
           </a>
         )}
@@ -265,18 +267,18 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   <td className="px-4 py-2 text-sm">{row.apellidoPaterno}</td>
                   <td className="px-4 py-2 text-sm">{row.apellidoMaterno}</td>
                   <td className="px-4 py-2 text-sm">{row.sueldo}</td>
-                  <td className="px-4 py-2 text-sm">{row.fechaNacimiento}</td>
+                  <td className="px-4 py-2 text-sm">
+                    {row.fechaNacimiento.substring(0, 10)}
+                  </td>
                   <td className="px-4 py-2 text-sm space-x-2">
                     <button
                       className="text-blue-600 hover:underline"
-                      onClick={() => openEdit(idx)}
-                    >
+                      onClick={() => openEdit(idx)}>
                       Editar
                     </button>
                     <button
                       className="text-red-600 hover:underline"
-                      onClick={() => handleDelete(row.id)}
-                    >
+                      onClick={() => handleDelete(row.id)}>
                       Eliminar
                     </button>
                   </td>
@@ -290,8 +292,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
         <button
           className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-50"
           onClick={() => setPage((p) => Math.max(1, p - 1))}
-          disabled={page === 1}
-        >
+          disabled={page === 1}>
           Anterior
         </button>
         <span className="text-sm self-center">
@@ -300,8 +301,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
         <button
           className="px-3 py-1 text-sm bg-gray-100 rounded disabled:opacity-50"
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          disabled={page === totalPages}
-        >
+          disabled={page === totalPages}>
           Siguiente
         </button>
       </div>
@@ -311,8 +311,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-auto p-8 relative">
             <button
               className="absolute top-4 right-6 text-2xl text-gray-400 hover:text-gray-700"
-              onClick={() => setModalOpen(false)}
-            >
+              onClick={() => setModalOpen(false)}>
               ×
             </button>
             <h2 className="text-xl font-bold mb-6 text-slate-800">
@@ -380,7 +379,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   Sueldo
                 </label>
                 <input
-                  type="text"
+                  type="number"
                   name="sueldo"
                   className="form-input w-full"
                   value={form.sueldo}
@@ -394,7 +393,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                   Fecha de Nacimiento
                 </label>
                 <input
-                  type="text"
+                  type="date"
                   name="fechaNacimiento"
                   className="form-input w-full"
                   value={form.fechaNacimiento}
@@ -407,14 +406,12 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                 <button
                   type="button"
                   className="bg-gray-100 px-6 py-2 rounded hover:bg-gray-200"
-                  onClick={() => setModalOpen(false)}
-                >
+                  onClick={() => setModalOpen(false)}>
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700"
-                >
+                  className="bg-blue-600 text-white px-6 py-2 rounded font-semibold hover:bg-blue-700">
                   Guardar
                 </button>
               </div>
