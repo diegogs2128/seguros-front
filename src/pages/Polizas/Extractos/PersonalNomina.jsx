@@ -8,6 +8,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(null);
   const [form, setForm] = useState({
+    id: null,
     dni: "",
     nombre: "",
     apellidoPaterno: "",
@@ -40,6 +41,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
   const openNew = () => {
     setEditingIndex(null);
     setForm({
+      id: null,
       dni: "",
       nombre: "",
       apellidoPaterno: "",
@@ -51,8 +53,17 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
   };
 
   const openEdit = (index) => {
+    const row = rows[index];
     setEditingIndex(index);
-    setForm(rows[index]);
+    setForm({
+      id: row.id,
+      dni: row.dni || "",
+      nombre: row.nombre || "",
+      apellidoPaterno: row.apellidoPaterno || "",
+      apellidoMaterno: row.apellidoMaterno || "",
+      sueldo: row.sueldo != null ? String(row.sueldo) : "",
+      fechaNacimiento: row.fechaNacimiento || "",
+    });
     setModalOpen(true);
   };
 
@@ -93,13 +104,13 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       return;
     }
     const payload = {
-      IdPoliza: polizaId,
-      Dni: form.dni,
-      Nombre: form.nombre,
-      ApellidoPaterno: form.apellidoPaterno,
-      ApellidoMaterno: form.apellidoMaterno,
-      Sueldo: form.sueldo,
-      FechaNacimiento: form.fechaNacimiento,
+      IdPoliza: polizaId ? Number(polizaId) : null,
+      Dni: form.dni?.trim() || null,
+      Nombre: form.nombre?.trim() || null,
+      ApellidoPaterno: form.apellidoPaterno?.trim() || null,
+      ApellidoMaterno: form.apellidoMaterno?.trim() || null,
+      Sueldo: form.sueldo ? Number(form.sueldo) : null,
+      FechaNacimiento: form.fechaNacimiento || null,
     };
     try {
       if (editingIndex !== null) {
@@ -123,12 +134,41 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+  };
+
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    const confirm = await Swal.fire({
+      title: "¿Importar archivo?",
+      text: `Se importará el archivo ${file.name}`,
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Importar",
+      cancelButtonText: "Cancelar",
+    });
+
+    if (!confirm.isConfirmed) {
+      e.target.value = "";
+      return;
+    }
+
     const formData = new FormData();
     formData.append("file", file);
     formData.append("polizaId", polizaId);
+
+    Swal.fire({
+      title: "Procesando...",
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      },
+    });
+
     try {
       await ApiService.post("/PersonalNomina/Importar", formData, {
         headers: { "Content-Type": "multipart/form-data" },
@@ -137,6 +177,8 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       loadData();
     } catch {
       Swal.fire("Error", "No se pudo importar el archivo.", "error");
+    } finally {
+      e.target.value = "";
     }
   };
 
@@ -158,10 +200,18 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       </div>
       <div className="mb-4 flex items-center gap-4">
         <input
+          id="excel-input"
           type="file"
           accept=".xls,.xlsx"
+          className="hidden"
           onChange={handleFileUpload}
         />
+        <label
+          htmlFor="excel-input"
+          className="btn bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+        >
+          Importar Excel
+        </label>
         {plantillaUrl && (
           <a
             href={plantillaUrl}
@@ -275,9 +325,10 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                 </label>
                 <input
                   type="text"
+                  name="dni"
                   className="form-input w-full"
                   value={form.dni}
-                  onChange={(e) => setForm((f) => ({ ...f, dni: e.target.value }))}
+                  onChange={handleChange}
                   placeholder="DNI"
                   required
                 />
@@ -288,9 +339,10 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                 </label>
                 <input
                   type="text"
+                  name="nombre"
                   className="form-input w-full"
                   value={form.nombre}
-                  onChange={(e) => setForm((f) => ({ ...f, nombre: e.target.value }))}
+                  onChange={handleChange}
                   placeholder="Nombre"
                   required
                 />
@@ -301,11 +353,10 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                 </label>
                 <input
                   type="text"
+                  name="apellidoPaterno"
                   className="form-input w-full"
                   value={form.apellidoPaterno}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, apellidoPaterno: e.target.value }))
-                  }
+                  onChange={handleChange}
                   placeholder="Apellido Paterno"
                   required
                 />
@@ -316,11 +367,10 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                 </label>
                 <input
                   type="text"
+                  name="apellidoMaterno"
                   className="form-input w-full"
                   value={form.apellidoMaterno}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, apellidoMaterno: e.target.value }))
-                  }
+                  onChange={handleChange}
                   placeholder="Apellido Materno"
                   required
                 />
@@ -331,9 +381,10 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                 </label>
                 <input
                   type="text"
+                  name="sueldo"
                   className="form-input w-full"
                   value={form.sueldo}
-                  onChange={(e) => setForm((f) => ({ ...f, sueldo: e.target.value }))}
+                  onChange={handleChange}
                   placeholder="Sueldo"
                   required
                 />
@@ -344,11 +395,10 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
                 </label>
                 <input
                   type="text"
+                  name="fechaNacimiento"
                   className="form-input w-full"
                   value={form.fechaNacimiento}
-                  onChange={(e) =>
-                    setForm((f) => ({ ...f, fechaNacimiento: e.target.value }))
-                  }
+                  onChange={handleChange}
                   placeholder="Fecha de Nacimiento"
                   required
                 />
