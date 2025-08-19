@@ -55,7 +55,7 @@ function DropdownProfile({ align }) {
       >
         <img
           className="w-8 h-8 rounded-full"
-          src={UserAvatar}
+          src={user?.avatar || UserAvatar}
           width="32"
           height="32"
           alt="User"
