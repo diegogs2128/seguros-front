@@ -20,7 +20,6 @@ function formatoISO(date) {
 }
 
 export default function PasoCupones({ polizaData = {}, onBack, onNext }) {
-  debugger;
   const [cuponEditar, setCuponEditar] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const primaTotal = Number(polizaData.PolizaPrima?.PrimaTotal ?? 0);

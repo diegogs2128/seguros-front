@@ -25,7 +25,6 @@ export default function EditFormatoModal({ open, onClose, formato, onSave }) {
     setLoading(true);
     setError("");
     try {
-      debugger;
       await ApiService.put("/FormatoAdjunto/Editar", {
         idFormato: formato.idFormato,
         codigo,

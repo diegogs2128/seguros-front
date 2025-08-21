@@ -39,7 +39,7 @@ export default function Acciones() {
         pageSize,
         search,
       });
-      debugger;
+
       setAcciones(response.data);
       setTotal(response.total);
     } catch (err) {
@@ -49,7 +49,6 @@ export default function Acciones() {
   };
 
   const handleSaveEdit = async (accionData) => {
-    debugger;
     await ApiService.put("/Accion/Editar", {
       Id: accionData.id,
       Nombre: accionData.nombre,

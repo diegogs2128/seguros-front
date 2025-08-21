@@ -113,7 +113,6 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const openEdit = (index) => {
     const row = rows[index];
     setEditingIndex(index);
-    debugger;
 
     setForm({
       id: row.id,
@@ -182,7 +181,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
       );
       return;
     }
-    debugger;
+
     try {
       const payload = {
         IdPoliza: polizaId ? Number(polizaId) : null,

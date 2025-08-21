@@ -19,7 +19,6 @@ export default function EditRolModal({ open, ramo, onClose, onSave }) {
     e.preventDefault();
     setError("");
     try {
-      debugger;
       await onSave({
         id: ramo.id,
         nombre,

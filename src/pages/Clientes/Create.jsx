@@ -117,7 +117,6 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           numeroDocumento: form.numeroDocumento,
         });
         if (data) {
-          debugger;
           const nombre =
             data.full_name ||
             [data.first_name, data.first_last_name, data.second_last_name]
@@ -136,7 +135,6 @@ export default function CreateCliente({ open, onClose, onSaved }) {
           numeroDocumento: form.numeroDocumento,
         });
         if (data) {
-          debugger;
           const nombre = data.razon_social;
           // Buscar y asignar ubicación según los nombres recibidos en el servicio
           let departamentoId = "";

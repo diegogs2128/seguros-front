@@ -55,7 +55,7 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
   const openEdit = (index) => {
     const row = rows[index];
     setEditingIndex(index);
-    debugger;
+
     setForm({
       id: row.id,
       dni: row.dni || "",
@@ -114,7 +114,6 @@ export default function PersonalNomina({ polizaId, plantillaUrl }) {
       FechaNacimiento: form.fechaNacimiento || null,
     };
     try {
-      debugger;
       if (editingIndex !== null) {
         payload.Id = form.id;
         await ApiService.put("/ExtractoPersonalItem/Editar", payload);

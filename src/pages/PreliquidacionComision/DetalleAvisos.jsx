@@ -39,7 +39,7 @@ export default function DetalleAvisos() {
           "/PreliquidacionComision/ObtenerImportePorId",
           { id }
         );
-        debugger;
+
         setImportePreliquidacion(data || 0);
       } catch {
         setImportePreliquidacion(0);
@@ -168,8 +168,7 @@ export default function DetalleAvisos() {
           <button
             type="submit"
             className="flex items-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-            disabled={totalAvisos >= importePreliquidacion || importing}
-          >
+            disabled={totalAvisos >= importePreliquidacion || importing}>
             {importing ? (
               <>
                 <ArrowPathIcon className="w-5 h-5 mr-2 animate-spin" />

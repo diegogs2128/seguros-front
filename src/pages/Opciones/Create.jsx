@@ -20,7 +20,6 @@ export default function NuevaOpcionModal({ open, onClose, onSaved }) {
   useEffect(() => {
     const fetchOpciones = async () => {
       try {
-        debugger;
         const res = await ApiService.get("/Opcion/ObtenerPadres");
         setOpciones(res.data || []);
       } catch {

@@ -62,7 +62,6 @@ export default function Permisos() {
     if (!permisoToDelete) return;
     setDeleteLoading(true);
     try {
-      debugger;
       await ApiService.delete(`/Permiso/Eliminar/${permisoToDelete.idPermiso}`);
       setDeleteModalOpen(false);
       setPermisoToDelete(null);
