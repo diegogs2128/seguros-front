@@ -28,6 +28,7 @@ import RepartoGeneralComision from "./pages/RepartoGeneralComisiones/RepartoGene
 import PolizaList from "./pages/Polizas/Polizas/PolizaList";
 import DetallePrimas from "./pages/Polizas/Primas/DetallePrimas";
 import DetalleCupones from "./pages/Polizas/Primas/DetalleCupones";
+import Cupones from "./pages/Polizas/Primas/Cupones";
 import Documentos from "./pages/Documentos/Documentos";
 import PreliquidacionComision from "./pages/PreliquidacionComision/PreliquidacionComision";
 import DetalleAvisos from "./pages/PreliquidacionComision/DetalleAvisos";
@@ -81,6 +82,7 @@ function App() {
         <Route path="/polizas/:id/primas" element={<DetallePrimas />} />
         <Route path="/polizas/:id/extractos" element={<ExtractoView />} />
         <Route path="/polizas/:id/renovacion" element={<RenovarPoliza />} />
+        <Route path="/cupones" element={<Cupones />} />
         <Route path="/cupones/:idAviso" element={<DetalleCupones />} />
         <Route
           path="/documentos/:modulo/:referenciaId"
