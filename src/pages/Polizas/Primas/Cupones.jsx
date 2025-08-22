@@ -30,11 +30,15 @@ export default function Cupones() {
   const loadCupones = async () => {
     setLoading(true);
     try {
-      const { data, total } = await ApiService.get("/PolizaPrimaCuota", {
-        page,
-        pageSize,
-        search,
-      });
+      const { data, total } = await ApiService.get(
+        "/PolizaPrimaCuota/ObtenerPrimasCuotas",
+        {
+          page,
+          pageSize,
+          search,
+        }
+      );
+      debugger;
       setCupones(data ?? []);
       setTotal(total ?? 0);
     } catch {
@@ -106,6 +110,7 @@ export default function Cupones() {
         <table className="min-w-full text-sm">
           <thead className="bg-slate-100">
             <tr>
+              <th className="px-4 py-3">PÓLIZA</th>
               <th className="px-4 py-3">NRO CUPÓN</th>
               <th className="px-4 py-3">IMPORTE</th>
               <th className="px-4 py-3">MONEDA</th>
@@ -133,8 +138,8 @@ export default function Cupones() {
               cupones.map((c) => (
                 <tr
                   key={c.idPolizaPrimaCuota}
-                  className="hover:bg-slate-50 transition border-b border-slate-100"
-                >
+                  className="hover:bg-slate-50 transition border-b border-slate-100">
+                  <td className="px-4 py-3">{c.nroPoliza}</td>
                   <td className="px-4 py-3">{c.numeroCupon}</td>
                   <td className="px-4 py-3">{c.importe}</td>
                   <td className="px-4 py-3">{c.moneda}</td>
@@ -163,24 +168,23 @@ export default function Cupones() {
                         title="Adjuntar docs"
                         onClick={() =>
                           navigate(`/documentos/cupon/${c.idPolizaPrimaCuota}`)
-                        }
-                      >
+                        }>
                         <PaperClipIcon className="w-5 h-5" />
                       </button>
                       <button
                         type="button"
                         className="p-1 rounded hover:bg-slate-200 text-emerald-600"
                         title="Editar"
-                        onClick={() => handleEditarCupon(c.idPolizaPrimaCuota)}
-                      >
+                        onClick={() => handleEditarCupon(c.idPolizaPrimaCuota)}>
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
                       <button
                         type="button"
                         className="p-1 rounded hover:bg-slate-200 text-red-600"
                         title="Eliminar"
-                        onClick={() => handleEliminarCupon(c.idPolizaPrimaCuota)}
-                      >
+                        onClick={() =>
+                          handleEliminarCupon(c.idPolizaPrimaCuota)
+                        }>
                         <TrashIcon className="w-5 h-5" />
                       </button>
                     </div>
@@ -196,8 +200,7 @@ export default function Cupones() {
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-        >
+          className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50">
           Anterior
         </button>
         <span>
@@ -206,8 +209,7 @@ export default function Cupones() {
         <button
           onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           disabled={page === totalPages}
-          className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
-        >
+          className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50">
           Siguiente
         </button>
       </div>
@@ -221,4 +223,3 @@ export default function Cupones() {
     </div>
   );
 }
-

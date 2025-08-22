@@ -82,7 +82,7 @@ function App() {
         <Route path="/polizas/:id/primas" element={<DetallePrimas />} />
         <Route path="/polizas/:id/extractos" element={<ExtractoView />} />
         <Route path="/polizas/:id/renovacion" element={<RenovarPoliza />} />
-        <Route path="/cupones" element={<Cupones />} />
+        <Route path="/cupones/lista" element={<Cupones />} />
         <Route path="/cupones/:idAviso" element={<DetalleCupones />} />
         <Route
           path="/documentos/:modulo/:referenciaId"
@@ -95,10 +95,7 @@ function App() {
         />
         <Route path="/preliquidacion/:id/avisos" element={<DetalleAvisos />} />
         <Route path="/formatos" element={<Formatos />} />
-        <Route
-          path="/formatos/:idFormato/versiones"
-          element={<Versiones />}
-        />
+        <Route path="/formatos/:idFormato/versiones" element={<Versiones />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
