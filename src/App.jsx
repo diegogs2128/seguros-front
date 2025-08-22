@@ -37,6 +37,7 @@ import ExtractoView from "./pages/Polizas/Extractos/ExtractoView";
 import Formatos from "./pages/Formatos/Formatos";
 import Versiones from "./pages/FormatoVersion/Versiones";
 import Settings from "./pages/Settings";
+import Avisos from "./pages/Avisos/Avisos";
 
 function App() {
   const location = useLocation();
@@ -94,6 +95,7 @@ function App() {
           element={<PreliquidacionComision />}
         />
         <Route path="/preliquidacion/:id/avisos" element={<DetalleAvisos />} />
+        <Route path="/avisos/lista" element={<Avisos />} />
         <Route path="/formatos" element={<Formatos />} />
         <Route path="/formatos/:idFormato/versiones" element={<Versiones />} />
         <Route path="/settings" element={<Settings />} />
