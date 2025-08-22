@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { PaperClipIcon, PencilSquareIcon, EyeIcon } from "@heroicons/react/24/outline";
+import {
+  PaperClipIcon,
+  PencilSquareIcon,
+  EyeIcon,
+} from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 import { useNavigate } from "react-router-dom";
 import ModalEditarAviso from "../Polizas/Primas/ModalEditarAviso";
@@ -18,11 +22,15 @@ export default function Avisos() {
   const loadAvisos = async () => {
     setLoading(true);
     try {
-      const { data, total: totalItems } = await ApiService.get("/PolizaPrima", {
-        page,
-        pageSize,
-        search,
-      });
+      const { data, total: totalItems } = await ApiService.get(
+        "/PolizaPrima/ObtenerPrimasLista",
+        {
+          page,
+          pageSize,
+          search,
+        }
+      );
+      debugger;
       setAvisos(data || []);
       setTotal(totalItems || 0);
     } catch {
@@ -64,6 +72,9 @@ export default function Avisos() {
         <table className="min-w-full text-sm">
           <thead className="bg-slate-100">
             <tr>
+              <th className="px-4 py-3 text-left font-semibold text-slate-600">
+                PÓLIZA
+              </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
                 AVISO COBRO
               </th>
@@ -113,8 +124,8 @@ export default function Avisos() {
               avisos.map((a) => (
                 <tr
                   key={a.idPolizaPrima}
-                  className="hover:bg-slate-50 transition border-b border-slate-100"
-                >
+                  className="hover:bg-slate-50 transition border-b border-slate-100">
+                  <td className="px-4 py-3">{a.nroPoliza}</td>
                   <td className="px-4 py-3">{a.avisoCobranza}</td>
                   <td className="px-4 py-3">{a.tipo}</td>
                   <td className="px-4 py-3">{a.motivo}</td>
@@ -122,7 +133,9 @@ export default function Avisos() {
                   <td className="px-4 py-3">{a.primaTotal}</td>
                   <td className="px-4 py-3">{a.moneda}</td>
                   <td className="px-4 py-3">{a.formaPago}</td>
-                  <td className="px-4 py-3">{a.inicioVigencia?.split("T")[0]}</td>
+                  <td className="px-4 py-3">
+                    {a.inicioVigencia?.split("T")[0]}
+                  </td>
                   <td className="px-4 py-3">{a.finVigencia?.split("T")[0]}</td>
                   <td className="px-4 py-3">
                     <div className="flex gap-2">
@@ -131,22 +144,19 @@ export default function Avisos() {
                         title="Adjuntar documentos"
                         onClick={() =>
                           navigate(`/documentos/avisos/${a.idPolizaPrima}`)
-                        }
-                      >
+                        }>
                         <PaperClipIcon className="w-5 h-5" />
                       </button>
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-emerald-600"
                         title="Editar aviso"
-                        onClick={() => handleEditar(a.idPolizaPrima)}
-                      >
+                        onClick={() => handleEditar(a.idPolizaPrima)}>
                         <PencilSquareIcon className="w-5 h-5" />
                       </button>
                       <button
                         className="p-1 rounded hover:bg-slate-200 text-slate-600"
                         title="Ver cupones"
-                        onClick={() => handleVerCupones(a.idPolizaPrima)}
-                      >
+                        onClick={() => handleVerCupones(a.idPolizaPrima)}>
                         <EyeIcon className="w-5 h-5" />
                       </button>
                     </div>
@@ -161,8 +171,7 @@ export default function Avisos() {
         <button
           className="px-2 py-1 bg-gray-100 rounded disabled:opacity-60"
           onClick={() => setPage(page - 1)}
-          disabled={page === 1}
-        >
+          disabled={page === 1}>
           {"<"}
         </button>
         <span className="mx-2 text-sm">
@@ -171,8 +180,7 @@ export default function Avisos() {
         <button
           className="px-2 py-1 bg-gray-100 rounded disabled:opacity-60"
           onClick={() => setPage(page + 1)}
-          disabled={page * pageSize >= total}
-        >
+          disabled={page * pageSize >= total}>
           {">"}
         </button>
       </div>
