@@ -38,6 +38,7 @@ import Formatos from "./pages/Formatos/Formatos";
 import Versiones from "./pages/FormatoVersion/Versiones";
 import Settings from "./pages/Settings";
 import Avisos from "./pages/Avisos/Avisos";
+import SoatMasivo from "./pages/Soat/SoatMasivo";
 
 function App() {
   const location = useLocation();
@@ -90,6 +91,7 @@ function App() {
           element={<Documentos />}
         />
         <Route path="/poliza/lista" element={<PolizaList />} />
+        <Route path="/soat/masivo" element={<SoatMasivo />} />
         <Route
           path="/preliquidacion/lista"
           element={<PreliquidacionComision />}
