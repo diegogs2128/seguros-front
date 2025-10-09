@@ -33,6 +33,7 @@ export default function VehicularUnidades({ polizaId, plantillaUrl }) {
   const navigate = useNavigate();
 
   const loadData = async () => {
+    debugger;
     try {
       const response = await ApiService.get("/ExtractoVehiculoItem", {
         polizaId,

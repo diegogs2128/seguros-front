@@ -11,9 +11,9 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
     placa: "",
     marca: "",
     modelo: "",
-    serie: "",
-    motor: "",
-    ano: "",
+    numeroSerie: "",
+    numeroMotor: "",
+    anio: "",
     uso: "",
     valor: "",
     endosatario: "",
@@ -25,7 +25,7 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
   const navigate = useNavigate();
   const loadData = async () => {
     try {
-      const response = await ApiService.get("/SoatPlacas/Obtener", {
+      const response = await ApiService.get("/ExtractoVehiculoItem", {
         polizaId,
         page,
         pageSize,
@@ -48,9 +48,9 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
       placa: "",
       marca: "",
       modelo: "",
-      serie: "",
-      motor: "",
-      ano: "",
+      numeroSerie: "",
+      numeroMotor: "",
+      anio: "",
       uso: "",
       valor: "",
       endosatario: "",
@@ -74,7 +74,7 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
       cancelButtonText: "Cancelar",
     });
     if (res.isConfirmed) {
-      await ApiService.delete(`/SoatPlacas/Eliminar/${id}`);
+      await ApiService.delete(`/ExtractoVehiculoItem/Eliminar/${id}`);
       await loadData();
       Swal.fire("Eliminado", "Registro eliminado correctamente.", "success");
     }
@@ -86,9 +86,9 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
       placa: "Placa",
       marca: "Marca",
       modelo: "Modelo",
-      serie: "N° Serie",
-      motor: "N° Motor",
-      ano: "Año",
+      numeroSerie: "N° Serie",
+      numeroMotor: "N° Motor",
+      anio: "Año",
       uso: "Uso",
       valor: "Valor",
       endosatario: "Endosatario",
@@ -110,9 +110,9 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
       Placa: form.placa,
       Marca: form.marca,
       Modelo: form.modelo,
-      NumeroSerie: form.serie,
-      NumeroMotor: form.motor,
-      Anio: form.ano,
+      NumeroSerie: form.numeroSerie,
+      NumeroMotor: form.numeroMotor,
+      Anio: form.anio,
       Uso: form.uso,
       Valor: form.valor,
       Endosatario: form.endosatario,
@@ -120,14 +120,14 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
     };
     try {
       if (editingIndex !== null) {
-        await ApiService.put(`/SoatPlacas/Editar/${form.id}`, payload);
+        await ApiService.put(`/ExtractoVehiculoItem/Editar/${form.id}`, payload);
         Swal.fire(
           "Actualizado",
           "Registro actualizado correctamente.",
           "success"
         );
       } else {
-        await ApiService.post("/SoatPlacas/Crear", payload);
+        await ApiService.post("/ExtractoVehiculoItem/Crear", payload);
         Swal.fire("Registrado", "Registro creado correctamente.", "success");
       }
       setModalOpen(false);
@@ -147,7 +147,7 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
     formData.append("file", file);
     formData.append("polizaId", polizaId);
     try {
-      await ApiService.post("/SoatPlacas/Importar", formData, {
+      await ApiService.post("/ExtractoVehiculoItem/ProcesarTrama", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
       Swal.fire("Importado", "Archivo importado correctamente.", "success");
@@ -242,9 +242,9 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
                   <td className="px-4 py-2 text-sm">{row.placa}</td>
                   <td className="px-4 py-2 text-sm">{row.marca}</td>
                   <td className="px-4 py-2 text-sm">{row.modelo}</td>
-                  <td className="px-4 py-2 text-sm">{row.serie}</td>
-                  <td className="px-4 py-2 text-sm">{row.motor}</td>
-                  <td className="px-4 py-2 text-sm">{row.ano}</td>
+                  <td className="px-4 py-2 text-sm">{row.numeroSerie}</td>
+                  <td className="px-4 py-2 text-sm">{row.numeroMotor}</td>
+                  <td className="px-4 py-2 text-sm">{row.anio}</td>
                   <td className="px-4 py-2 text-sm">{row.uso}</td>
                   <td className="px-4 py-2 text-sm">{row.valor}</td>
                   <td className="px-4 py-2 text-sm">{row.endosatario}</td>
@@ -348,8 +348,8 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
                 <input
                   type="text"
                   className="form-input w-full"
-                  value={form.serie}
-                  onChange={(e) => setForm((f) => ({ ...f, serie: e.target.value }))}
+                  value={form.numeroSerie}
+                  onChange={(e) => setForm((f) => ({ ...f, numeroSerie: e.target.value }))}
                   placeholder="N° Serie"
                   required
                 />
@@ -361,8 +361,8 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
                 <input
                   type="text"
                   className="form-input w-full"
-                  value={form.motor}
-                  onChange={(e) => setForm((f) => ({ ...f, motor: e.target.value }))}
+                  value={form.numeroMotor}
+                  onChange={(e) => setForm((f) => ({ ...f, numeroMotor: e.target.value }))}
                   placeholder="N° Motor"
                   required
                 />
@@ -374,8 +374,8 @@ export default function SoatPlacas({ polizaId, plantillaUrl }) {
                 <input
                   type="text"
                   className="form-input w-full"
-                  value={form.ano}
-                  onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
+                  value={form.anio}
+                  onChange={(e) => setForm((f) => ({ ...f, anio: e.target.value }))}
                   placeholder="Año"
                   required
                 />

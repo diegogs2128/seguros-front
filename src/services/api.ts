@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { AxiosRequestConfig } from "axios";
 
 const API_BASE_URL = "http://localhost:5078/api";
 //const API_BASE_URL = "https://api.megacorredores.pe/api";
@@ -34,16 +34,17 @@ api.interceptors.response.use(
 );
 
 const ApiService = {
-  get: (url, params = {}, config = {}) =>
+  get: (url: string, params: object = {}, config: AxiosRequestConfig = {}) =>
     api.get(url, { params, ...config }).then((res) => res.data),
 
-  post: (url, data = {}, config = {}) =>
+  post: (url: string, data: object = {}, config: AxiosRequestConfig = {}) =>
     api.post(url, data, config).then((res) => res.data),
 
-  put: (url, data = {}, config = {}) =>
+  put: (url: string, data: object = {}, config: AxiosRequestConfig = {}) =>
     api.put(url, data, config).then((res) => res.data),
 
-  delete: (url, config = {}) => api.delete(url, config).then((res) => res.data),
+  delete: (url: string, config: AxiosRequestConfig = {}) =>
+    api.delete(url, config).then((res) => res.data),
 };
 
 export default ApiService;

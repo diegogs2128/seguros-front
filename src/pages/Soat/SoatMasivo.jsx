@@ -1,8 +1,20 @@
 import React, { useEffect, useState } from "react";
 import ApiService from "../../services/api";
 import Swal from "sweetalert2";
+import {
+  CurrencyDollarIcon,
+  DocumentTextIcon,
+  FolderIcon,
+  ExclamationTriangleIcon,
+  EyeIcon,
+  PencilSquareIcon,
+  TrashIcon,
+  ArrowPathIcon,
+} from "@heroicons/react/24/outline";
+import { useNavigate } from "react-router-dom";
 
 export default function SoatMasivo() {
+  const navigate = useNavigate();
   const [soats, setSoats] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -18,6 +30,7 @@ export default function SoatMasivo() {
         pageSize,
         search,
       });
+      debugger;
       setSoats(data);
       setTotal(totalItems);
     } catch {
@@ -30,7 +43,10 @@ export default function SoatMasivo() {
   useEffect(() => {
     loadSoats();
   }, [page, search]);
-
+  
+  const handlePrimas = (poliza) => {
+    navigate(`/polizas/${poliza.id}/primas`);
+  };
   const handleFileUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -59,17 +75,49 @@ export default function SoatMasivo() {
         Swal.showLoading();
       },
     });
-
+    
     try {
-      await ApiService.post("/Soat/Importar", formData, {
+      const result = await ApiService.post("/Soat/Importar", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      Swal.fire("Importado", "Archivo importado correctamente.", "success");
+      debugger;
+      if(result.status ==200){
+        Swal.fire("Importado", result.data, "success");
+      }else{
+          Swal.fire("Importado",  result.data, "error");
+      }      
       loadSoats();
     } catch {
       Swal.fire("Error", "No se pudo importar el archivo.", "error");
     } finally {
       e.target.value = "";
+    }
+  };
+  const handleEliminarPoliza = async (idPoliza) => {
+    const result = await Swal.fire({
+      title: "¿Eliminar Soat?",
+      text: "Esta acción no se puede deshacer.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33",
+      cancelButtonColor: "#3085d6",
+      confirmButtonText: "Sí, eliminar",
+      cancelButtonText: "Cancelar",
+    });
+
+    if (result.isConfirmed) {
+      try {
+        await ApiService.delete(`/Poliza/Eliminar/${idPoliza}`);
+
+        await loadPolizas();
+        Swal.fire(
+          "Eliminado",
+          "La poliza ha sido eliminado correctamente.",
+          "success"
+        );
+      } catch (error) {
+        Swal.fire("Error", error.response.data.message, "error");
+      }
     }
   };
 
@@ -113,7 +161,6 @@ export default function SoatMasivo() {
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Ramo</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Inicio Vigencia</th>
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Fin Vigencia</th>
-              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500">Estado</th>
             </tr>
           </thead>
           <tbody>
@@ -139,7 +186,49 @@ export default function SoatMasivo() {
                   <td className="px-4 py-2">{s.ramoNombre}</td>
                   <td className="px-4 py-2">{s.fechaInicioVigencia?.substring(0, 10)}</td>
                   <td className="px-4 py-2">{s.fechaFinVigencia?.substring(0, 10)}</td>
-                  <td className="px-4 py-2">{s.estado}</td>
+                  <td className="px-4 py-2">
+                    <div className="flex">
+                      {/* Comisiones */}
+                      <button
+                        className="relative group p-1 text-emerald-600 hover:bg-emerald-50 rounded"
+                        onClick={() => handlePrimas(s)}>
+                        <CurrencyDollarIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap">
+                          Primas
+                        </span>
+                      </button>
+                      {/* Extractos */}
+                      <button
+                        className="relative group p-1 text-amber-600 hover:bg-amber-50 rounded"
+                        onClick={() => navigate(`/polizas/${s.id}/extractos`)}>
+                        <DocumentTextIcon className="w-5 h-5" />
+                        <span
+                          className="absolute left-1/2 -translate-x-1/2 -top-8
+                      bg-black text-white text-xs rounded px-2 py-1
+                      opacity-0 group-hover:opacity-100 pointer-events-none
+                      transition-all duration-200 z-10 whitespace-nowrap">
+                          Extractos
+                        </span>
+                      </button>
+                      {/* Eliminar */}
+                                            <button
+                                              className="relative group p-1 text-red-600 hover:bg-red-50 rounded"
+                                              onClick={() => handleEliminarPoliza(s.id)}>
+                                              <TrashIcon className="w-5 h-5" />
+                                              <span
+                                                className="absolute left-1/2 -translate-x-1/2 -top-8
+                                            bg-black text-white text-xs rounded px-2 py-1
+                                            opacity-0 group-hover:opacity-100 pointer-events-none
+                                            transition-all duration-200 z-10 whitespace-nowrap">
+                                                Eliminar
+                                              </span>
+                                            </button>          
+                    </div>
+                  </td>
                 </tr>
               ))
             )}
