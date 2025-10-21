@@ -39,6 +39,14 @@ import Versiones from "./pages/FormatoVersion/Versiones";
 import Settings from "./pages/Settings";
 import Avisos from "./pages/Avisos/Avisos";
 import SoatMasivo from "./pages/Soat/SoatMasivo";
+import Siniestros from "./pages/Siniestros/Siniestros";
+import SiniestroDetalle from "./pages/Siniestros/Detalle";
+import EstadosCatalogo from "./pages/Siniestros/subresources/Estados";
+import TiposCatalogo from "./pages/Siniestros/subresources/Tipos";
+import CausasCatalogo from "./pages/Siniestros/subresources/Causas";
+import TiposDeducibleCatalogo from "./pages/Siniestros/subresources/TiposDeducible";
+import TiposProveedorCatalogo from "./pages/Siniestros/subresources/TiposProveedor";
+import TiposNotificacionCatalogo from "./pages/Siniestros/subresources/TiposNotificacion";
 
 function App() {
   const location = useLocation();
@@ -98,6 +106,32 @@ function App() {
         />
         <Route path="/preliquidacion/:id/avisos" element={<DetalleAvisos />} />
         <Route path="/avisos/lista" element={<Avisos />} />
+        <Route path="/siniestros/lista" element={<Siniestros />} />
+        <Route path="/siniestros/:id" element={<SiniestroDetalle />} />
+        <Route
+          path="/siniestros/catalogos/estados"
+          element={<EstadosCatalogo />}
+        />
+        <Route
+          path="/siniestros/catalogos/tipos"
+          element={<TiposCatalogo />}
+        />
+        <Route
+          path="/siniestros/catalogos/causas"
+          element={<CausasCatalogo />}
+        />
+        <Route
+          path="/siniestros/catalogos/tipos-deducible"
+          element={<TiposDeducibleCatalogo />}
+        />
+        <Route
+          path="/siniestros/catalogos/tipos-proveedor"
+          element={<TiposProveedorCatalogo />}
+        />
+        <Route
+          path="/siniestros/catalogos/tipos-notificacion"
+          element={<TiposNotificacionCatalogo />}
+        />
         <Route path="/formatos" element={<Formatos />} />
         <Route path="/formatos/:idFormato/versiones" element={<Versiones />} />
         <Route path="/settings" element={<Settings />} />
