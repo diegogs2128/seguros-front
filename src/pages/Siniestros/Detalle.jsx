@@ -42,7 +42,6 @@ const TABS = [
 ];
 
 const TAB_KEYS = new Set(TABS.map((tab) => tab.key));
-
 export default function SiniestroDetalle() {
   const { id, tab: tabParam } = useParams();
   const navigate = useNavigate();
@@ -80,7 +79,6 @@ export default function SiniestroDetalle() {
   useEffect(() => {
     cargarCatalogos();
   }, []);
-
   useEffect(() => {
     const normalizedTab =
       tabParam && TAB_KEYS.has(tabParam) ? tabParam : "resumen";
@@ -91,7 +89,6 @@ export default function SiniestroDetalle() {
       navigate(`/siniestros/${id}`, { replace: true });
     }
   }, [tabParam, id, navigate]);
-
   const cargarCatalogos = async () => {
     setCatalogLoading(true);
     try {
