@@ -102,6 +102,7 @@ function App() {
         <Route path="/avisos/lista" element={<Avisos />} />
         <Route path="/siniestros/lista" element={<Siniestros />} />
         <Route path="/siniestros/:id" element={<SiniestroDetalle />} />
+        <Route path="/siniestros/:id/:tab" element={<SiniestroDetalle />} />
         <Route path="/formatos" element={<Formatos />} />
         <Route path="/formatos/:idFormato/versiones" element={<Versiones />} />
         <Route path="/settings" element={<Settings />} />

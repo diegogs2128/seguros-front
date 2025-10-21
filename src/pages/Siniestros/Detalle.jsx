@@ -41,8 +41,9 @@ const TABS = [
   { key: "notificaciones", label: "Notificaciones" },
 ];
 
+const TAB_KEYS = new Set(TABS.map((tab) => tab.key));
 export default function SiniestroDetalle() {
-  const { id } = useParams();
+  const { id, tab: tabParam } = useParams();
   const navigate = useNavigate();
 
   const [siniestro, setSiniestro] = useState(null);
@@ -55,7 +56,9 @@ export default function SiniestroDetalle() {
     monedas: [],
   });
   const [catalogLoading, setCatalogLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("resumen");
+  const [activeTab, setActiveTab] = useState(() =>
+    tabParam && TAB_KEYS.has(tabParam) ? tabParam : "resumen"
+  );
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -76,7 +79,16 @@ export default function SiniestroDetalle() {
   useEffect(() => {
     cargarCatalogos();
   }, []);
-
+  useEffect(() => {
+    const normalizedTab =
+      tabParam && TAB_KEYS.has(tabParam) ? tabParam : "resumen";
+    setActiveTab((current) =>
+      current === normalizedTab ? current : normalizedTab
+    );
+    if (tabParam && !TAB_KEYS.has(tabParam)) {
+      navigate(`/siniestros/${id}`, { replace: true });
+    }
+  }, [tabParam, id, navigate]);
   const cargarCatalogos = async () => {
     setCatalogLoading(true);
     try {
@@ -243,6 +255,17 @@ export default function SiniestroDetalle() {
     );
   };
 
+  const handleTabChange = (key) => {
+    if (!TAB_KEYS.has(key)) {
+      return;
+    }
+    setActiveTab(key);
+    if (!id) return;
+    const basePath = `/siniestros/${id}`;
+    const targetPath = key === "resumen" ? basePath : `${basePath}/${key}`;
+    navigate(targetPath);
+  };
+
   const renderTabContent = () => {
     if (!siniestroId) {
       return <div className="text-sm text-slate-500">Seleccione un siniestro válido.</div>;
@@ -340,7 +363,7 @@ export default function SiniestroDetalle() {
                         ? "bg-blue-600 text-white"
                         : "text-slate-600 hover:bg-slate-100"
                     }`}
-                    onClick={() => setActiveTab(tab.key)}
+                    onClick={() => handleTabChange(tab.key)}
                   >
                     {tab.label}
                   </button>
