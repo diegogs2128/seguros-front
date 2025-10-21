@@ -48,6 +48,7 @@ import TiposDeducibleCatalogo from "./pages/Siniestros/subresources/TiposDeducib
 import TiposProveedorCatalogo from "./pages/Siniestros/subresources/TiposProveedor";
 import TiposNotificacionCatalogo from "./pages/Siniestros/subresources/TiposNotificacion";
 
+
 function App() {
   const location = useLocation();
 

@@ -217,7 +217,6 @@ export default function SiniestroDetalle() {
       </div>
     );
   };
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6">
