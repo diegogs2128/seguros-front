@@ -16,34 +16,9 @@ import {
   formatDateTime,
   resolveLabel,
 } from "./utils";
-import EventosTab from "./subresources/EventosTab";
-import TareasTab from "./subresources/TareasTab";
-import AfectadosTab from "./subresources/AfectadosTab";
-import CoberturasTab from "./subresources/CoberturasTab";
-import ReservasTab from "./subresources/ReservasTab";
-import PagosTab from "./subresources/PagosTab";
-import RecuperosTab from "./subresources/RecuperosTab";
-import TercerosTab from "./subresources/TercerosTab";
-import ProveedoresTab from "./subresources/ProveedoresTab";
-import NotificacionesTab from "./subresources/NotificacionesTab";
 
-const TABS = [
-  { key: "resumen", label: "Resumen" },
-  { key: "eventos", label: "Eventos" },
-  { key: "tareas", label: "Tareas" },
-  { key: "afectados", label: "Afectados" },
-  { key: "coberturas", label: "Coberturas" },
-  { key: "reservas", label: "Reservas" },
-  { key: "pagos", label: "Pagos" },
-  { key: "recuperos", label: "Recuperos" },
-  { key: "terceros", label: "Terceros" },
-  { key: "proveedores", label: "Proveedores" },
-  { key: "notificaciones", label: "Notificaciones" },
-];
-
-const TAB_KEYS = new Set(TABS.map((tab) => tab.key));
 export default function SiniestroDetalle() {
-  const { id, tab: tabParam } = useParams();
+  const { id } = useParams();
   const navigate = useNavigate();
 
   const [siniestro, setSiniestro] = useState(null);
@@ -56,9 +31,6 @@ export default function SiniestroDetalle() {
     monedas: [],
   });
   const [catalogLoading, setCatalogLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState(() =>
-    tabParam && TAB_KEYS.has(tabParam) ? tabParam : "resumen"
-  );
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -79,16 +51,7 @@ export default function SiniestroDetalle() {
   useEffect(() => {
     cargarCatalogos();
   }, []);
-  useEffect(() => {
-    const normalizedTab =
-      tabParam && TAB_KEYS.has(tabParam) ? tabParam : "resumen";
-    setActiveTab((current) =>
-      current === normalizedTab ? current : normalizedTab
-    );
-    if (tabParam && !TAB_KEYS.has(tabParam)) {
-      navigate(`/siniestros/${id}`, { replace: true });
-    }
-  }, [tabParam, id, navigate]);
+
   const cargarCatalogos = async () => {
     setCatalogLoading(true);
     try {
@@ -254,57 +217,6 @@ export default function SiniestroDetalle() {
       </div>
     );
   };
-
-  const handleTabChange = (key) => {
-    if (!TAB_KEYS.has(key)) {
-      return;
-    }
-    setActiveTab(key);
-    if (!id) return;
-    const basePath = `/siniestros/${id}`;
-    const targetPath = key === "resumen" ? basePath : `${basePath}/${key}`;
-    navigate(targetPath);
-  };
-
-  const renderTabContent = () => {
-    if (!siniestroId) {
-      return <div className="text-sm text-slate-500">Seleccione un siniestro válido.</div>;
-    }
-
-    switch (activeTab) {
-      case "eventos":
-        return (
-          <EventosTab
-            siniestroId={siniestroId}
-            estados={catalogos.estados}
-            onUpdated={fetchSiniestro}
-          />
-        );
-      case "tareas":
-        return <TareasTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "afectados":
-        return <AfectadosTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "coberturas":
-        return <CoberturasTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "reservas":
-        return <ReservasTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "pagos":
-        return <PagosTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "recuperos":
-        return <RecuperosTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "terceros":
-        return <TercerosTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "proveedores":
-        return <ProveedoresTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />;
-      case "notificaciones":
-        return (
-          <NotificacionesTab siniestroId={siniestroId} onUpdated={fetchSiniestro} />
-        );
-      default:
-        return renderResumen();
-    }
-  };
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 bg-white dark:bg-gray-900 rounded-2xl shadow-lg p-6">
@@ -353,24 +265,17 @@ export default function SiniestroDetalle() {
           <div className="text-sm text-red-600">{error}</div>
         ) : (
           <div className="space-y-6">
-            <div className="overflow-x-auto">
-              <div className="flex gap-2 border-b border-slate-200 pb-2">
-                {TABS.map((tab) => (
-                  <button
-                    key={tab.key}
-                    className={`px-3 py-2 text-sm font-medium rounded-lg transition ${
-                      activeTab === tab.key
-                        ? "bg-blue-600 text-white"
-                        : "text-slate-600 hover:bg-slate-100"
-                    }`}
-                    onClick={() => handleTabChange(tab.key)}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+            <div className="rounded-xl border border-slate-200 p-4">
+              <h2 className="text-lg font-semibold text-slate-700 mb-4">
+                Información general
+              </h2>
+              {renderResumen()}
             </div>
-            <div>{renderTabContent()}</div>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 text-amber-700 px-4 py-3 text-sm">
+              La gestión de eventos, tareas, coberturas y demás elementos
+              relacionados ahora se realiza desde los catálogos de
+              configuración del módulo de siniestros.
+            </div>
           </div>
         )}
       </div>
