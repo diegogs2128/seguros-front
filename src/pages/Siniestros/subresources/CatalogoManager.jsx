@@ -108,7 +108,7 @@ export default function CatalogoManager({
     );
     if (!confirmed) return;
     try {
-      await ApiService.delete(`/SiniestroCatalogo/${resource}/${id}`);
+      await ApiService.delete(`/SiniestroCatalogo/${resource}/Eliminar/${id}`);
       fetchItems();
     } catch (error) {
       console.error(`No se pudo eliminar ${title.toLowerCase()}`, error);
@@ -132,12 +132,12 @@ export default function CatalogoManager({
         const id = resolveId(editing);
         if (id === undefined) throw new Error("Identificador no disponible");
         await ApiService.put(
-          `/SiniestroCatalogo/${resource}/${id}`,
+          `/SiniestroCatalogo/${resource}/Editar/`,
           toUpdatePayload(form, id)
         );
       } else {
         await ApiService.post(
-          `/SiniestroCatalogo/${resource}`,
+          `/SiniestroCatalogo/${resource}/Crear`,
           toCreatePayload(form)
         );
       }

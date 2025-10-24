@@ -107,14 +107,13 @@ export default function SoatMasivo() {
 
     if (result.isConfirmed) {
       try {
-        await ApiService.delete(`/Poliza/Eliminar/${idPoliza}`);
-
-        await loadPolizas();
+        await ApiService.delete(`/Poliza/Eliminar/${idPoliza}`);        
         Swal.fire(
           "Eliminado",
           "La poliza ha sido eliminado correctamente.",
           "success"
         );
+        await loadSoats();
       } catch (error) {
         Swal.fire("Error", error.response.data.message, "error");
       }

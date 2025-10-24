@@ -40,7 +40,7 @@ export default function TiposNotificacionCatalogo() {
     <CatalogoManager
       title="Tipos de notificación judicial"
       description="Mantén actualizada la lista de notificaciones judiciales disponibles para un siniestro."
-      resource="TiposNotificacionJudicial"
+      resource="TiposNotificacion"
       initialForm={initialForm}
       mapItemToForm={mapItemToForm}
       toCreatePayload={toCreatePayload}

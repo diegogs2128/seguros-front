@@ -108,7 +108,7 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
 
     setLoading(true);
     try {
-      await ApiService.post("/Siniestro", {
+      await ApiService.post("/Siniestro/Crear", {
         PolizaId: Number(form.polizaId),
         NumeroCompania: form.numeroCompania || null,
         NumeroBroker: form.numeroBroker || null,
