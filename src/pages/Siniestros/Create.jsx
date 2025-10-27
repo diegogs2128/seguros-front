@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import AsyncSelect from "react-select/async";
 import ApiService from "../../services/api";
 import {
   extractItems,
@@ -11,11 +10,11 @@ import {
 } from "./utils";
 
 const buildInitialForm = () => {
+  const today = new Date().toISOString().slice(0, 10);
   return {
     polizaId: "",
-    companiaId: "",
+    numeroCompania: "",
     numeroBroker: "",
-    clienteId: "",
     siniestroTipoId: "",
     causaSiniestroId: "",
     siniestroEstadoId: "",
@@ -34,7 +33,8 @@ const buildInitialForm = () => {
     ajustadorExterno: false,
     prioridad: "",
     flagPosibleFraude: false,
-    placa: "",
+    fechaRegistro: today,
+    fechaActualizacion: "",
   };
 };
 
@@ -46,34 +46,22 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
     causas: [],
     deducibles: [],
     monedas: [],
-    companias: [],
   });
   const [catalogLoading, setCatalogLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [polizaSeleccionada, setPolizaSeleccionada] = useState(null);
-  const [aseguradoSeleccionado, setAseguradoSeleccionado] = useState(null);
 
   useEffect(() => {
     if (!open) return;
     setForm(buildInitialForm());
     setError("");
-    setPolizaSeleccionada(null);
-    setAseguradoSeleccionado(null);
     cargarCatalogos();
   }, [open]);
 
   const cargarCatalogos = async () => {
     setCatalogLoading(true);
     try {
-      const [
-        resEstados,
-        resTipos,
-        resCausas,
-        resDeducibles,
-        resMonedas,
-        resCompanias,
-      ] =
+      const [resEstados, resTipos, resCausas, resDeducibles, resMonedas] =
         await Promise.all([
           ApiService.get("/SiniestroCatalogo/Estados", { pageSize: 200 }),
           ApiService.get("/SiniestroCatalogo/Tipos", { pageSize: 200 }),
@@ -82,48 +70,17 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
             pageSize: 200,
           }),
           ApiService.get("/Moneda/Obtener"),
-          ApiService.get("/Compania/Obtener"),
         ]);
-      const companiasItems = extractItems(resCompanias);
-      const companias = companiasItems
-        .map((item) => {
-          const id =
-            item?.id ??
-            item?.companiaId ??
-            item?.CompaniaId ??
-            item?.idCompania ??
-            item?.IdCompania;
-          if (id === undefined || id === null) return null;
-          const nombre =
-            item?.razonSocial ??
-            item?.RazonSocial ??
-            item?.companiaNombre ??
-            item?.CompaniaNombre ??
-            item?.nombre ??
-            item?.Nombre ??
-            `ID ${id}`;
-          return { id, nombre };
-        })
-        .filter(Boolean);
-
       setCatalogos({
         estados: normalizeCatalog(extractItems(resEstados)),
         tipos: normalizeCatalog(extractItems(resTipos)),
         causas: normalizeCatalog(extractItems(resCausas)),
         deducibles: normalizeCatalog(extractItems(resDeducibles)),
         monedas: normalizeCatalog(extractItems(resMonedas)),
-        companias,
       });
     } catch (err) {
       console.error("Error cargando catálogos", err);
-      setCatalogos({
-        estados: [],
-        tipos: [],
-        causas: [],
-        deducibles: [],
-        monedas: [],
-        companias: [],
-      });
+      setCatalogos({ estados: [], tipos: [], causas: [], deducibles: [], monedas: [] });
     }
     setCatalogLoading(false);
   };
@@ -140,13 +97,7 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
     e.preventDefault();
     setError("");
 
-    if (
-      !form.polizaId ||
-      !form.siniestroTipoId ||
-      !form.siniestroEstadoId ||
-      !form.companiaId ||
-      !form.clienteId
-    ) {
+    if (!form.polizaId || !form.siniestroTipoId || !form.siniestroEstadoId) {
       setError("Complete los campos obligatorios marcados con *");
       return;
     }
@@ -159,9 +110,8 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
     try {
       await ApiService.post("/Siniestro/Crear", {
         PolizaId: Number(form.polizaId),
+        NumeroCompania: form.numeroCompania || null,
         NumeroBroker: form.numeroBroker || null,
-        CompaniaId: toNumberOrNull(form.companiaId),
-        ClienteId: toNumberOrNull(form.clienteId),
         SiniestroTipoId: Number(form.siniestroTipoId),
         CausaSiniestroId: toNumberOrNull(form.causaSiniestroId),
         SiniestroEstadoId: Number(form.siniestroEstadoId),
@@ -180,7 +130,9 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
         AjustadorExterno: Boolean(form.ajustadorExterno),
         Prioridad: form.prioridad || null,
         FlagPosibleFraude: Boolean(form.flagPosibleFraude),
-        Placa: form.placa?.trim() || null,
+        FechaRegistro:
+          toDateTimeValue(form.fechaRegistro) ?? new Date().toISOString(),
+        FechaActualizacion: toDateTimeValue(form.fechaActualizacion),
       });
       onSaved();
       onClose();
@@ -211,109 +163,31 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium mb-1">Póliza *</label>
-              <AsyncSelect
-                cacheOptions
-                defaultOptions={false}
-                loadOptions={async (inputValue, callback) => {
-                  if (!inputValue || inputValue.length < 3) {
-                    callback([]);
-                    return;
-                  }
-                  try {
-                    const res = await ApiService.get("/Poliza/Buscar", {
-                      numero: inputValue,
-                    });
-                    const options = (res.data || []).map((p) => ({
-                      value: String(p.id ?? p.PolizaId ?? ""),
-                      label: p.numero ?? p.Numero ?? "",
-                    }));
-                    callback(options);
-                  } catch {
-                    callback([]);
-                  }
-                }}
-                value={polizaSeleccionada}
-                onChange={(option) => {
-                  setPolizaSeleccionada(option);
-                  setForm((prev) => ({
-                    ...prev,
-                    polizaId: option ? option.value : "",
-                  }));
-                }}
-                isClearable
-                placeholder="Buscar póliza..."
-                noOptionsMessage={() => "No hay pólizas"}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Asegurado *</label>
-              <AsyncSelect
-                cacheOptions
-                defaultOptions={false}
-                loadOptions={async (inputValue, callback) => {
-                  if (!inputValue || inputValue.length < 4) {
-                    callback([]);
-                    return;
-                  }
-                  try {
-                    const res = await ApiService.get("/Cliente", {
-                      page: 1,
-                      pageSize: 10,
-                      search: inputValue,
-                    });
-                    const data = res?.data ?? [];
-                    const items = Array.isArray(data?.items) ? data.items : data;
-                    const options = (items || []).map((cliente) => ({
-                      value: String(
-                        cliente?.clienteId ?? cliente?.ClienteId ?? cliente?.id ?? cliente?.Id ?? ""
-                      ),
-                      label: `${
-                        cliente?.razonSocial ?? cliente?.RazonSocial ?? cliente?.nombre ?? cliente?.Nombre ?? "Sin nombre"
-                      } - ${cliente?.numeroDocumento ?? cliente?.NumeroDocumento ?? "Sin documento"}`,
-                    }));
-                    callback(options);
-                  } catch {
-                    callback([]);
-                  }
-                }}
-                value={aseguradoSeleccionado}
-                onChange={(option) => {
-                  setAseguradoSeleccionado(option);
-                  setForm((prev) => ({
-                    ...prev,
-                    clienteId: option ? option.value : "",
-                  }));
-                }}
-                isClearable
-                placeholder="Buscar asegurado..."
-                noOptionsMessage={() => "No hay clientes"}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Compañía *</label>
-              <select
-                name="companiaId"
-                value={form.companiaId}
-                onChange={(event) => {
-                  const { value } = event.target;
-                  setForm((prev) => ({
-                    ...prev,
-                    companiaId: value,
-                  }));
-                }}
-                className="form-select w-full"
+              <label className="block text-sm font-medium mb-1">
+                Póliza ID *
+              </label>
+              <input
+                type="number"
+                name="polizaId"
+                value={form.polizaId}
+                onChange={handleChange}
+                className="form-input w-full"
+                placeholder="Ingrese el ID de la póliza"
                 required
-              >
-                <option value="">
-                  {catalogLoading ? "Cargando..." : "Seleccione"}
-                </option>
-                {catalogos.companias.map((compania) => (
-                  <option key={compania.id} value={compania.id}>
-                    {compania.nombre}
-                  </option>
-                ))}
-              </select>
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Número compañía
+              </label>
+              <input
+                type="text"
+                name="numeroCompania"
+                value={form.numeroCompania}
+                onChange={handleChange}
+                className="form-input w-full"
+                placeholder="Referencia de la compañía"
+              />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -326,17 +200,6 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
                 onChange={handleChange}
                 className="form-input w-full"
                 placeholder="Referencia interna"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Placa de la unidad</label>
-              <input
-                type="text"
-                name="placa"
-                value={form.placa}
-                onChange={handleChange}
-                className="form-input w-full"
-                placeholder="Placa vinculada al siniestro"
               />
             </div>
             <div>
@@ -553,6 +416,31 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
                 <option value="Media">Media</option>
                 <option value="Alta">Alta</option>
               </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Fecha registro *
+              </label>
+              <input
+                type="date"
+                name="fechaRegistro"
+                value={form.fechaRegistro}
+                onChange={handleChange}
+                className="form-input w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">
+                Fecha actualización
+              </label>
+              <input
+                type="date"
+                name="fechaActualizacion"
+                value={form.fechaActualizacion}
+                onChange={handleChange}
+                className="form-input w-full"
+              />
             </div>
           </div>
 
