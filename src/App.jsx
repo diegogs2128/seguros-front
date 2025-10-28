@@ -39,6 +39,8 @@ import Versiones from "./pages/FormatoVersion/Versiones";
 import Settings from "./pages/Settings";
 import Avisos from "./pages/Avisos/Avisos";
 import SoatMasivo from "./pages/Soat/SoatMasivo";
+import Alcoholemias from "./pages/Siniestros/Alcoholemias/Alcoholemias";
+import Causales from "./pages/Siniestros/Causales/Causales";
 
 
 function App() {
@@ -93,6 +95,8 @@ function App() {
         />
         <Route path="/poliza/lista" element={<PolizaList />} />
         <Route path="/soat/masivo" element={<SoatMasivo />} />
+        <Route path="/siniestro/alcoholemias" element={<Alcoholemias />} />
+        <Route path="/siniestro/causales" element={<Causales />} />
         <Route
           path="/preliquidacion/lista"
           element={<PreliquidacionComision />}
