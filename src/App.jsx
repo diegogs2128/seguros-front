@@ -43,6 +43,7 @@ import Alcoholemias from "./pages/Siniestros/Alcoholemias/Alcoholemias";
 import Causales from "./pages/Siniestros/Causales/Causales";
 import Comisarias from "./pages/Siniestros/Comisarias/Comisarias";
 import SituacionesEvento from "./pages/Siniestros/SituacionesEvento/SituacionesEvento";
+import EstadosSiniestro from "./pages/Siniestros/Estados/Estados";
 
 
 function App() {
@@ -104,6 +105,7 @@ function App() {
           path="/siniestro/situaciones-evento"
           element={<SituacionesEvento />}
         />
+        <Route path="/siniestro/estados" element={<EstadosSiniestro />} />
         <Route
           path="/preliquidacion/lista"
           element={<PreliquidacionComision />}
