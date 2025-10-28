@@ -44,6 +44,7 @@ import Causales from "./pages/Siniestros/Causales/Causales";
 import Comisarias from "./pages/Siniestros/Comisarias/Comisarias";
 import SituacionesEvento from "./pages/Siniestros/SituacionesEvento/SituacionesEvento";
 import EstadosSiniestro from "./pages/Siniestros/Estados/Estados";
+import RolesPersonaSiniestro from "./pages/Siniestros/RolesPersona/RolesPersona";
 
 
 function App() {
@@ -106,6 +107,10 @@ function App() {
           element={<SituacionesEvento />}
         />
         <Route path="/siniestro/estados" element={<EstadosSiniestro />} />
+        <Route
+          path="/siniestro/roles-persona"
+          element={<RolesPersonaSiniestro />}
+        />
         <Route
           path="/preliquidacion/lista"
           element={<PreliquidacionComision />}
