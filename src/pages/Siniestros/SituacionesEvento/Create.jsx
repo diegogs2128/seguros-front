@@ -22,7 +22,7 @@ export default function CreateSituacionEventoModal({ open, onClose, onSaved }) {
     setLoading(true);
     setError("");
     try {
-      await ApiService.post("/SiniestroSituacionEvento/Crear", {
+      await ApiService.post("/SiniestroSituacion/Crear", {
         nombre: nombre.trim(),
       });
       resetForm();

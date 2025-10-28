@@ -38,7 +38,7 @@ export default function SituacionesEvento() {
     setLoading(true);
     setError("");
     try {
-      const response = await ApiService.get("/SiniestroSituacionEvento", {
+      const response = await ApiService.get("/SiniestroSituacion", {
         page,
         pageSize,
         search,
@@ -70,7 +70,7 @@ export default function SituacionesEvento() {
     setDeleteLoading(true);
     try {
       await ApiService.delete(
-        `/SiniestroSituacionEvento/Eliminar/${selected.situacionEventoId}`
+        `/SiniestroSituacion/Eliminar/${selected.situacionEventoId}`
       );
       setDeleteModalOpen(false);
       setSelected(null);

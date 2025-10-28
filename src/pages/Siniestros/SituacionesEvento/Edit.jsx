@@ -32,7 +32,7 @@ export default function EditSituacionEventoModal({
     setLoading(true);
     setError("");
     try {
-      await ApiService.put("/SiniestroSituacionEvento/Editar", {
+      await ApiService.put("/SiniestroSituacion/Editar", {
         situacionEventoId: situacion.situacionEventoId,
         nombre: nombre.trim(),
         activo,
