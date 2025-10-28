@@ -202,7 +202,7 @@ export default function Comisarias() {
                   <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">
                     {item.nombre}
                   </td>
-                  <td className="px-4 py-3">{item.distritoNombre || "-"}</td>
+                  <td className="px-4 py-3">{item.distrito || "-"}</td>
                   <td className="px-4 py-3">{item.direccion || "-"}</td>
                   <td className="px-4 py-3">{item.telefono || "-"}</td>
                   <td className="px-4 py-3">
