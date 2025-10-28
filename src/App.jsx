@@ -39,14 +39,7 @@ import Versiones from "./pages/FormatoVersion/Versiones";
 import Settings from "./pages/Settings";
 import Avisos from "./pages/Avisos/Avisos";
 import SoatMasivo from "./pages/Soat/SoatMasivo";
-import Siniestros from "./pages/Siniestros/Siniestros";
-import SiniestroDetalle from "./pages/Siniestros/Detalle";
-import CausasCatalogo from "./pages/Siniestros/subresources/Causas";
-import EstadosCatalogo from "./pages/Siniestros/subresources/Estados";
-import TiposCatalogo from "./pages/Siniestros/subresources/Tipos";
-import TiposDeducibleCatalogo from "./pages/Siniestros/subresources/TiposDeducible";
-import TiposNotificacionCatalogo from "./pages/Siniestros/subresources/TiposNotificacion";
-import TiposProveedorCatalogo from "./pages/Siniestros/subresources/TiposProveedor";
+
 
 function App() {
   const location = useLocation();
@@ -106,19 +99,6 @@ function App() {
         />
         <Route path="/preliquidacion/:id/avisos" element={<DetalleAvisos />} />
         <Route path="/avisos/lista" element={<Avisos />} />
-
-
-        <Route path="/siniestros/causas" element={<CausasCatalogo />} />
-        <Route path="/siniestros/estado" element={<EstadosCatalogo />} />
-        <Route path="/siniestros/tipos" element={<TiposCatalogo />} />
-        <Route path="/siniestros/tiposdeducible" element={<TiposDeducibleCatalogo />} />
-        <Route path="/siniestros/tiposnotificacion" element={<TiposNotificacionCatalogo />} />
-        <Route path="/siniestros/tiposproveedor" element={<TiposProveedorCatalogo />} />
-
-
-        <Route path="/siniestros/lista" element={<Siniestros />} />
-        <Route path="/siniestros/:id" element={<SiniestroDetalle />} />
-        <Route path="/siniestros/:id/:tab" element={<SiniestroDetalle />} />
         <Route path="/formatos" element={<Formatos />} />
         <Route path="/formatos/:idFormato/versiones" element={<Versiones />} />
         <Route path="/settings" element={<Settings />} />
