@@ -41,6 +41,7 @@ import Avisos from "./pages/Avisos/Avisos";
 import SoatMasivo from "./pages/Soat/SoatMasivo";
 import Alcoholemias from "./pages/Siniestros/Alcoholemias/Alcoholemias";
 import Causales from "./pages/Siniestros/Causales/Causales";
+import Comisarias from "./pages/Siniestros/Comisarias/Comisarias";
 
 
 function App() {
@@ -97,6 +98,7 @@ function App() {
         <Route path="/soat/masivo" element={<SoatMasivo />} />
         <Route path="/siniestro/alcoholemias" element={<Alcoholemias />} />
         <Route path="/siniestro/causales" element={<Causales />} />
+        <Route path="/siniestro/comisarias" element={<Comisarias />} />
         <Route
           path="/preliquidacion/lista"
           element={<PreliquidacionComision />}
