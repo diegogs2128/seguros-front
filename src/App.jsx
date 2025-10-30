@@ -36,6 +36,7 @@ import RenovarPoliza from "./pages/Polizas/Renovacion/RenovarPoliza";
 import ExtractoView from "./pages/Polizas/Extractos/ExtractoView";
 import Formatos from "./pages/Formatos/Formatos";
 import Versiones from "./pages/FormatoVersion/Versiones";
+import ReportePolizaSbs from "./pages/Reportes/ReportePolizaSbs";
 import Settings from "./pages/Settings";
 import Avisos from "./pages/Avisos/Avisos";
 import SoatMasivo from "./pages/Soat/SoatMasivo";
@@ -123,6 +124,7 @@ function App() {
         <Route path="/avisos/lista" element={<Avisos />} />
         <Route path="/formatos" element={<Formatos />} />
         <Route path="/formatos/:idFormato/versiones" element={<Versiones />} />
+        <Route path="/reportes/poliza-sbs" element={<ReportePolizaSbs />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
