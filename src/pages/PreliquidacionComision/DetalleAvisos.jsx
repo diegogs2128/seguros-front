@@ -27,6 +27,7 @@ export default function DetalleAvisos() {
 
   const faltante = importePreliquidacion - totalAvisos;
   const estaCompleto = faltante <= 0;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   useEffect(() => {
     loadDetalles();
@@ -167,11 +168,12 @@ export default function DetalleAvisos() {
   const loadDetalles = async () => {
     setLoadingDetalles(true);
     try {
-      const { data } = await ApiService.get(
+      const { data, total: totalItems } = await ApiService.get(
         "/PreliquidacionAviso/ObtenerAvisosPorIdLiquidacion",
         { id, page, pageSize, search }
       );
       setDetalles(data || []);
+      setTotal(totalItems ?? (Array.isArray(data) ? data.length : 0));
       const suma = (data || []).reduce(
         (s, d) => s + Number(d.importeComision || 0),
         0
@@ -179,6 +181,7 @@ export default function DetalleAvisos() {
       setTotalAvisos(suma);
     } catch {
       setDetalles([]);
+      setTotal(0);
       setTotalAvisos(0);
     }
     setLoadingDetalles(false);
@@ -326,6 +329,28 @@ export default function DetalleAvisos() {
             </tr>
           </tfoot>
         </table>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
+        <span className="text-sm text-slate-600">
+          Página {page} de {totalPages}
+        </span>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+            disabled={page === 1}
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+          >
+            Anterior
+          </button>
+          <button
+            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
+            disabled={page === totalPages}
+            className="px-4 py-2 bg-gray-200 rounded disabled:opacity-50"
+          >
+            Siguiente
+          </button>
+        </div>
       </div>
 
       <AvisosModal
