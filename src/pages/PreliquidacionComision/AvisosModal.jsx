@@ -53,7 +53,7 @@ export default function AvisosModal({ open, onClose, onAdd }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl p-6 relative">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-5xl p-6 relative">
         <button className="absolute top-4 right-4" onClick={onClose}>
           ×
         </button>
@@ -108,9 +108,9 @@ export default function AvisosModal({ open, onClose, onAdd }) {
                     <td className="px-4 py-2">{a.avisoCobranza}</td>
                     <td className="px-4 py-2">{a.numero}</td>
                     <td className="px-4 py-2">{a.moneda}</td>
-                    <td className="px-4 py-2">{a.primaNeta}</td>
+                    <td className="px-4 py-2">{Number(a.primaNeta).toFixed(2)}</td>
                     <td className="px-4 py-2">{a.porcentajeComision}</td>
-                    <td className="px-4 py-2">{a.importeComision}</td>
+                    <td className="px-4 py-2">{Number(a.importeComision).toFixed(2)}</td>
                     <td className="px-4 py-2">
                       {a.inicioVigencia
                         ? new Date(a.inicioVigencia).toLocaleDateString("es-PE")

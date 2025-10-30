@@ -72,7 +72,7 @@ export default function DetalleAvisos() {
     }
   };
 
-  const handleImport = async (e) => {
+  const handleImportaa = async (e) => {
     e.preventDefault();
     if (!file) return;
     if (totalAvisos >= importePreliquidacion) {
@@ -95,6 +95,74 @@ export default function DetalleAvisos() {
       setImporting(false);
     }
   };
+
+
+  const handleImport = async (e) => {
+  e.preventDefault();
+  if (!file) return;
+
+  if (totalAvisos >= importePreliquidacion) {
+    alert("El importe total ya coincide con la preliquidación");
+    return;
+  }
+
+  const data = new FormData();
+  data.append("IdPreLiquidacion", id);
+  data.append("Archivo", file);
+
+  setImporting(true);
+  try {
+    const resp = await ApiService.post(
+      "/PreliquidacionAviso/ImportarAvisos",
+      data,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+    debugger;
+     const api = resp.data; 
+    await loadDetalles();
+    const payload = api;
+    if (payload?.archivoErroresBase64) {
+      const base64 = payload.archivoErroresBase64;
+      const filename = payload.nombreArchivo || "errores.xlsx";
+      const contentType =
+        payload.contentType ||
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+      downloadBase64File(base64, filename, contentType);
+    }
+
+    setFile(null);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setImporting(false);
+  }
+};
+
+
+  function downloadBase64File(base64, filename, contentType) {
+    // convertir base64 a byte array
+    const byteCharacters = atob(base64);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+
+    const blob = new Blob([byteArray], { type: contentType });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  }
+
+
 
   const loadDetalles = async () => {
     setLoadingDetalles(true);
@@ -197,7 +265,6 @@ export default function DetalleAvisos() {
               <th className="px-4 py-3 text-left">Prima Neta</th>
               <th className="px-4 py-3 text-left">%</th>
               <th className="px-4 py-3 text-left">Importe</th>
-              <th className="px-4 py-3 text-left">Fecha Pago</th>
               <th className="px-4 py-3 text-left">Acciones</th>
             </tr>
           </thead>
@@ -223,10 +290,9 @@ export default function DetalleAvisos() {
                   <td className="px-4 py-2">{d.numero}</td>
                   <td className="px-4 py-2">{d.cliente}</td>
                   <td className="px-4 py-2">{d.moneda}</td>
-                  <td className="px-4 py-2">{d.primaNeta}</td>
+                  <td className="px-4 py-2">{Number(d.primaNeta).toFixed(2)}</td>
                   <td className="px-4 py-2">{d.porcentajeComision}</td>
-                  <td className="px-4 py-2">{d.importeComision}</td>
-                  <td className="px-4 py-2">{d.fechaPago.substring(0, 10)}</td>
+                  <td className="px-4 py-2">{Number(d.importeComision).toFixed(2)}</td>
                   <td className="px-4 py-2">
                     <button
                       className="p-1 rounded hover:bg-red-100 text-red-600"

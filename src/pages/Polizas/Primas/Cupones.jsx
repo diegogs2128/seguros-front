@@ -110,15 +110,16 @@ export default function Cupones() {
         <table className="min-w-full text-sm">
           <thead className="bg-slate-100">
             <tr>
-              <th className="px-4 py-3">PÓLIZA</th>
-              <th className="px-4 py-3">NRO CUPÓN</th>
-              <th className="px-4 py-3">IMPORTE</th>
-              <th className="px-4 py-3">MONEDA</th>
-              <th className="px-4 py-3">EMISIÓN</th>
-              <th className="px-4 py-3">VENCIMIENTO</th>
-              <th className="px-4 py-3">ESTADO</th>
-              <th className="px-4 py-3">FECHA PAGO</th>
-              <th className="px-4 py-3">ACCIONES</th>
+              <th className="px-4 py-3">Póliza</th>
+              <th className="px-4 py-3">N° Cupón</th>
+              <th className="px-4 py-3">Importe</th>
+              <th className="px-4 py-3">Comisión</th>
+              <th className="px-4 py-3">Moneda</th>
+              <th className="px-4 py-3">Emisión</th>
+              <th className="px-4 py-3">Vencimiento</th>
+              <th className="px-4 py-3">Estado</th>
+              <th className="px-4 py-3">Fecha pago</th>
+              <th className="px-4 py-3">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -142,6 +143,7 @@ export default function Cupones() {
                   <td className="px-4 py-3">{c.nroPoliza}</td>
                   <td className="px-4 py-3">{c.numeroCupon}</td>
                   <td className="px-4 py-3">{c.importe}</td>
+                  <td className="px-4 py-3">{c.comision}</td>
                   <td className="px-4 py-3">{c.moneda}</td>
                   <td className="px-4 py-3">
                     {c.fechaEmision && c.fechaEmision.substring(0, 10)}

@@ -73,37 +73,37 @@ export default function Avisos() {
           <thead className="bg-slate-100">
             <tr>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                PÓLIZA
+                Póliza
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                AVISO COBRO
+                Aviso
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                T. PRIMA
+                T. Prima
+              </th>              
+              <th className="px-4 py-3 text-left font-semibold text-slate-600">
+                Motivo
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                MOTIVO
+                Prima neta
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                PRIMA NETA
+                Prima total
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                PRIMA TOTAL
+                Moneda
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                MONEDA
+                Forma pago
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                FORMA PAGO
+                Vigencia desde
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                VIGENCIA DESDE
+                Vigencia hasta
               </th>
               <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                VIGENCIA HASTA
-              </th>
-              <th className="px-4 py-3 text-left font-semibold text-slate-600">
-                ACCIONES
+                Acciones
               </th>
             </tr>
           </thead>

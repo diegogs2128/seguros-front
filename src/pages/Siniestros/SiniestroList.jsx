@@ -48,10 +48,12 @@ export default function SiniestroList() {
         ApiService.get("/SiniestroEstado", {
           page: 1,
           pageSize: 200,
+          search: null,
         }),
-        ApiService.get("/SiniestroSituacionEvento", {
+        ApiService.get("/SiniestroSituacion", {
           page: 1,
           pageSize: 200,
+          search:null,
         }),
       ]);
       setEstados(resEstados.data || []);
@@ -67,14 +69,14 @@ export default function SiniestroList() {
     setLoading(true);
     setError("");
     try {
-      const response = await ApiService.get("/Siniestro/Listar", {
+      const response = await ApiService.get("/Siniestro", {
         page,
         pageSize,
-        search: search || undefined,
-        estadoId: estadoId || undefined,
-        situacionId: situacionId || undefined,
-        fechaDesde: fechaDesde || undefined,
-        fechaHasta: fechaHasta || undefined,
+        search: search || null,
+        estadoId: estadoId || null,
+        situacionId: situacionId || null,
+        fechaDesde: fechaDesde || null,
+        fechaHasta: fechaHasta || null,
       });
       setItems(response.data || []);
       setTotal(response.total || 0);
