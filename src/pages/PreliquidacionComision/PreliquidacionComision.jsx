@@ -9,6 +9,7 @@ import {
   TrashIcon,
   DocumentPlusIcon,
 } from "@heroicons/react/24/outline";
+import Swal from "sweetalert2";
 
 export default function PreliquidacionComision() {
   const [rows, setRows] = useState([]);
@@ -49,10 +50,14 @@ export default function PreliquidacionComision() {
 
   const handleDelete = async () => {
     if (!deleteRow) return;
-    await ApiService.delete(`/PreliquidacionComision/Eliminar/${deleteRow.id}`);
-    setDeleteOpen(false);
-    setDeleteRow(null);
-    loadRows();
+    try {
+      await ApiService.delete(`/PreliquidacionComision/Eliminar/${deleteRow.id}`);
+      setDeleteOpen(false);
+      setDeleteRow(null);
+      loadRows();
+    }catch(e){
+       Swal.fire("Error", e.response.data.message, "error");
+    }
   };
 
   return (
