@@ -28,15 +28,9 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
   };
   const [sidebarExpanded, setSidebarExpanded] = useState(getInitialExpanded);
 
-  const getIconSize = (level) => (level === 0 ? "w-5 h-5" : "w-4 h-4");
-
-  function renderIcon(nombreIcono, className = "w-5 h-5") {
+  function renderIcon(nombreIcono, className = "w-5 h-5 mr-2") {
     const Icon = iconMap[nombreIcono];
     return Icon ? <Icon className={className} /> : null;
-  }
-
-  function getItemPadding(level) {
-    return `${16 + level * 20}px`;
   }
 
   function renderMenuNode(node, level = 0) {
@@ -48,73 +42,51 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
         <SidebarLinkGroup
           key={node.opcionId}
           activecondition={groupActive}
-          level={level}
-          sidebarExpanded={sidebarExpanded}>
+          level={level}>
           {(handleClick, open) => (
             <>
-              <button
-                type="button"
-                className={`flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left text-sm font-semibold transition-colors duration-150 ${
+              <a
+                href="#0"
+                className={`block text-gray-800 dark:text-gray-100 whitespace-normal break-words transition duration-150 ${
                   groupActive
-                    ? "text-violet-600 dark:text-violet-200"
-                    : "text-gray-700 dark:text-gray-200 hover:text-violet-600 dark:hover:text-violet-200"
-                } ${
-                  sidebarExpanded ? "justify-between" : "justify-center"
+                    ? ""
+                    : "hover:text-violet-600 dark:hover:text-violet-400"
                 }`}
                 onClick={(e) => {
                   e.preventDefault();
                   handleClick();
                   setSidebarOpen(true);
-                }}
-                aria-expanded={open}
-              >
-                <span
-                  className={`flex items-center gap-3 ${
-                    sidebarExpanded ? "" : "justify-center"
-                  }`}
-                >
-                  <span
-                    className={`flex h-8 w-8 items-center justify-center rounded-lg border border-transparent transition-colors ${
-                      groupActive
-                        ? "bg-violet-500/20 text-violet-600 dark:bg-violet-500/30 dark:text-violet-200"
-                        : "bg-white/70 text-gray-500 dark:bg-gray-900/60 dark:text-gray-300"
-                    }`}
-                  >
-                    {renderIcon(node.icono, getIconSize(level))}
-                  </span>
-                  <span
-                    className={
-                      sidebarExpanded
-                        ? "max-w-[12rem] text-sm font-semibold leading-tight"
-                        : "hidden"
-                    }
-                  >
-                    {node.nombre}
-                  </span>
-                </span>
-                <span
-                  className={`${
-                    sidebarExpanded ? "flex" : "hidden"
-                  } shrink-0 text-gray-400 dark:text-gray-500`}
-                >
-                  <svg
-                    className={`w-3 h-3 shrink-0 fill-current transition-transform duration-200 ${
-                      open ? "rotate-180" : ""
-                    }`}
-                    viewBox="0 0 12 12"
-                  >
-                    <path d="M5.9 11.4L.5 6l1.4-1.4 4 4 4-4L11.3 6z" />
-                  </svg>
-                </span>
-              </button>
+                }}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center">
+                    <span className="mr-2">{renderIcon(node.icono)}</span>
+                    {/* label solo cuando está expandido */}
+                    <span
+                      className={
+                        sidebarExpanded ? "text-sm font-medium" : "hidden"
+                      }>
+                      {node.nombre}
+                    </span>
+                  </div>
+                  {/* chevron solo cuando está expandido */}
+                  <div
+                    className={`${
+                      sidebarExpanded ? "flex" : "hidden"
+                    } shrink-0 ml-2`}>
+                    <svg
+                      className={`w-3 h-3 shrink-0 ml-1 fill-current text-gray-400 dark:text-gray-500 ${
+                        open ? "rotate-180" : ""
+                      }`}
+                      viewBox="0 0 12 12">
+                      <path d="M5.9 11.4L.5 6l1.4-1.4 4 4 4-4L11.3 6z" />
+                    </svg>
+                  </div>
+                </div>
+              </a>
               {/* submenús: visibles sólo si open && expandido */}
               <div>
                 <ul
-                  className={`mt-1 space-y-1 ${
-                    open && sidebarExpanded
-                      ? "ml-5 border-l border-gray-200/70 pl-3 dark:border-gray-700/60"
-                      : "hidden"
-                  }`}>
+                  className={`mt-1 ${open && sidebarExpanded ? "" : "hidden"}`}>
                   {node.children.map((child) =>
                     renderMenuNode(child, level + 1)
                   )}
@@ -126,39 +98,24 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
       );
     } else {
       return (
-        <li
-          key={node.opcionId}
-          className="mb-0.5 last:mb-0"
-          style={sidebarExpanded ? { paddingLeft: getItemPadding(level) } : undefined}>
-          <NavLink end to={node.ruta} className="block">
-            {({ isActive }) => (
-              <div
-                className={`flex items-center gap-3 rounded-xl px-2 py-2 text-sm font-medium transition-colors duration-150 ${
-                  sidebarExpanded ? "justify-start" : "justify-center"
-                } ${
-                  isActive
-                    ? "bg-violet-500/10 text-violet-600 dark:bg-violet-500/20 dark:text-violet-200 shadow-inner"
-                    : "text-gray-500/90 dark:text-gray-400 hover:bg-violet-500/5 hover:text-violet-600 dark:hover:bg-white/5 dark:hover:text-violet-200"
-                }`}
-              >
-                <span
-                  className={`flex h-8 w-8 items-center justify-center rounded-lg border border-transparent transition-colors ${
-                    isActive
-                      ? "bg-white text-violet-600 dark:bg-violet-400/20 dark:text-violet-100"
-                      : "bg-white/70 text-gray-500 dark:bg-gray-900/60 dark:text-gray-300"
-                  }`}
-                >
-                  {renderIcon(node.icono, getIconSize(level))}
-                </span>
-                <span
-                  className={
-                    sidebarExpanded ? "text-sm font-medium leading-tight" : "hidden"
-                  }
-                >
-                  {node.nombre}
-                </span>
-              </div>
-            )}
+        <li key={node.opcionId} className="mb-1 last:mb-0">
+          <NavLink
+            end
+            to={node.ruta}
+            className={({ isActive }) =>
+              "whitespace-normal break-words transition duration-150 " +
+              (isActive
+                ? "text-violet-500"
+                : "text-gray-500/90 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400")
+            }>
+            <span className="flex items-center gap-2">
+              {renderIcon(node.icono)}
+              {/* label solo cuando está expandido */}
+              <span
+                className={sidebarExpanded ? "text-sm font-medium" : "hidden"}>
+                {node.nombre}
+              </span>
+            </span>
           </NavLink>
         </li>
       );
