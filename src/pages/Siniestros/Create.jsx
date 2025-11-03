@@ -258,9 +258,10 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
     setLookupError("");
     setLookupLoading(true);
     try {
-      const response = await ApiService.get("/Poliza/Buscar", {
+      const response = await ApiService.get("/Poliza/BuscarPolizaSiniestro", {
         numero: lookupValue.trim(),
       });
+      debugger;
       const items = extractItems(response);
       if (!items.length) {
         setLookupError("No se encontró la póliza indicada");
