@@ -1,25 +1,19 @@
 import React, { useState } from "react";
 
-function SidebarLinkGroup({
-  children,
-  activecondition,
-  level = 0,
-  sidebarExpanded = true,
-}) {
+function SidebarLinkGroup({ children, activecondition, level = 0 }) {
   const [open, setOpen] = useState(activecondition);
 
   const handleClick = () => {
     setOpen(!open);
   };
 
-  const paddingLeft = sidebarExpanded ? `${16 + level * 20}px` : "12px";
+  const paddingLeft = `${level * 10 + 12}px`;
 
   return (
     <li
-      className={`relative mb-0.5 last:mb-0 rounded-xl transition-colors duration-150 ${
-        activecondition
-          ? "bg-violet-500/10 dark:bg-violet-500/20 shadow-inner"
-          : "hover:bg-violet-500/5 dark:hover:bg-white/5"
+      className={`pr-3 py-2 rounded-lg mb-0.5 last:mb-0 bg-linear-to-r ${
+        activecondition &&
+        "from-violet-500/[0.12] dark:from-violet-500/[0.24] to-violet-500/[0.04]"
       }`}
       style={{ paddingLeft }}
     >
