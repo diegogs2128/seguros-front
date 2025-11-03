@@ -17,112 +17,148 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
   const { menu } = useContext(MenuContext);
   const menuTree = buildMenuTree(menu);
 
-  // Arranca expandido en pantallas lg+ la primera vez
   const getInitialExpanded = () => {
     const saved = localStorage.getItem("sidebar-expanded");
     if (saved !== null) return saved === "true";
     if (typeof window !== "undefined" && window.matchMedia) {
-      return window.matchMedia("(min-width: 1024px)").matches; // lg+
+      return window.matchMedia("(min-width: 1024px)").matches;
     }
     return false;
   };
   const [sidebarExpanded, setSidebarExpanded] = useState(getInitialExpanded);
 
-  function renderIcon(nombreIcono, className = "w-5 h-5 mr-2") {
+  const getIconSize = (level) => (level === 0 ? "w-5 h-5" : "w-4 h-4");
+
+  function renderIcon(nombreIcono, className = "w-5 h-5") {
     const Icon = iconMap[nombreIcono];
     return Icon ? <Icon className={className} /> : null;
   }
 
+  const getItemTextClasses = (level) => {
+    if (level === 0) return "text-[15px] font-semibold";
+    if (level === 1) return "text-sm font-medium";
+    return "text-sm";
+  };
+
+  const isNodeActive = (node) => {
+    if (node.ruta && pathname.startsWith(node.ruta)) {
+      return true;
+    }
+    if (!node.children) {
+      return false;
+    }
+    return node.children.some((child) => isNodeActive(child));
+  };
+
   function renderMenuNode(node, level = 0) {
     const hasChildren = node.children && node.children.length > 0;
-    const groupActive = node.ruta ? pathname.startsWith(node.ruta) : false;
+    const groupActive = isNodeActive(node);
 
     if (hasChildren) {
       return (
         <SidebarLinkGroup
           key={node.opcionId}
           activecondition={groupActive}
-          level={level}>
+          level={level}
+          sidebarExpanded={sidebarExpanded}>
           {(handleClick, open) => (
             <>
-              <a
-                href="#0"
-                className={`block text-gray-800 dark:text-gray-100 whitespace-normal break-words transition duration-150 ${
+              <button
+                type="button"
+                className={`flex w-full items-center rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 ${
+                  sidebarExpanded ? "justify-between" : "justify-center"
+                } ${
                   groupActive
-                    ? ""
-                    : "hover:text-violet-600 dark:hover:text-violet-400"
+                    ? "bg-violet-500/10 text-violet-600 shadow-sm dark:bg-violet-500/20 dark:text-violet-100"
+                    : "text-gray-600 hover:bg-violet-500/5 hover:text-violet-600 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-violet-200"
                 }`}
                 onClick={(e) => {
                   e.preventDefault();
                   handleClick();
                   setSidebarOpen(true);
-                }}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center">
-                    <span className="mr-2">{renderIcon(node.icono)}</span>
-                    {/* label solo cuando está expandido */}
-                    <span
-                      className={
-                        sidebarExpanded ? "text-sm font-medium" : "hidden"
-                      }>
-                      {node.nombre}
-                    </span>
-                  </div>
-                  {/* chevron solo cuando está expandido */}
-                  <div
-                    className={`${
-                      sidebarExpanded ? "flex" : "hidden"
-                    } shrink-0 ml-2`}>
-                    <svg
-                      className={`w-3 h-3 shrink-0 ml-1 fill-current text-gray-400 dark:text-gray-500 ${
-                        open ? "rotate-180" : ""
-                      }`}
-                      viewBox="0 0 12 12">
-                      <path d="M5.9 11.4L.5 6l1.4-1.4 4 4 4-4L11.3 6z" />
-                    </svg>
-                  </div>
-                </div>
-              </a>
-              {/* submenús: visibles sólo si open && expandido */}
-              <div>
-                <ul
-                  className={`mt-1 ${open && sidebarExpanded ? "" : "hidden"}`}>
-                  {node.children.map((child) =>
-                    renderMenuNode(child, level + 1)
-                  )}
+                }}
+                aria-expanded={open}>
+                <span
+                  className={`flex min-w-0 items-center gap-3 ${
+                    sidebarExpanded ? "" : "justify-center"
+                  }`}>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center text-lg ${
+                      groupActive
+                        ? "text-violet-600 dark:text-violet-100"
+                        : "text-gray-400 dark:text-gray-500"
+                    }`}>
+                    {renderIcon(node.icono, getIconSize(level))}
+                  </span>
+                  <span
+                    className={
+                      sidebarExpanded
+                        ? `truncate ${getItemTextClasses(level)}`
+                        : "hidden"
+                    }>
+                    {node.nombre}
+                  </span>
+                </span>
+                <span
+                  className={`${
+                    sidebarExpanded ? "ml-3 flex h-5 w-5 items-center justify-center" : "hidden"
+                  } text-gray-400 transition-transform duration-200 dark:text-gray-500 ${
+                    open ? "rotate-180" : ""
+                  }`}>
+                  <svg className="w-3 h-3" viewBox="0 0 12 12">
+                    <path d="M5.9 11.4.5 6l1.4-1.4 4 4 4-4L11.3 6z" />
+                  </svg>
+                </span>
+              </button>
+              <div
+                className={`${
+                  open && sidebarExpanded ? "mt-1" : "hidden"
+                }`}>
+                <ul className="space-y-1 border-l border-gray-200/70 pl-4 dark:border-gray-700/60">
+                  {node.children.map((child) => renderMenuNode(child, level + 1))}
                 </ul>
               </div>
             </>
           )}
         </SidebarLinkGroup>
       );
-    } else {
-      return (
-        <li key={node.opcionId} className="mb-1 last:mb-0">
-          <NavLink
-            end
-            to={node.ruta}
-            className={({ isActive }) =>
-              "whitespace-normal break-words transition duration-150 " +
-              (isActive
-                ? "text-violet-500"
-                : "text-gray-500/90 dark:text-gray-400 hover:text-violet-600 dark:hover:text-violet-400")
-            }>
-            <span className="flex items-center gap-2">
-              {renderIcon(node.icono)}
-              {/* label solo cuando está expandido */}
-              <span
-                className={sidebarExpanded ? "text-sm font-medium" : "hidden"}>
-                {node.nombre}
-              </span>
-            </span>
-          </NavLink>
-        </li>
-      );
     }
+
+    const textClasses = getItemTextClasses(level);
+    const indent = sidebarExpanded ? { paddingLeft: `${16 + level * 16}px` } : undefined;
+
+    return (
+      <li key={node.opcionId} className="mb-0.5 last:mb-0">
+        <div style={indent}>
+          <NavLink end to={node.ruta} className="block">
+            {({ isActive }) => (
+              <div
+                className={`flex items-center rounded-lg px-3 py-2 text-sm transition-colors duration-150 ${
+                  sidebarExpanded ? "gap-3 justify-start" : "justify-center"
+                } ${
+                  isActive
+                    ? "bg-violet-500/10 text-violet-600 shadow-sm dark:bg-violet-500/20 dark:text-violet-100"
+                    : "text-gray-600 hover:bg-violet-500/5 hover:text-violet-600 dark:text-gray-300 dark:hover:bg-white/5 dark:hover:text-violet-200"
+                }`}>
+                <span
+                  className={`flex h-5 w-5 items-center justify-center text-lg ${
+                    isActive
+                      ? "text-violet-600 dark:text-violet-100"
+                      : "text-gray-400 dark:text-gray-500"
+                  }`}>
+                  {renderIcon(node.icono, getIconSize(level))}
+                </span>
+                <span className={sidebarExpanded ? `truncate ${textClasses}` : "hidden"}>
+                  {node.nombre}
+                </span>
+              </div>
+            )}
+          </NavLink>
+        </div>
+      </li>
+    );
   }
 
-  // Cerrar al hacer click fuera
   useEffect(() => {
     const clickHandler = ({ target }) => {
       if (!sidebar.current || !trigger.current) return;
@@ -138,7 +174,6 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
     return () => document.removeEventListener("click", clickHandler);
   }, [sidebarOpen, setSidebarOpen]);
 
-  // Cerrar con ESC
   useEffect(() => {
     const keyHandler = ({ keyCode }) => {
       if (!sidebarOpen || keyCode !== 27) return;
@@ -148,86 +183,66 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
     return () => document.removeEventListener("keydown", keyHandler);
   }, [sidebarOpen, setSidebarOpen]);
 
-  // Persistir estado y togglear clase en <body>
   useEffect(() => {
     localStorage.setItem("sidebar-expanded", String(sidebarExpanded));
     document.body.classList.toggle("sidebar-expanded", sidebarExpanded);
   }, [sidebarExpanded]);
 
-  // Ancho condicional por estado (sin variants custom)
-  const sidebarWidth = sidebarExpanded
-    ? "lg:w-64 2xl:w-64"
-    : "lg:w-20 2xl:w-20";
+  const sidebarWidth = sidebarExpanded ? "lg:w-64 2xl:w-64" : "lg:w-20 2xl:w-20";
 
   return (
     <div className="min-w-fit">
-      {/* Overlay móvil */}
       <div
-        className={`fixed inset-0 bg-gray-900/30 z-40 lg:hidden lg:z-auto transition-opacity duration-200 ${
-          sidebarOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`fixed inset-0 z-40 bg-gray-900/30 transition-opacity duration-200 lg:hidden lg:z-auto ${
+          sidebarOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         aria-hidden="true"></div>
 
-      {/* Sidebar */}
       <div
         id="sidebar"
         ref={sidebar}
-        className={`flex lg:flex flex-col absolute z-40 left-0 top-0 lg:static lg:left-auto lg:top-auto lg:translate-x-0
-          h-[100dvh] overflow-y-scroll lg:overflow-y-auto no-scrollbar w-64 ${sidebarWidth} shrink-0
-          bg-gradient-to-b from-white via-gray-50 to-gray-100 dark:from-gray-800 dark:via-gray-900 dark:to-gray-950
-          p-4 transition-all duration-200 ease-in-out
-          ${sidebarOpen ? "translate-x-0" : "-translate-x-64"}
-          ${
-            variant === "v2"
-              ? "border-r border-gray-200 dark:border-gray-700/60"
-              : "rounded-r-2xl shadow-xs"
-          }`}>
-        {/* Header */}
-        <div className="flex justify-between mb-10 pr-3 sm:px-2">
-          {/* Close button */}
+        className={`no-scrollbar absolute left-0 top-0 z-40 flex h-[100dvh] w-64 shrink-0 translate-x-0 flex-col overflow-y-scroll p-4 transition-all duration-200 ease-in-out lg:static lg:left-auto lg:top-auto lg:flex lg:overflow-y-auto ${sidebarWidth} ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-64"
+        } ${
+          variant === "v2"
+            ? "border-r border-gray-200 bg-white dark:border-gray-700/60 dark:bg-gray-900"
+            : "rounded-r-2xl bg-gradient-to-b from-white via-gray-50 to-gray-100 shadow-xs dark:from-gray-800 dark:via-gray-900 dark:to-gray-950"
+        }`}>
+        <div className="mb-10 flex justify-between pr-3 sm:px-2">
           <button
             ref={trigger}
-            className="lg:hidden text-gray-500 hover:text-gray-400"
+            className="text-gray-500 hover:text-gray-400 lg:hidden"
             onClick={() => setSidebarOpen(!sidebarOpen)}
             aria-controls="sidebar"
             aria-expanded={sidebarOpen}>
             <span className="sr-only">Close sidebar</span>
-            <svg
-              className="w-6 h-6 fill-current"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg">
+            <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24">
               <path d="M10.7 18.7l1.4-1.4L7.8 13H20v-2H7.8l4.3-4.3-1.4-1.4L4 12z" />
             </svg>
           </button>
-          {/* Logo adaptable */}
           <NavLink end to="/" className="block">
             <img
               src={logo}
               alt="Logo"
-              className={
-                sidebarExpanded ? "w-[150px] h-auto" : "w-8 h-auto lg:w-8"
-              }
+              className={sidebarExpanded ? "h-auto w-[150px]" : "h-auto w-8 lg:w-8"}
             />
           </NavLink>
         </div>
 
-        {/* Links */}
         <div className="space-y-8">
           <div>
-            <h3 className="text-xs uppercase text-gray-400 dark:text-gray-500 font-semibold pl-3">
-              {/* email visible cuando está expandido */}
+            <h3 className="pl-3 text-xs font-semibold uppercase text-gray-400 dark:text-gray-500">
               <span className={sidebarExpanded ? "hidden lg:block" : "hidden"}>
                 {user?.email ?? ""}
               </span>
             </h3>
-            <ul className="mt-3">
+            <ul className="mt-3 space-y-1">
               {menuTree.map((node) => renderMenuNode(node))}
             </ul>
           </div>
         </div>
 
-        {/* Expand / collapse */}
-        <div className="pt-3 hidden lg:inline-flex 2xl:hidden justify-end mt-auto">
+        <div className="mt-auto hidden justify-end pt-3 lg:inline-flex 2xl:hidden">
           <div className="w-12 pl-4 pr-3 py-2">
             <button
               className="text-gray-400 hover:text-gray-500 dark:text-gray-500 dark:hover:text-gray-400"
