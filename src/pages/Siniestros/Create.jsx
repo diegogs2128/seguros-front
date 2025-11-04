@@ -132,7 +132,7 @@ export default function CreateSiniestroModal({ open, onClose, onLookupSuccess })
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79] disabled:opacity-60"
               disabled={lookupLoading}
             >
               {lookupLoading ? "Verificando..." : "Verificar"}

@@ -30,9 +30,9 @@ const StepIndicator = ({ currentStep }) => {
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors ${
                   isActive
-                    ? "border-emerald-500 text-emerald-600"
+                    ? "border-[#1e8b9c] text-[#1e8b9c]"
                     : isCompleted
-                    ? "border-emerald-500 bg-emerald-500 text-white"
+                    ? "border-[#1e8b9c] bg-[#1e8b9c] text-white"
                     : "border-slate-300 text-slate-500"
                 }`}
               >
@@ -41,7 +41,7 @@ const StepIndicator = ({ currentStep }) => {
               <span
                 className={`text-sm font-medium ${
                   isActive
-                    ? "text-emerald-600"
+                    ? "text-[#1e8b9c]"
                     : isCompleted
                     ? "text-slate-500"
                     : "text-slate-400"
@@ -171,44 +171,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   }, [poliza, polizaRamo]);
 
   useEffect(() => {
-    const cargarCatalogos = async () => {
-      setCatalogLoading(true);
-      try {
-        const [resEstados, resTipos, resCausas, resDeducibles, resMonedas] =
-          await Promise.all([
-            ApiService.get("/SiniestroEstado/Obtener"),
-            ApiService.get("/SiniestroCatalogo/Tipos", { pageSize: 200 }),
-            ApiService.get("/SiniestroCatalogo/Causas", { pageSize: 200 }),
-            ApiService.get("/SiniestroCatalogo/TiposDeducible", {
-              pageSize: 200,
-            }),
-            ApiService.get("/Moneda/Obtener"),
-          ]);
-        setCatalogos({
-          estados: normalizeCatalog(extractItems(resEstados)),
-          tipos: normalizeCatalog(extractItems(resTipos)),
-          causas: normalizeCatalog(extractItems(resCausas)),
-          deducibles: normalizeCatalog(extractItems(resDeducibles)),
-          monedas: normalizeCatalog(extractItems(resMonedas)),
-        });
-      } catch (err) {
-        console.error("Error cargando catálogos", err);
-        setCatalogos({
-          estados: [],
-          tipos: [],
-          causas: [],
-          deducibles: [],
-          monedas: [],
-        });
-      }
-      setCatalogLoading(false);
-    };
-
-    cargarCatalogos();
-  }, []);
-
-  useEffect(() => {
-    if (!isVehicular) {
+    if (!poliza) {
       setVehiculos([]);
       setPlacaOptions([]);
       return;
@@ -399,7 +362,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900">
         <div className="mb-6 flex items-center justify-between">
           <div>
-            <p className="text-sm uppercase tracking-wide text-emerald-600">
+            <p className="text-sm uppercase tracking-wide text-[#1e8b9c]">
               Registro de siniestro
             </p>
             <h2 className="text-2xl font-semibold text-slate-800 dark:text-slate-100">
@@ -419,7 +382,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
             <p>No se pudo cargar la información de la póliza seleccionada.</p>
             <button
               type="button"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79]"
               onClick={onCancel}
             >
               <ArrowLeftIcon className="h-5 w-5" /> Volver
@@ -436,12 +399,12 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         <div>
           <button
             type="button"
-            className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-emerald-600 transition hover:text-emerald-700"
+            className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-[#1e8b9c] transition hover:text-[#166b79]"
             onClick={onCancel}
           >
             <ArrowLeftIcon className="h-4 w-4" /> Volver a siniestros
           </button>
-          <p className="text-sm uppercase tracking-wide text-emerald-600">
+          <p className="text-sm uppercase tracking-wide text-[#1e8b9c]">
             Registro de siniestro
           </p>
           <h2 className="text-2xl font-semibold text-slate-800 dark:text-slate-100">
@@ -966,14 +929,14 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
               <button
                 type="button"
                 onClick={handleNext}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                className="rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79]"
               >
                 Siguiente
               </button>
             ) : (
               <button
                 type="submit"
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                className="rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79] disabled:opacity-60"
                 disabled={loading}
               >
                 {loading ? "Guardando..." : "Guardar"}
