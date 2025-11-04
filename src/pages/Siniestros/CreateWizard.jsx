@@ -1,7 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeftIcon,
+  ArrowUpTrayIcon,
   CheckCircleIcon,
+  PaperClipIcon,
+  PlusIcon,
+  TrashIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
@@ -69,6 +73,366 @@ const SummaryItem = ({ label, value }) => (
   </div>
 );
 
+const personaTabs = [
+  { key: "conductor", label: "Conductor" },
+  { key: "copiloto", label: "Copiloto" },
+  { key: "lesionado", label: "Lesionado" },
+  { key: "terceros", label: "Terceros" },
+];
+
+const buildEmptyPersona = () => ({
+  nombreCompleto: "",
+  documentoIdentidad: "",
+  fechaNacimiento: "",
+  licenciaConducir: "",
+  categoria: "",
+  celular1: "",
+  celular2: "",
+});
+
+const buildInitialPersonas = () => ({
+  conductor: buildEmptyPersona(),
+  copiloto: buildEmptyPersona(),
+  lesionado: buildEmptyPersona(),
+  terceros: buildEmptyPersona(),
+});
+
+const formatFileSize = (bytes) => {
+  if (!bytes && bytes !== 0) return "-";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const PersonaTabs = ({ personas, onPersonaChange }) => {
+  const [activeTab, setActiveTab] = useState(personaTabs[0].key);
+
+  useEffect(() => {
+    if (!personas[activeTab]) {
+      setActiveTab(personaTabs[0].key);
+    }
+  }, [personas, activeTab]);
+
+  const current = personas[activeTab] || buildEmptyPersona();
+
+  const handleFieldChange = (field, value) => {
+    const updated = { ...current, [field]: value };
+    onPersonaChange(activeTab, updated);
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-200 p-4">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {personaTabs.map((tab) => {
+          const isActive = tab.key === activeTab;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                isActive
+                  ? "bg-[#1e8b9c] text-white shadow"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Nombres completos <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.nombreCompleto}
+            onChange={(e) => handleFieldChange("nombreCompleto", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Ingrese el nombre completo"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Doc. identidad <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.documentoIdentidad}
+            onChange={(e) =>
+              handleFieldChange("documentoIdentidad", e.target.value)
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Número de documento"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            F. nacimiento <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="date"
+            value={current.fechaNacimiento}
+            onChange={(e) =>
+              handleFieldChange("fechaNacimiento", e.target.value)
+            }
+            className="form-input mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Lic. de conducir <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.licenciaConducir}
+            onChange={(e) =>
+              handleFieldChange("licenciaConducir", e.target.value)
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Número de licencia"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Categoría
+          </label>
+          <input
+            type="text"
+            value={current.categoria}
+            onChange={(e) => handleFieldChange("categoria", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Categoría del brevete"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Celular 1 <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.celular1}
+            onChange={(e) => handleFieldChange("celular1", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Número principal"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Celular 2
+          </label>
+          <input
+            type="text"
+            value={current.celular2}
+            onChange={(e) => handleFieldChange("celular2", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Número alternativo"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const DocumentUploader = ({ documentos, onAdd, onRemove }) => (
+  <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex-1">
+        <p className="text-sm font-medium text-slate-600">
+          Documentos
+        </p>
+        <p className="text-xs text-slate-500">
+          Adjunte documentos relevantes en formato PDF, JPG o PNG.
+        </p>
+        <div className="mt-4 flex flex-col gap-2">
+          {documentos.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No se han cargado documentos para este siniestro.
+            </p>
+          ) : (
+            documentos.map((doc) => (
+              <div
+                key={doc.id}
+                className="flex items-center justify-between rounded-lg bg-white px-3 py-2 shadow-sm"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-[#1e8b9c]/10 p-2 text-[#1e8b9c]">
+                    <PaperClipIcon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-slate-700">
+                      {doc.name}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      {formatFileSize(doc.size)}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onRemove(doc.id)}
+                  className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-red-500"
+                  title="Eliminar documento"
+                >
+                  <TrashIcon className="h-5 w-5" />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+      <div className="w-full max-w-xs">
+        <label className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-[#1e8b9c] bg-white px-4 py-6 text-[#1e8b9c] shadow-sm transition hover:bg-[#1e8b9c] hover:text-white">
+          <ArrowUpTrayIcon className="h-6 w-6" />
+          <span className="text-sm font-semibold">Seleccionar archivos</span>
+          <input
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(event) => {
+              const files = Array.from(event.target.files || []);
+              onAdd(files);
+              event.target.value = "";
+            }}
+            accept=".pdf,.jpg,.jpeg,.png"
+          />
+        </label>
+        <p className="mt-2 text-xs text-slate-400">
+          Tamaño máximo sugerido: 10 MB por archivo.
+        </p>
+      </div>
+    </div>
+  </div>
+);
+
+const MovementLogEditor = ({
+  movimientos,
+  draft,
+  onDraftChange,
+  onAddMovimiento,
+  onRemoveMovimiento,
+  error,
+}) => (
+  <div className="rounded-xl border border-slate-200 p-4">
+    <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Gestión <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={draft.gestion}
+            onChange={(e) =>
+              onDraftChange({ ...draft, gestion: e.target.value })
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Resumen de la gestión"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Responsable <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={draft.responsable}
+            onChange={(e) =>
+              onDraftChange({ ...draft, responsable: e.target.value })
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Nombre del responsable"
+          />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium text-slate-600">
+            Descripción
+          </label>
+          <textarea
+            value={draft.descripcion}
+            onChange={(e) =>
+              onDraftChange({ ...draft, descripcion: e.target.value })
+            }
+            rows={3}
+            className="form-textarea mt-1 w-full"
+            placeholder="Detalle las acciones realizadas"
+          />
+        </div>
+      </div>
+      <div className="flex w-full max-w-xs flex-col gap-2">
+        <button
+          type="button"
+          onClick={onAddMovimiento}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79]"
+        >
+          <PlusIcon className="h-5 w-5" /> Agregar seguimiento
+        </button>
+        {error && <p className="text-xs text-red-500">{error}</p>}
+      </div>
+    </div>
+    <div className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-slate-200">
+        <thead className="bg-slate-50">
+          <tr>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Fecha
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Gestión
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Responsable
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Descripción
+            </th>
+            <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200 bg-white">
+          {movimientos.length === 0 ? (
+            <tr>
+              <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
+                No se han agregado seguimientos.
+              </td>
+            </tr>
+          ) : (
+            movimientos.map((movimiento) => (
+              <tr key={movimiento.id} className="hover:bg-slate-50">
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.fecha}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.gestion}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.responsable}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.descripcion || "-"}
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => onRemoveMovimiento(movimiento.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-100 px-3 py-1 text-xs font-semibold text-red-500 transition hover:bg-red-50"
+                  >
+                    <TrashIcon className="h-4 w-4" /> Eliminar
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
 const toDateOnly = (value) => {
   const iso = toDateTimeValue(value);
   return iso ? iso.substring(0, 10) : null;
@@ -107,6 +471,15 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [personas, setPersonas] = useState(buildInitialPersonas);
+  const [documentos, setDocumentos] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
+  const [movimientoDraft, setMovimientoDraft] = useState({
+    gestion: "",
+    responsable: "",
+    descripcion: "",
+  });
+  const [movimientoError, setMovimientoError] = useState("");
   const [vehiculos, setVehiculos] = useState([]);
   const [vehiculosLoading, setVehiculosLoading] = useState(false);
   const [placaOptions, setPlacaOptions] = useState([]);
@@ -114,6 +487,12 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [placaLoading, setPlacaLoading] = useState(false);
   const [ejecutivos, setEjecutivos] = useState([]);
   const [ejecutivosLoading, setEjecutivosLoading] = useState(false);
+  const [causales, setCausales] = useState([]);
+  const [causalesLoading, setCausalesLoading] = useState(false);
+  const [comisarias, setComisarias] = useState([]);
+  const [comisariasLoading, setComisariasLoading] = useState(false);
+  const [talleres, setTalleres] = useState([]);
+  const [talleresLoading, setTalleresLoading] = useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -149,6 +528,37 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     };
 
     loadEjecutivos();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCatalog = async (endpoint, setter, loadingSetter) => {
+      loadingSetter(true);
+      try {
+        const response = await ApiService.get(endpoint, {
+          page: 1,
+          pageSize: 200,
+        });
+        if (!isMounted) return;
+        setter(Array.isArray(response?.data) ? response.data : []);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error(`Error cargando catálogo ${endpoint}`, err);
+        setter([]);
+      }
+      if (isMounted) {
+        loadingSetter(false);
+      }
+    };
+
+    loadCatalog("/SiniestroCausal", setCausales, setCausalesLoading);
+    loadCatalog("/SiniestroComisaria", setComisarias, setComisariasLoading);
+    loadCatalog("/SiniestroTaller", setTalleres, setTalleresLoading);
 
     return () => {
       isMounted = false;
@@ -204,6 +614,11 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setCurrentStep(1);
     setError("");
     setPlacaQuery("");
+    setPersonas(buildInitialPersonas());
+    setDocumentos([]);
+    setMovimientos([]);
+    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoError("");
   }, [poliza, polizaRamo]);
 
   const polizaEjecutivoId = useMemo(() => {
@@ -271,6 +686,112 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       { id: polizaEjecutivoId, nombre: polizaEjecutivoNombre },
     ];
   }, [ejecutivos, poliza, polizaEjecutivoId]);
+
+  const selectedCausalId = form.causalId;
+  const selectedComisariaId = form.comisariaId;
+  const selectedTallerId = form.tallerId;
+
+  const causalOptions = useMemo(() => {
+    const normalized = (Array.isArray(causales) ? causales : [])
+      .map((causal) => {
+        const id =
+          causal?.causalId ??
+          causal?.id ??
+          causal?.Id ??
+          causal?.value ??
+          causal?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          causal?.nombre ??
+          causal?.descripcion ??
+          causal?.detalle ??
+          causal?.Nombre ??
+          causal?.Descripcion ??
+          `Causal ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedCausalId &&
+      !normalized.some((option) => option.id === String(selectedCausalId))
+    ) {
+      normalized.push({
+        id: String(selectedCausalId),
+        nombre: `Seleccionada (${selectedCausalId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [causales, selectedCausalId]);
+
+  const comisariaOptions = useMemo(() => {
+    const normalized = (Array.isArray(comisarias) ? comisarias : [])
+      .map((comisaria) => {
+        const id =
+          comisaria?.comisariaId ??
+          comisaria?.id ??
+          comisaria?.Id ??
+          comisaria?.value ??
+          comisaria?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          comisaria?.nombre ??
+          comisaria?.descripcion ??
+          comisaria?.direccion ??
+          comisaria?.Nombre ??
+          comisaria?.Descripcion ??
+          `Comisaría ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedComisariaId &&
+      !normalized.some((option) => option.id === String(selectedComisariaId))
+    ) {
+      normalized.push({
+        id: String(selectedComisariaId),
+        nombre: `Seleccionada (${selectedComisariaId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [comisarias, selectedComisariaId]);
+
+  const tallerOptions = useMemo(() => {
+    const normalized = (Array.isArray(talleres) ? talleres : [])
+      .map((taller) => {
+        const id =
+          taller?.tallerId ??
+          taller?.id ??
+          taller?.Id ??
+          taller?.value ??
+          taller?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          taller?.nombre ??
+          taller?.razonSocial ??
+          taller?.descripcion ??
+          taller?.Nombre ??
+          taller?.RazonSocial ??
+          `Taller ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedTallerId &&
+      !normalized.some((option) => option.id === String(selectedTallerId))
+    ) {
+      normalized.push({
+        id: String(selectedTallerId),
+        nombre: `Seleccionado (${selectedTallerId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [talleres, selectedTallerId]);
 
   useEffect(() => {
     if (!poliza) {
@@ -368,6 +889,82 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setPlacaQuery(value);
   };
 
+  const handlePersonaChange = (rol, updatedPersona) => {
+    setPersonas((prev) => ({
+      ...prev,
+      [rol]: { ...buildEmptyPersona(), ...updatedPersona },
+    }));
+  };
+
+  const handleDocumentAdd = (files) => {
+    if (!files || files.length === 0) {
+      return;
+    }
+    setDocumentos((prev) => {
+      const existingKeys = new Set(prev.map((doc) => doc.key));
+      const additions = files
+        .map((file) => {
+          const key = `${file.name}-${file.size}-${file.lastModified}`;
+          if (existingKeys.has(key)) {
+            return null;
+          }
+          return {
+            id: `${key}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            key,
+            file,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+          };
+        })
+        .filter(Boolean);
+      return [...prev, ...additions];
+    });
+  };
+
+  const handleDocumentRemove = (id) => {
+    setDocumentos((prev) => prev.filter((doc) => doc.id !== id));
+  };
+
+  const handleMovimientoDraftChange = (nextDraft) => {
+    setMovimientoError("");
+    setMovimientoDraft(nextDraft);
+  };
+
+  const handleAddMovimiento = () => {
+    if (!movimientoDraft.gestion.trim() || !movimientoDraft.responsable.trim()) {
+      setMovimientoError("Complete la gestión y el responsable para registrar el seguimiento");
+      return;
+    }
+
+    const now = new Date();
+    const displayDate = now.toLocaleString("es-PE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    setMovimientos((prev) => [
+      ...prev,
+      {
+        id: `${now.getTime()}-${Math.random().toString(16).slice(2)}`,
+        fecha: displayDate,
+        timestamp: now.toISOString(),
+        gestion: movimientoDraft.gestion.trim(),
+        responsable: movimientoDraft.responsable.trim(),
+        descripcion: movimientoDraft.descripcion.trim(),
+      },
+    ]);
+    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoError("");
+  };
+
+  const handleRemoveMovimiento = (id) => {
+    setMovimientos((prev) => prev.filter((mov) => mov.id !== id));
+  };
+
   const validateStepOne = () => {
     if (!form.polizaId) {
       return "Debe seleccionar una póliza válida";
@@ -410,7 +1007,47 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
 
     setLoading(true);
     try {
-      await ApiService.post("/Siniestro/Crear", {
+      const participantesPayload = personaTabs
+        .map((tab) => {
+          const persona = personas[tab.key] || buildEmptyPersona();
+          const hasData = Object.values(persona).some((value) => {
+            if (typeof value === "string") {
+              return value.trim() !== "";
+            }
+            return value != null && value !== "";
+          });
+          if (!hasData) {
+            return null;
+          }
+          return {
+            Rol: tab.key,
+            RolDescripcion: tab.label,
+            NombreCompleto: persona.nombreCompleto || null,
+            DocumentoIdentidad: persona.documentoIdentidad || null,
+            FechaNacimiento: persona.fechaNacimiento || null,
+            LicenciaConducir: persona.licenciaConducir || null,
+            Categoria: persona.categoria || null,
+            Celular1: persona.celular1 || null,
+            Celular2: persona.celular2 || null,
+          };
+        })
+        .filter(Boolean);
+
+      const documentosPayload = documentos.map((doc) => ({
+        Nombre: doc.name,
+        Tamano: doc.size,
+        Tipo: doc.type || null,
+      }));
+
+      const movimientosPayload = movimientos.map((mov) => ({
+        Fecha: mov.timestamp || mov.fecha,
+        FechaMostrar: mov.fecha,
+        Gestion: mov.gestion,
+        Responsable: mov.responsable,
+        Descripcion: mov.descripcion || null,
+      }));
+
+      const payload = {
         PolizaId: Number(form.polizaId),
         NroSec: form.nroSec || null,
         Emision: toDateOnly(form.emision),
@@ -436,7 +1073,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         CausalId: toNumberOrNull(form.causalId),
         ComisariaId: toNumberOrNull(form.comisariaId),
         NroDenuncia: form.nroDenuncia || null,
-        AjustadorId: toNumberOrNull(form.ajustadorId),
+        AjustadorNombre: form.ajustadorNombre || null,
         AjustadorEmail: form.ajustadorEmail || null,
         AjustadorTelefono: form.ajustadorTelefono || null,
         TallerId: toNumberOrNull(form.tallerId),
@@ -447,7 +1084,12 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         SituacionEventoId: toNumberOrNull(form.situacionEventoId),
         SituacionTextoBusq: form.situacionTextoBusq || null,
         Observaciones: form.observaciones || null,
-      });
+        Documentos: documentosPayload,
+        Seguimientos: movimientosPayload,
+        PersonasInvolucradas: participantesPayload,
+      };
+
+      await ApiService.post("/Siniestro/Crear", payload);
       onSaved?.();
     } catch (err) {
       console.error("Error guardando siniestro", err);
@@ -844,27 +1486,49 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Causal (ID)
+                    Causal
                   </label>
-                  <input
-                    type="number"
+                  <select
                     name="causalId"
                     value={form.causalId}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                    disabled={causalesLoading && !causalOptions.length}
+                  >
+                    <option value="">
+                      {causalesLoading
+                        ? "Cargando causales..."
+                        : "Seleccione una causal"}
+                    </option>
+                    {causalOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Comisaría (ID)
+                    Comisaría
                   </label>
-                  <input
-                    type="number"
+                  <select
                     name="comisariaId"
                     value={form.comisariaId}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                    disabled={comisariasLoading && !comisariaOptions.length}
+                  >
+                    <option value="">
+                      {comisariasLoading
+                        ? "Cargando comisarías..."
+                        : "Seleccione una comisaría"}
+                    </option>
+                    {comisariaOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
@@ -880,14 +1544,15 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Ajustador (ID)
+                    Ajustador
                   </label>
                   <input
-                    type="number"
-                    name="ajustadorId"
-                    value={form.ajustadorId}
+                    type="text"
+                    name="ajustadorNombre"
+                    value={form.ajustadorNombre}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
+                    placeholder="Nombre del ajustador asignado"
                   />
                 </div>
                 <div>
@@ -916,19 +1581,30 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Taller (ID)
+                    Taller
                   </label>
-                  <input
-                    type="number"
+                  <select
                     name="tallerId"
                     value={form.tallerId}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                    disabled={talleresLoading && !tallerOptions.length}
+                  >
+                    <option value="">
+                      {talleresLoading
+                        ? "Cargando talleres..."
+                        : "Seleccione un taller"}
+                    </option>
+                    {tallerOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Importe siniestro
+                    Importe del siniestro
                   </label>
                   <input
                     type="number"
@@ -1004,6 +1680,32 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
             </section>
 
             <section>
+              <div className="mb-4 flex flex-col gap-2">
+                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-100">
+                  Personas involucradas
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Complete la información de conductor, copiloto, lesionados y terceros vinculados al siniestro.
+                </p>
+              </div>
+              <PersonaTabs
+                personas={personas}
+                onPersonaChange={handlePersonaChange}
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Documentos del siniestro
+              </h3>
+              <DocumentUploader
+                documentos={documentos}
+                onAdd={handleDocumentAdd}
+                onRemove={handleDocumentRemove}
+              />
+            </section>
+
+            <section>
               <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
                 Observaciones
               </h3>
@@ -1014,6 +1716,20 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 rows={4}
                 className="form-textarea mt-1 w-full"
                 placeholder="Registre comentarios adicionales sobre el siniestro"
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Bitácora de movimientos
+              </h3>
+              <MovementLogEditor
+                movimientos={movimientos}
+                draft={movimientoDraft}
+                onDraftChange={handleMovimientoDraftChange}
+                onAddMovimiento={handleAddMovimiento}
+                onRemoveMovimiento={handleRemoveMovimiento}
+                error={movimientoError}
               />
             </section>
           </div>

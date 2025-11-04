@@ -32,7 +32,7 @@ export const buildInitialForm = () => ({
   causalId: "",
   comisariaId: "",
   nroDenuncia: "",
-  ajustadorId: "",
+  ajustadorNombre: "",
   ajustadorEmail: "",
   ajustadorTelefono: "",
   tallerId: "",
