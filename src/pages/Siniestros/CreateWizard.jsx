@@ -1,0 +1,1778 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ArrowLeftIcon,
+  ArrowUpTrayIcon,
+  CheckCircleIcon,
+  PaperClipIcon,
+  PlusIcon,
+  TrashIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
+import ApiService from "../../services/api";
+import {
+  extractItems,
+  toDateTimeValue,
+  toDecimalOrNull,
+  toNumberOrNull,
+} from "./utils";
+import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
+
+const StepIndicator = ({ currentStep }) => {
+  const steps = [
+    { id: 1, label: "Datos generales" },
+    { id: 2, label: "Detalles del siniestro" },
+  ];
+
+  return (
+    <div className="mb-6 flex items-center gap-4">
+      {steps.map((step, index) => {
+        const isActive = currentStep === step.id;
+        const isCompleted = currentStep > step.id;
+        return (
+          <React.Fragment key={step.id}>
+            <div className="flex items-center gap-2">
+              <div
+                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-medium transition-colors ${
+                  isActive
+                    ? "border-[#1e8b9c] text-[#1e8b9c]"
+                    : isCompleted
+                    ? "border-[#1e8b9c] bg-[#1e8b9c] text-white"
+                    : "border-slate-300 text-slate-500"
+                }`}
+              >
+                {isCompleted ? <CheckCircleIcon className="h-5 w-5" /> : step.id}
+              </div>
+              <span
+                className={`text-sm font-medium ${
+                  isActive
+                    ? "text-[#1e8b9c]"
+                    : isCompleted
+                    ? "text-slate-500"
+                    : "text-slate-400"
+                }`}
+              >
+                {step.label}
+              </span>
+            </div>
+            {index !== steps.length - 1 && (
+              <div className="h-px w-16 bg-slate-200" aria-hidden="true" />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+};
+
+const SummaryItem = ({ label, value }) => (
+  <div>
+    <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
+    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+      {value || "-"}
+    </p>
+  </div>
+);
+
+const personaTabs = [
+  { key: "conductor", label: "Conductor" },
+  { key: "copiloto", label: "Copiloto" },
+  { key: "lesionado", label: "Lesionado" },
+  { key: "terceros", label: "Terceros" },
+];
+
+const buildEmptyPersona = () => ({
+  nombreCompleto: "",
+  documentoIdentidad: "",
+  fechaNacimiento: "",
+  licenciaConducir: "",
+  categoria: "",
+  celular1: "",
+  celular2: "",
+});
+
+const buildInitialPersonas = () => ({
+  conductor: buildEmptyPersona(),
+  copiloto: buildEmptyPersona(),
+  lesionado: buildEmptyPersona(),
+  terceros: buildEmptyPersona(),
+});
+
+const formatFileSize = (bytes) => {
+  if (!bytes && bytes !== 0) return "-";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+const PersonaTabs = ({ personas, onPersonaChange }) => {
+  const [activeTab, setActiveTab] = useState(personaTabs[0].key);
+
+  useEffect(() => {
+    if (!personas[activeTab]) {
+      setActiveTab(personaTabs[0].key);
+    }
+  }, [personas, activeTab]);
+
+  const current = personas[activeTab] || buildEmptyPersona();
+
+  const handleFieldChange = (field, value) => {
+    const updated = { ...current, [field]: value };
+    onPersonaChange(activeTab, updated);
+  };
+
+  return (
+    <div className="rounded-xl border border-slate-200 p-4">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {personaTabs.map((tab) => {
+          const isActive = tab.key === activeTab;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                isActive
+                  ? "bg-[#1e8b9c] text-white shadow"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Nombres completos <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.nombreCompleto}
+            onChange={(e) => handleFieldChange("nombreCompleto", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Ingrese el nombre completo"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Doc. identidad <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.documentoIdentidad}
+            onChange={(e) =>
+              handleFieldChange("documentoIdentidad", e.target.value)
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Número de documento"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            F. nacimiento <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="date"
+            value={current.fechaNacimiento}
+            onChange={(e) =>
+              handleFieldChange("fechaNacimiento", e.target.value)
+            }
+            className="form-input mt-1 w-full"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Lic. de conducir <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.licenciaConducir}
+            onChange={(e) =>
+              handleFieldChange("licenciaConducir", e.target.value)
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Número de licencia"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Categoría
+          </label>
+          <input
+            type="text"
+            value={current.categoria}
+            onChange={(e) => handleFieldChange("categoria", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Categoría del brevete"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Celular 1 <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={current.celular1}
+            onChange={(e) => handleFieldChange("celular1", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Número principal"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Celular 2
+          </label>
+          <input
+            type="text"
+            value={current.celular2}
+            onChange={(e) => handleFieldChange("celular2", e.target.value)}
+            className="form-input mt-1 w-full"
+            placeholder="Número alternativo"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const DocumentUploader = ({ documentos, onAdd, onRemove }) => (
+  <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4">
+    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex-1">
+        <p className="text-sm font-medium text-slate-600">
+          Documentos
+        </p>
+        <p className="text-xs text-slate-500">
+          Adjunte documentos relevantes en formato PDF, JPG o PNG.
+        </p>
+        <div className="mt-4 flex flex-col gap-2">
+          {documentos.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No se han cargado documentos para este siniestro.
+            </p>
+          ) : (
+            documentos.map((doc) => (
+              <div
+                key={doc.id}
+                className="flex items-center justify-between rounded-lg bg-white px-3 py-2 shadow-sm"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="rounded-full bg-[#1e8b9c]/10 p-2 text-[#1e8b9c]">
+                    <PaperClipIcon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium text-slate-700">
+                      {doc.name}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      {formatFileSize(doc.size)}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onRemove(doc.id)}
+                  className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-red-500"
+                  title="Eliminar documento"
+                >
+                  <TrashIcon className="h-5 w-5" />
+                </button>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+      <div className="w-full max-w-xs">
+        <label className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-[#1e8b9c] bg-white px-4 py-6 text-[#1e8b9c] shadow-sm transition hover:bg-[#1e8b9c] hover:text-white">
+          <ArrowUpTrayIcon className="h-6 w-6" />
+          <span className="text-sm font-semibold">Seleccionar archivos</span>
+          <input
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(event) => {
+              const files = Array.from(event.target.files || []);
+              onAdd(files);
+              event.target.value = "";
+            }}
+            accept=".pdf,.jpg,.jpeg,.png"
+          />
+        </label>
+        <p className="mt-2 text-xs text-slate-400">
+          Tamaño máximo sugerido: 10 MB por archivo.
+        </p>
+      </div>
+    </div>
+  </div>
+);
+
+const MovementLogEditor = ({
+  movimientos,
+  draft,
+  onDraftChange,
+  onAddMovimiento,
+  onRemoveMovimiento,
+  error,
+}) => (
+  <div className="rounded-xl border border-slate-200 p-4">
+    <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2">
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Gestión <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={draft.gestion}
+            onChange={(e) =>
+              onDraftChange({ ...draft, gestion: e.target.value })
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Resumen de la gestión"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Responsable <span className="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            value={draft.responsable}
+            onChange={(e) =>
+              onDraftChange({ ...draft, responsable: e.target.value })
+            }
+            className="form-input mt-1 w-full"
+            placeholder="Nombre del responsable"
+          />
+        </div>
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium text-slate-600">
+            Descripción
+          </label>
+          <textarea
+            value={draft.descripcion}
+            onChange={(e) =>
+              onDraftChange({ ...draft, descripcion: e.target.value })
+            }
+            rows={3}
+            className="form-textarea mt-1 w-full"
+            placeholder="Detalle las acciones realizadas"
+          />
+        </div>
+      </div>
+      <div className="flex w-full max-w-xs flex-col gap-2">
+        <button
+          type="button"
+          onClick={onAddMovimiento}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79]"
+        >
+          <PlusIcon className="h-5 w-5" /> Agregar seguimiento
+        </button>
+        {error && <p className="text-xs text-red-500">{error}</p>}
+      </div>
+    </div>
+    <div className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-slate-200">
+        <thead className="bg-slate-50">
+          <tr>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Fecha
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Gestión
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Responsable
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Descripción
+            </th>
+            <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200 bg-white">
+          {movimientos.length === 0 ? (
+            <tr>
+              <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
+                No se han agregado seguimientos.
+              </td>
+            </tr>
+          ) : (
+            movimientos.map((movimiento) => (
+              <tr key={movimiento.id} className="hover:bg-slate-50">
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.fecha}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.gestion}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.responsable}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.descripcion || "-"}
+                </td>
+                <td className="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    onClick={() => onRemoveMovimiento(movimiento.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-red-100 px-3 py-1 text-xs font-semibold text-red-500 transition hover:bg-red-50"
+                  >
+                    <TrashIcon className="h-4 w-4" /> Eliminar
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+);
+
+const toDateOnly = (value) => {
+  const iso = toDateTimeValue(value);
+  return iso ? iso.substring(0, 10) : null;
+};
+
+const toTimeValue = (value) => {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^\d{2}:\d{2}$/.test(trimmed)) {
+    return `${trimmed}:00`;
+  }
+  return trimmed;
+};
+
+const buildVehiculoLabel = (vehiculo) => {
+  const placa = getPolizaDisplayValue(vehiculo, ["placa", "Placa"]);
+  const detalles = [
+    getPolizaDisplayValue(vehiculo, ["marca", "Marca"]),
+    getPolizaDisplayValue(vehiculo, ["modelo", "Modelo"]),
+    getPolizaDisplayValue(vehiculo, ["anio", "Anio", "anioFabricacion", "AnioFabricacion"]),
+  ]
+    .filter(Boolean)
+    .join(" - ");
+  if (placa && detalles) {
+    return `${placa} | ${detalles}`;
+  }
+  return placa || detalles || "";
+};
+
+export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
+  const [form, setForm] = useState(buildInitialForm);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [personas, setPersonas] = useState(buildInitialPersonas);
+  const [documentos, setDocumentos] = useState([]);
+  const [movimientos, setMovimientos] = useState([]);
+  const [movimientoDraft, setMovimientoDraft] = useState({
+    gestion: "",
+    responsable: "",
+    descripcion: "",
+  });
+  const [movimientoError, setMovimientoError] = useState("");
+  const [vehiculos, setVehiculos] = useState([]);
+  const [vehiculosLoading, setVehiculosLoading] = useState(false);
+  const [placaOptions, setPlacaOptions] = useState([]);
+  const [placaQuery, setPlacaQuery] = useState("");
+  const [placaLoading, setPlacaLoading] = useState(false);
+  const [ejecutivos, setEjecutivos] = useState([]);
+  const [ejecutivosLoading, setEjecutivosLoading] = useState(false);
+  const [causales, setCausales] = useState([]);
+  const [causalesLoading, setCausalesLoading] = useState(false);
+  const [comisarias, setComisarias] = useState([]);
+  const [comisariasLoading, setComisariasLoading] = useState(false);
+  const [talleres, setTalleres] = useState([]);
+  const [talleresLoading, setTalleresLoading] = useState(false);
+
+  const polizaRamo = useMemo(() => {
+    if (!poliza) return "";
+    return (
+      getPolizaDisplayValue(poliza, [
+        "ramoNombre",
+        "ramo",
+        "RamoNombre",
+        "ramoDescripcion",
+        "ramoPoliza",
+      ]) || ""
+    );
+  }, [poliza]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadEjecutivos = async () => {
+      setEjecutivosLoading(true);
+      try {
+        const { data } = await ApiService.get(
+          "/Trabajador/ObtenerComerciales"
+        );
+        if (!isMounted) return;
+        setEjecutivos(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando ejecutivos", err);
+        setEjecutivos([]);
+      }
+      if (isMounted) {
+        setEjecutivosLoading(false);
+      }
+    };
+
+    loadEjecutivos();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCatalog = async (endpoint, setter, loadingSetter) => {
+      loadingSetter(true);
+      try {
+        const response = await ApiService.get(endpoint, {
+          page: 1,
+          pageSize: 200,
+        });
+        if (!isMounted) return;
+        setter(Array.isArray(response?.data) ? response.data : []);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error(`Error cargando catálogo ${endpoint}`, err);
+        setter([]);
+      }
+      if (isMounted) {
+        loadingSetter(false);
+      }
+    };
+
+    loadCatalog("/SiniestroCausal", setCausales, setCausalesLoading);
+    loadCatalog("/SiniestroComisaria", setComisarias, setComisariasLoading);
+    loadCatalog("/SiniestroTaller", setTalleres, setTalleresLoading);
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!poliza) return;
+    const polizaId = getPolizaDisplayValue(poliza, [
+      "id",
+      "Id",
+      "polizaId",
+      "PolizaId",
+    ]);
+    const numeroPoliza =
+      getPolizaDisplayValue(poliza, [
+        "numero",
+        "Numero",
+        "numeroPoliza",
+        "NumeroPoliza",
+      ]) || "";
+    const contratante =
+      getPolizaDisplayValue(poliza, [
+        "cliente",
+        "Cliente",
+        "tomador",
+        "Tomador",
+        "contratante",
+        "Contratante",
+      ]) || "";
+    const emision = getPolizaDisplayValue(poliza, [
+      "fechaEmision",
+      "FechaEmision",
+      "emision",
+      "Emision",
+    ]);
+    const ejecutivoId = getPolizaDisplayValue(poliza, [
+      "trabajadorId",
+      "TrabajadorId",
+      "ejecutivoId",
+      "EjecutivoId",
+    ]);
+
+    setForm({
+      ...buildInitialForm(),
+      polizaId: polizaId ? String(polizaId) : "",
+      polizaNumero: numeroPoliza,
+      contratanteNombre: contratante,
+      ramo: polizaRamo || "",
+      emision: emision ? String(emision).substring(0, 10) : "",
+      ejecutivoId: ejecutivoId ? String(ejecutivoId) : "",
+    });
+    setCurrentStep(1);
+    setError("");
+    setPlacaQuery("");
+    setPersonas(buildInitialPersonas());
+    setDocumentos([]);
+    setMovimientos([]);
+    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoError("");
+  }, [poliza, polizaRamo]);
+
+  const polizaEjecutivoId = useMemo(() => {
+    if (!poliza) return "";
+    const value = getPolizaDisplayValue(poliza, [
+      "trabajadorId",
+      "TrabajadorId",
+      "ejecutivoId",
+      "EjecutivoId",
+    ]);
+    return value !== "" && value != null ? String(value) : "";
+  }, [poliza]);
+
+  const ejecutivoOptions = useMemo(() => {
+    const normalized = (Array.isArray(ejecutivos) ? ejecutivos : [])
+      .map((ej) => {
+        const id =
+          ej?.id ??
+          ej?.trabajadorId ??
+          ej?.idTrabajador ??
+          ej?.Id ??
+          ej?.value ??
+          ej?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          ej?.nombre ??
+          ej?.nombreCompleto ??
+          ej?.descripcion ??
+          ej?.ejecutivo ??
+          ej?.label ??
+          ej?.razonSocial ??
+          ej?.razon_social ??
+          ej?.fullName ??
+          ej?.full_name ??
+          ej?.nombreTrabajador ??
+          ej?.Nombre ??
+          ej?.NombreCompleto ??
+          ej?.texto ??
+          ej?.NombreEjecutivo;
+        return { id: String(id), nombre: nombre || String(id) };
+      })
+      .filter(Boolean);
+
+    if (!polizaEjecutivoId) {
+      return normalized;
+    }
+
+    const exists = normalized.some((ej) => ej.id === polizaEjecutivoId);
+    if (exists) {
+      return normalized;
+    }
+
+    const polizaEjecutivoNombre =
+      getPolizaDisplayValue(poliza, [
+        "ejecutivo",
+        "Ejecutivo",
+        "ejecutivoNombre",
+        "EjecutivoNombre",
+        "trabajadorNombre",
+        "TrabajadorNombre",
+      ]) || "Ejecutivo asignado";
+
+    return [
+      ...normalized,
+      { id: polizaEjecutivoId, nombre: polizaEjecutivoNombre },
+    ];
+  }, [ejecutivos, poliza, polizaEjecutivoId]);
+
+  const selectedCausalId = form.causalId;
+  const selectedComisariaId = form.comisariaId;
+  const selectedTallerId = form.tallerId;
+
+  const causalOptions = useMemo(() => {
+    const normalized = (Array.isArray(causales) ? causales : [])
+      .map((causal) => {
+        const id =
+          causal?.causalId ??
+          causal?.id ??
+          causal?.Id ??
+          causal?.value ??
+          causal?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          causal?.nombre ??
+          causal?.descripcion ??
+          causal?.detalle ??
+          causal?.Nombre ??
+          causal?.Descripcion ??
+          `Causal ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedCausalId &&
+      !normalized.some((option) => option.id === String(selectedCausalId))
+    ) {
+      normalized.push({
+        id: String(selectedCausalId),
+        nombre: `Seleccionada (${selectedCausalId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [causales, selectedCausalId]);
+
+  const comisariaOptions = useMemo(() => {
+    const normalized = (Array.isArray(comisarias) ? comisarias : [])
+      .map((comisaria) => {
+        const id =
+          comisaria?.comisariaId ??
+          comisaria?.id ??
+          comisaria?.Id ??
+          comisaria?.value ??
+          comisaria?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          comisaria?.nombre ??
+          comisaria?.descripcion ??
+          comisaria?.direccion ??
+          comisaria?.Nombre ??
+          comisaria?.Descripcion ??
+          `Comisaría ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedComisariaId &&
+      !normalized.some((option) => option.id === String(selectedComisariaId))
+    ) {
+      normalized.push({
+        id: String(selectedComisariaId),
+        nombre: `Seleccionada (${selectedComisariaId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [comisarias, selectedComisariaId]);
+
+  const tallerOptions = useMemo(() => {
+    const normalized = (Array.isArray(talleres) ? talleres : [])
+      .map((taller) => {
+        const id =
+          taller?.tallerId ??
+          taller?.id ??
+          taller?.Id ??
+          taller?.value ??
+          taller?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          taller?.nombre ??
+          taller?.razonSocial ??
+          taller?.descripcion ??
+          taller?.Nombre ??
+          taller?.RazonSocial ??
+          `Taller ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedTallerId &&
+      !normalized.some((option) => option.id === String(selectedTallerId))
+    ) {
+      normalized.push({
+        id: String(selectedTallerId),
+        nombre: `Seleccionado (${selectedTallerId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [talleres, selectedTallerId]);
+
+  useEffect(() => {
+    if (!poliza) {
+      setVehiculos([]);
+      setPlacaOptions([]);
+      return;
+    }
+    const polizaIdNumber = Number(
+      getPolizaDisplayValue(poliza, ["id", "Id", "polizaId", "PolizaId"])
+    );
+    if (!polizaIdNumber) {
+      setVehiculos([]);
+      setPlacaOptions([]);
+      return;
+    }
+
+    const loadVehiculos = async () => {
+      setVehiculosLoading(true);
+      try {
+        const res = await ApiService.get("/ExtractoVehiculoItem", {
+          polizaId: polizaIdNumber,
+          page: 1,
+          pageSize: 200,
+        });
+        const items = extractItems(res);
+        setVehiculos(items);
+        setPlacaOptions(items);
+      } catch (err) {
+        console.error("Error cargando vehículos", err);
+        setVehiculos([]);
+        setPlacaOptions([]);
+      }
+      setVehiculosLoading(false);
+    };
+
+    loadVehiculos();
+  }, [poliza]);
+
+  useEffect(() => {
+    if (!poliza) return;
+    const polizaIdNumber = Number(
+      getPolizaDisplayValue(poliza, ["id", "Id", "polizaId", "PolizaId"])
+    );
+    if (!polizaIdNumber) return;
+    const query = placaQuery.trim();
+    if (!query) {
+      setPlacaOptions(vehiculos);
+      setPlacaLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPlacaLoading(true);
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await ApiService.get("/ExtractoVehiculoItem", {
+          polizaId: polizaIdNumber,
+          placa: query,
+          page: 1,
+          pageSize: 15,
+        });
+        if (cancelled) return;
+        const items = extractItems(res);
+        setPlacaOptions(items.length ? items : vehiculos);
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Error buscando placas", err);
+          setPlacaOptions(vehiculos);
+        }
+      }
+      if (!cancelled) {
+        setPlacaLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+      setPlacaLoading(false);
+    };
+  }, [placaQuery, poliza, vehiculos]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handlePlacaChange = (value) => {
+    setForm((prev) => ({
+      ...prev,
+      vehiculoPlaca: value,
+    }));
+    setPlacaQuery(value);
+  };
+
+  const handlePersonaChange = (rol, updatedPersona) => {
+    setPersonas((prev) => ({
+      ...prev,
+      [rol]: { ...buildEmptyPersona(), ...updatedPersona },
+    }));
+  };
+
+  const handleDocumentAdd = (files) => {
+    if (!files || files.length === 0) {
+      return;
+    }
+    setDocumentos((prev) => {
+      const existingKeys = new Set(prev.map((doc) => doc.key));
+      const additions = files
+        .map((file) => {
+          const key = `${file.name}-${file.size}-${file.lastModified}`;
+          if (existingKeys.has(key)) {
+            return null;
+          }
+          return {
+            id: `${key}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+            key,
+            file,
+            name: file.name,
+            size: file.size,
+            type: file.type,
+          };
+        })
+        .filter(Boolean);
+      return [...prev, ...additions];
+    });
+  };
+
+  const handleDocumentRemove = (id) => {
+    setDocumentos((prev) => prev.filter((doc) => doc.id !== id));
+  };
+
+  const handleMovimientoDraftChange = (nextDraft) => {
+    setMovimientoError("");
+    setMovimientoDraft(nextDraft);
+  };
+
+  const handleAddMovimiento = () => {
+    if (!movimientoDraft.gestion.trim() || !movimientoDraft.responsable.trim()) {
+      setMovimientoError("Complete la gestión y el responsable para registrar el seguimiento");
+      return;
+    }
+
+    const now = new Date();
+    const displayDate = now.toLocaleString("es-PE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+
+    setMovimientos((prev) => [
+      ...prev,
+      {
+        id: `${now.getTime()}-${Math.random().toString(16).slice(2)}`,
+        fecha: displayDate,
+        timestamp: now.toISOString(),
+        gestion: movimientoDraft.gestion.trim(),
+        responsable: movimientoDraft.responsable.trim(),
+        descripcion: movimientoDraft.descripcion.trim(),
+      },
+    ]);
+    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoError("");
+  };
+
+  const handleRemoveMovimiento = (id) => {
+    setMovimientos((prev) => prev.filter((mov) => mov.id !== id));
+  };
+
+  const validateStepOne = () => {
+    if (!form.polizaId) {
+      return "Debe seleccionar una póliza válida";
+    }
+    if (!form.nroSiniestroCompania) {
+      return "Ingrese el número de siniestro de la compañía";
+    }
+    if (!form.fechaSiniestro) {
+      return "Indique la fecha del siniestro";
+    }
+    if (!form.horaSiniestro) {
+      return "Indique la hora del siniestro";
+    }
+    return "";
+  };
+
+  const handleNext = () => {
+    const validation = validateStepOne();
+    if (validation) {
+      setError(validation);
+      return;
+    }
+    setError("");
+    setCurrentStep(2);
+  };
+
+  const handleBack = () => {
+    setError("");
+    setCurrentStep((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!form.localidad || !form.lugarSiniestro) {
+      setError("Debe indicar la localidad y lugar del siniestro");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const participantesPayload = personaTabs
+        .map((tab) => {
+          const persona = personas[tab.key] || buildEmptyPersona();
+          const hasData = Object.values(persona).some((value) => {
+            if (typeof value === "string") {
+              return value.trim() !== "";
+            }
+            return value != null && value !== "";
+          });
+          if (!hasData) {
+            return null;
+          }
+          return {
+            Rol: tab.key,
+            RolDescripcion: tab.label,
+            NombreCompleto: persona.nombreCompleto || null,
+            DocumentoIdentidad: persona.documentoIdentidad || null,
+            FechaNacimiento: persona.fechaNacimiento || null,
+            LicenciaConducir: persona.licenciaConducir || null,
+            Categoria: persona.categoria || null,
+            Celular1: persona.celular1 || null,
+            Celular2: persona.celular2 || null,
+          };
+        })
+        .filter(Boolean);
+
+      const documentosPayload = documentos.map((doc) => ({
+        Nombre: doc.name,
+        Tamano: doc.size,
+        Tipo: doc.type || null,
+      }));
+
+      const movimientosPayload = movimientos.map((mov) => ({
+        Fecha: mov.timestamp || mov.fecha,
+        FechaMostrar: mov.fecha,
+        Gestion: mov.gestion,
+        Responsable: mov.responsable,
+        Descripcion: mov.descripcion || null,
+      }));
+
+      const payload = {
+        PolizaId: Number(form.polizaId),
+        NroSec: form.nroSec || null,
+        Emision: toDateOnly(form.emision),
+        Creador: form.creador || null,
+        EjecutivoId: toNumberOrNull(form.ejecutivoId),
+        NroSiniestroCompania: form.nroSiniestroCompania || null,
+        ContratanteNombre: form.contratanteNombre || null,
+        NumeroDeclaracion: toNumberOrNull(form.numeroDeclaracion),
+        DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
+        EmailContacto: form.emailContacto || null,
+        Celular1: form.celular1 || null,
+        Celular2: form.celular2 || null,
+        Telefono: form.telefono || null,
+        FechaReporte: toDateOnly(form.fechaReporte),
+        HoraReporte: toTimeValue(form.horaReporte),
+        FechaSiniestro: toDateOnly(form.fechaSiniestro),
+        HoraSiniestro: toTimeValue(form.horaSiniestro),
+        Localidad: form.localidad || null,
+        LugarSiniestro: form.lugarSiniestro || null,
+        VehiculoPlaca: form.vehiculoPlaca || null,
+        Ramo: form.ramo || null,
+        EjecutivoCia: form.ejecutivoCia || null,
+        CausalId: toNumberOrNull(form.causalId),
+        ComisariaId: toNumberOrNull(form.comisariaId),
+        NroDenuncia: form.nroDenuncia || null,
+        AjustadorNombre: form.ajustadorNombre || null,
+        AjustadorEmail: form.ajustadorEmail || null,
+        AjustadorTelefono: form.ajustadorTelefono || null,
+        TallerId: toNumberOrNull(form.tallerId),
+        ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
+        DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
+        DeducibleDescripcion: form.deducibleDescripcion || null,
+        SituacionId: toNumberOrNull(form.situacionId),
+        SituacionEventoId: toNumberOrNull(form.situacionEventoId),
+        SituacionTextoBusq: form.situacionTextoBusq || null,
+        Observaciones: form.observaciones || null,
+        Documentos: documentosPayload,
+        Seguimientos: movimientosPayload,
+        PersonasInvolucradas: participantesPayload,
+      };
+
+      await ApiService.post("/Siniestro/Crear", payload);
+      onSaved?.();
+    } catch (err) {
+      console.error("Error guardando siniestro", err);
+      setError(
+        err?.response?.data?.message ||
+          "No se pudo registrar el siniestro. Intente nuevamente"
+      );
+    }
+    setLoading(false);
+  };
+
+  if (!poliza) {
+    return (
+      <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900">
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <p className="text-sm uppercase tracking-wide text-[#1e8b9c]">
+              Registro de siniestro
+            </p>
+            <h2 className="text-2xl font-semibold text-slate-800 dark:text-slate-100">
+              Información de póliza no disponible
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            onClick={onCancel}
+          >
+            <XMarkIcon className="h-6 w-6" />
+          </button>
+        </div>
+        <div className="flex flex-1 items-center justify-center text-center text-slate-500 dark:text-slate-300">
+          <div>
+            <p>No se pudo cargar la información de la póliza seleccionada.</p>
+            <button
+              type="button"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79]"
+              onClick={onCancel}
+            >
+              <ArrowLeftIcon className="h-5 w-5" /> Volver
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900">
+      <div className="flex items-center justify-between">
+        <div>
+          <button
+            type="button"
+            className="mb-2 inline-flex items-center gap-2 text-sm font-semibold text-[#1e8b9c] transition hover:text-[#166b79]"
+            onClick={onCancel}
+          >
+            <ArrowLeftIcon className="h-4 w-4" /> Volver a siniestros
+          </button>
+          <p className="text-sm uppercase tracking-wide text-[#1e8b9c]">
+            Registro de siniestro
+          </p>
+          <h2 className="text-2xl font-semibold text-slate-800 dark:text-slate-100">
+            Nuevo siniestro
+          </h2>
+        </div>
+        <button
+          type="button"
+          className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+          onClick={onCancel}
+        >
+          <XMarkIcon className="h-6 w-6" />
+        </button>
+      </div>
+
+      <StepIndicator currentStep={currentStep} />
+
+      <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 md:p-6 dark:border-slate-700 dark:bg-slate-800/40">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <SummaryItem label="N° póliza" value={form.polizaNumero} />
+          <SummaryItem label="Contratante" value={form.contratanteNombre} />
+          <SummaryItem label="Ramo" value={polizaRamo} />
+          <SummaryItem
+            label="Emisión"
+            value={form.emision ? form.emision : "-"}
+          />
+        </div>
+      </div>
+
+      <form onSubmit={handleSave} className="mt-6 flex-1 overflow-y-auto">
+        {error && (
+          <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            {error}
+          </div>
+        )}
+
+        {currentStep === 1 && (
+          <div className="space-y-8">
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Información general
+              </h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Número de siniestro compañía *
+                  </label>
+                  <input
+                    type="text"
+                    name="nroSiniestroCompania"
+                    value={form.nroSiniestroCompania}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el número entregado por la compañía"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Número secuencial
+                  </label>
+                  <input
+                    type="text"
+                    name="nroSec"
+                    value={form.nroSec}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el correlativo interno"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha de emisión
+                  </label>
+                  <input
+                    type="date"
+                    name="emision"
+                    value={form.emision}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Número de declaración
+                  </label>
+                  <input
+                    type="number"
+                    name="numeroDeclaracion"
+                    value={form.numeroDeclaracion}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el número de declaración"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha declaración broker
+                  </label>
+                  <input
+                    type="date"
+                    name="declaraBrokerFecha"
+                    value={form.declaraBrokerFecha}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha de reporte
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaReporte"
+                    value={form.fechaReporte}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Hora de reporte
+                  </label>
+                  <input
+                    type="time"
+                    name="horaReporte"
+                    value={form.horaReporte}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha del siniestro *
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaSiniestro"
+                    value={form.fechaSiniestro}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Hora del siniestro *
+                  </label>
+                  <input
+                    type="time"
+                    name="horaSiniestro"
+                    value={form.horaSiniestro}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Responsables y contacto
+              </h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Creador
+                  </label>
+                  <input
+                    type="text"
+                    name="creador"
+                    value={form.creador}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Nombre del registrador"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Ejecutivo interno
+                  </label>
+                  <select
+                    name="ejecutivoId"
+                    value={form.ejecutivoId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={ejecutivosLoading && !ejecutivoOptions.length}
+                  >
+                    <option value="">
+                      {ejecutivosLoading
+                        ? "Cargando ejecutivos..."
+                        : "Seleccione un ejecutivo"}
+                    </option>
+                    {ejecutivoOptions.map((ej) => (
+                      <option key={ej.id} value={ej.id}>
+                        {ej.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Email de contacto
+                  </label>
+                  <input
+                    type="email"
+                    name="emailContacto"
+                    value={form.emailContacto}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="correo@dominio.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Celular 1
+                  </label>
+                  <input
+                    type="text"
+                    name="celular1"
+                    value={form.celular1}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el número de contacto"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Celular 2
+                  </label>
+                  <input
+                    type="text"
+                    name="celular2"
+                    value={form.celular2}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Teléfono
+                  </label>
+                  <input
+                    type="text"
+                    name="telefono"
+                    value={form.telefono}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {currentStep === 2 && (
+          <div className="space-y-8">
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Detalles del siniestro
+              </h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Localidad *
+                  </label>
+                  <input
+                    type="text"
+                    name="localidad"
+                    value={form.localidad}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese la localidad"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Lugar del siniestro *
+                  </label>
+                  <input
+                    type="text"
+                    name="lugarSiniestro"
+                    value={form.lugarSiniestro}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Dirección o punto de referencia"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Placa del vehículo
+                  </label>
+                  <input
+                    type="text"
+                    name="vehiculoPlaca"
+                    value={form.vehiculoPlaca}
+                    onChange={(e) => handlePlacaChange(e.target.value)}
+                    list="placa-suggestions"
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese la placa"
+                    autoComplete="off"
+                  />
+                  <datalist id="placa-suggestions">
+                    {placaOptions.map((vehiculo) => {
+                      const placa = getPolizaDisplayValue(vehiculo, [
+                        "placa",
+                        "Placa",
+                      ]);
+                      const label = buildVehiculoLabel(vehiculo);
+                      if (!placa && !label) {
+                        return null;
+                      }
+                      return (
+                        <option key={`${placa || label}`} value={placa || label}>
+                          {label}
+                        </option>
+                      );
+                    })}
+                  </datalist>
+                  {(vehiculosLoading || placaLoading) && (
+                    <p className="mt-1 text-xs text-slate-400">
+                      {placaLoading ? "Buscando placas..." : "Cargando vehículos..."}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Ejecutivo compañía
+                  </label>
+                  <input
+                    type="text"
+                    name="ejecutivoCia"
+                    value={form.ejecutivoCia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Causal
+                  </label>
+                  <select
+                    name="causalId"
+                    value={form.causalId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={causalesLoading && !causalOptions.length}
+                  >
+                    <option value="">
+                      {causalesLoading
+                        ? "Cargando causales..."
+                        : "Seleccione una causal"}
+                    </option>
+                    {causalOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Comisaría
+                  </label>
+                  <select
+                    name="comisariaId"
+                    value={form.comisariaId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={comisariasLoading && !comisariaOptions.length}
+                  >
+                    <option value="">
+                      {comisariasLoading
+                        ? "Cargando comisarías..."
+                        : "Seleccione una comisaría"}
+                    </option>
+                    {comisariaOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Número de denuncia
+                  </label>
+                  <input
+                    type="text"
+                    name="nroDenuncia"
+                    value={form.nroDenuncia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Ajustador
+                  </label>
+                  <input
+                    type="text"
+                    name="ajustadorNombre"
+                    value={form.ajustadorNombre}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Nombre del ajustador asignado"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Email ajustador
+                  </label>
+                  <input
+                    type="email"
+                    name="ajustadorEmail"
+                    value={form.ajustadorEmail}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Teléfono ajustador
+                  </label>
+                  <input
+                    type="text"
+                    name="ajustadorTelefono"
+                    value={form.ajustadorTelefono}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Taller
+                  </label>
+                  <select
+                    name="tallerId"
+                    value={form.tallerId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={talleresLoading && !tallerOptions.length}
+                  >
+                    <option value="">
+                      {talleresLoading
+                        ? "Cargando talleres..."
+                        : "Seleccione un taller"}
+                    </option>
+                    {tallerOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Importe del siniestro
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    name="importeSiniestro"
+                    value={form.importeSiniestro}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Deducible (monto)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    name="deducibleMonto"
+                    value={form.deducibleMonto}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Deducible (descripción)
+                  </label>
+                  <input
+                    type="text"
+                    name="deducibleDescripcion"
+                    value={form.deducibleDescripcion}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Situación (ID)
+                  </label>
+                  <input
+                    type="number"
+                    name="situacionId"
+                    value={form.situacionId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Situación evento (ID)
+                  </label>
+                  <input
+                    type="number"
+                    name="situacionEventoId"
+                    value={form.situacionEventoId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-slate-600">
+                    Búsqueda de situación
+                  </label>
+                  <input
+                    type="text"
+                    name="situacionTextoBusq"
+                    value={form.situacionTextoBusq}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div className="mb-4 flex flex-col gap-2">
+                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-100">
+                  Personas involucradas
+                </h3>
+                <p className="text-sm text-slate-500">
+                  Complete la información de conductor, copiloto, lesionados y terceros vinculados al siniestro.
+                </p>
+              </div>
+              <PersonaTabs
+                personas={personas}
+                onPersonaChange={handlePersonaChange}
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Documentos del siniestro
+              </h3>
+              <DocumentUploader
+                documentos={documentos}
+                onAdd={handleDocumentAdd}
+                onRemove={handleDocumentRemove}
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Observaciones
+              </h3>
+              <textarea
+                name="observaciones"
+                value={form.observaciones}
+                onChange={handleChange}
+                rows={4}
+                className="form-textarea mt-1 w-full"
+                placeholder="Registre comentarios adicionales sobre el siniestro"
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Bitácora de movimientos
+              </h3>
+              <MovementLogEditor
+                movimientos={movimientos}
+                draft={movimientoDraft}
+                onDraftChange={handleMovimientoDraftChange}
+                onAddMovimiento={handleAddMovimiento}
+                onRemoveMovimiento={handleRemoveMovimiento}
+                error={movimientoError}
+              />
+            </section>
+          </div>
+        )}
+
+        <div className="mt-8 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-slate-700"
+          >
+            <ArrowLeftIcon className="h-4 w-4" /> Volver a la lista
+          </button>
+          <div className="flex gap-2">
+            {currentStep > 1 && (
+              <button
+                type="button"
+                onClick={handleBack}
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+              >
+                Anterior
+              </button>
+            )}
+            {currentStep === 1 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79]"
+              >
+                Siguiente
+              </button>
+            ) : (
+              <button
+                type="submit"
+                className="rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79] disabled:opacity-60"
+                disabled={loading}
+              >
+                {loading ? "Guardando..." : "Guardar"}
+              </button>
+            )}
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+}

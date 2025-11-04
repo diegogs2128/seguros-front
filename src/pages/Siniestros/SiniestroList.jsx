@@ -9,6 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 import CreateSiniestroModal from "./Create";
+import CreateSiniestroWizard from "./CreateWizard";
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -36,6 +37,7 @@ export default function SiniestroList() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [wizardPoliza, setWizardPoliza] = useState(null);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(total / (pageSize || 1))),
@@ -112,10 +114,20 @@ export default function SiniestroList() {
     setPage(1);
   };
 
-  const handleModalSaved = () => {
-    setModalOpen(false);
+  const handleWizardSaved = useCallback(() => {
+    setWizardPoliza(null);
     fetchSiniestros();
-  };
+  }, [fetchSiniestros]);
+
+  if (wizardPoliza) {
+    return (
+      <CreateSiniestroWizard
+        poliza={wizardPoliza}
+        onCancel={() => setWizardPoliza(null)}
+        onSaved={handleWizardSaved}
+      />
+    );
+  }
 
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900">
@@ -140,7 +152,7 @@ export default function SiniestroList() {
           </button>
           <button
             type="button"
-            className="flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+            className="flex items-center gap-2 rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79]"
             onClick={() => setModalOpen(true)}
           >
             <PlusIcon className="h-5 w-5" /> Nuevo siniestro
@@ -251,7 +263,7 @@ export default function SiniestroList() {
           </p>
           <button
             type="button"
-            className="text-sm font-medium text-emerald-600 hover:text-emerald-700"
+            className="text-sm font-medium text-[#1e8b9c] hover:text-[#166b79]"
             onClick={handleResetFilters}
           >
             Limpiar filtros
@@ -310,7 +322,7 @@ export default function SiniestroList() {
                     </td>
                     <td className="px-4 py-3">
                       {item.estadoNombre ? (
-                        <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200">
+                        <span className="inline-flex items-center rounded-full bg-[#d1ecef] px-3 py-1 text-xs font-semibold text-[#166b79] dark:bg-[#1e8b9c]/20 dark:text-[#a7dbe2]">
                           {item.estadoNombre}
                         </span>
                       ) : (
@@ -392,7 +404,10 @@ export default function SiniestroList() {
       <CreateSiniestroModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        onSaved={handleModalSaved}
+        onLookupSuccess={(poliza) => {
+          setModalOpen(false);
+          setWizardPoliza(poliza);
+        }}
       />
     </div>
   );
