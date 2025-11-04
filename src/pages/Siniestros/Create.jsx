@@ -261,22 +261,34 @@ export default function CreateSiniestroModal({ open, onClose, onSaved }) {
       const response = await ApiService.get("/Poliza/BuscarPolizaSiniestro", {
         numero: lookupValue.trim(),
       });
-      debugger;
       const items = extractItems(response);
-      if (!items.length) {
+      let selected = null;
+
+      if (items.length) {
+        selected =
+          items.find((item) => {
+            const numero = getPolizaDisplayValue(item, [
+              "numero",
+              "Numero",
+              "numeroPoliza",
+              "NumeroPoliza",
+            ]);
+            return String(numero || "").trim() === lookupValue.trim();
+          }) || items[0];
+      } else if (response && typeof response === "object") {
+        const candidate =
+          response.data && typeof response.data === "object"
+            ? response.data
+            : response;
+        if (candidate && !Array.isArray(candidate)) {
+          selected = candidate;
+        }
+      }
+
+      if (!selected) {
         setLookupError("No se encontró la póliza indicada");
         return;
       }
-      const selected =
-        items.find((item) => {
-          const numero = getPolizaDisplayValue(item, [
-            "numero",
-            "Numero",
-            "numeroPoliza",
-            "NumeroPoliza",
-          ]);
-          return String(numero || "").trim() === lookupValue.trim();
-        }) || items[0];
 
       const polizaId = getPolizaDisplayValue(selected, [
         "id",
