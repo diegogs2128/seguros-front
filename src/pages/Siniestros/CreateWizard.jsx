@@ -112,6 +112,8 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [placaOptions, setPlacaOptions] = useState([]);
   const [placaQuery, setPlacaQuery] = useState("");
   const [placaLoading, setPlacaLoading] = useState(false);
+  const [ejecutivos, setEjecutivos] = useState([]);
+  const [ejecutivosLoading, setEjecutivosLoading] = useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -125,6 +127,33 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       ]) || ""
     );
   }, [poliza]);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadEjecutivos = async () => {
+      setEjecutivosLoading(true);
+      try {
+        const { data } = await ApiService.get(
+          "/Trabajador/ObtenerComerciales"
+        );
+        if (!isMounted) return;
+        setEjecutivos(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando ejecutivos", err);
+        setEjecutivos([]);
+      }
+      if (isMounted) {
+        setEjecutivosLoading(false);
+      }
+    };
+
+    loadEjecutivos();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!poliza) return;
@@ -156,6 +185,12 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       "emision",
       "Emision",
     ]);
+    const ejecutivoId = getPolizaDisplayValue(poliza, [
+      "trabajadorId",
+      "TrabajadorId",
+      "ejecutivoId",
+      "EjecutivoId",
+    ]);
 
     setForm({
       ...buildInitialForm(),
@@ -164,11 +199,78 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       contratanteNombre: contratante,
       ramo: polizaRamo || "",
       emision: emision ? String(emision).substring(0, 10) : "",
+      ejecutivoId: ejecutivoId ? String(ejecutivoId) : "",
     });
     setCurrentStep(1);
     setError("");
     setPlacaQuery("");
   }, [poliza, polizaRamo]);
+
+  const polizaEjecutivoId = useMemo(() => {
+    if (!poliza) return "";
+    const value = getPolizaDisplayValue(poliza, [
+      "trabajadorId",
+      "TrabajadorId",
+      "ejecutivoId",
+      "EjecutivoId",
+    ]);
+    return value !== "" && value != null ? String(value) : "";
+  }, [poliza]);
+
+  const ejecutivoOptions = useMemo(() => {
+    const normalized = (Array.isArray(ejecutivos) ? ejecutivos : [])
+      .map((ej) => {
+        const id =
+          ej?.id ??
+          ej?.trabajadorId ??
+          ej?.idTrabajador ??
+          ej?.Id ??
+          ej?.value ??
+          ej?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          ej?.nombre ??
+          ej?.nombreCompleto ??
+          ej?.descripcion ??
+          ej?.ejecutivo ??
+          ej?.label ??
+          ej?.razonSocial ??
+          ej?.razon_social ??
+          ej?.fullName ??
+          ej?.full_name ??
+          ej?.nombreTrabajador ??
+          ej?.Nombre ??
+          ej?.NombreCompleto ??
+          ej?.texto ??
+          ej?.NombreEjecutivo;
+        return { id: String(id), nombre: nombre || String(id) };
+      })
+      .filter(Boolean);
+
+    if (!polizaEjecutivoId) {
+      return normalized;
+    }
+
+    const exists = normalized.some((ej) => ej.id === polizaEjecutivoId);
+    if (exists) {
+      return normalized;
+    }
+
+    const polizaEjecutivoNombre =
+      getPolizaDisplayValue(poliza, [
+        "ejecutivo",
+        "Ejecutivo",
+        "ejecutivoNombre",
+        "EjecutivoNombre",
+        "trabajadorNombre",
+        "TrabajadorNombre",
+      ]) || "Ejecutivo asignado";
+
+    return [
+      ...normalized,
+      { id: polizaEjecutivoId, nombre: polizaEjecutivoNombre },
+    ];
+  }, [ejecutivos, poliza, polizaEjecutivoId]);
 
   useEffect(() => {
     if (!poliza) {
@@ -584,14 +686,24 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                   <label className="block text-sm font-medium text-slate-600">
                     Ejecutivo interno
                   </label>
-                  <input
-                    type="number"
+                  <select
                     name="ejecutivoId"
                     value={form.ejecutivoId}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="ID del ejecutivo"
-                  />
+                    className="form-select mt-1 w-full"
+                    disabled={ejecutivosLoading && !ejecutivoOptions.length}
+                  >
+                    <option value="">
+                      {ejecutivosLoading
+                        ? "Cargando ejecutivos..."
+                        : "Seleccione un ejecutivo"}
+                    </option>
+                    {ejecutivoOptions.map((ej) => (
+                      <option key={ej.id} value={ej.id}>
+                        {ej.nombre}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
