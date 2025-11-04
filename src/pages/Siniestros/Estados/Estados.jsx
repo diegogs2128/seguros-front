@@ -161,7 +161,7 @@ export default function EstadosSiniestro() {
                     <span
                       className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
                         item.activo
-                          ? "bg-emerald-100 text-emerald-700"
+                          ? "bg-[#d1ecef] text-[#166b79]"
                           : "bg-rose-100 text-rose-600"
                       }`}
                     >
