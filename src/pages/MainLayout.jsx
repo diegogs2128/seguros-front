@@ -4,7 +4,10 @@ import Header from "../partials/Header";
 import { Outlet } from "react-router-dom";
 
 export default function MainLayout() {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(min-width: 1024px)").matches;
+  });
 
   return (
     <div className="flex h-screen overflow-hidden">

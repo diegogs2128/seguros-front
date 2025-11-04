@@ -242,7 +242,7 @@ function Sidebar({ sidebarOpen, setSidebarOpen, variant = "default" }) {
         id="sidebar"
         ref={sidebar}
         className={`no-scrollbar absolute left-0 top-0 z-50 flex h-[100dvh] w-64 shrink-0 translate-x-0 flex-col overflow-y-auto p-4 transition-all duration-200 ease-in-out lg:static lg:left-auto lg:top-auto lg:flex ${sidebarWidth} ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-64 lg:translate-x-0"
+          sidebarOpen ? "translate-x-0 lg:translate-x-0" : "-translate-x-64 lg:-translate-x-64"
         } ${sidebarBgClasses}`}
       >
         {/* Header / logo */}
