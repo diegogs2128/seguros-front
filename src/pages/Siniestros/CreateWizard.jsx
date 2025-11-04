@@ -7,7 +7,6 @@ import {
 import ApiService from "../../services/api";
 import {
   extractItems,
-  normalizeCatalog,
   toDateTimeValue,
   toDecimalOrNull,
   toNumberOrNull,
@@ -16,12 +15,12 @@ import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
 
 const StepIndicator = ({ currentStep }) => {
   const steps = [
-    { id: 1, label: "Datos del siniestro" },
-    { id: 2, label: "Detalles adicionales" },
+    { id: 1, label: "Datos generales" },
+    { id: 2, label: "Detalles del siniestro" },
   ];
 
   return (
-    <div className="flex items-center gap-4 mb-6">
+    <div className="mb-6 flex items-center gap-4">
       {steps.map((step, index) => {
         const isActive = currentStep === step.id;
         const isCompleted = currentStep > step.id;
@@ -70,21 +69,49 @@ const SummaryItem = ({ label, value }) => (
   </div>
 );
 
+const toDateOnly = (value) => {
+  const iso = toDateTimeValue(value);
+  return iso ? iso.substring(0, 10) : null;
+};
+
+const toTimeValue = (value) => {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (/^\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
+    return trimmed;
+  }
+  if (/^\d{2}:\d{2}$/.test(trimmed)) {
+    return `${trimmed}:00`;
+  }
+  return trimmed;
+};
+
+const buildVehiculoLabel = (vehiculo) => {
+  const placa = getPolizaDisplayValue(vehiculo, ["placa", "Placa"]);
+  const detalles = [
+    getPolizaDisplayValue(vehiculo, ["marca", "Marca"]),
+    getPolizaDisplayValue(vehiculo, ["modelo", "Modelo"]),
+    getPolizaDisplayValue(vehiculo, ["anio", "Anio", "anioFabricacion", "AnioFabricacion"]),
+  ]
+    .filter(Boolean)
+    .join(" - ");
+  if (placa && detalles) {
+    return `${placa} | ${detalles}`;
+  }
+  return placa || detalles || "";
+};
+
 export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [form, setForm] = useState(buildInitialForm);
-  const [catalogos, setCatalogos] = useState({
-    estados: [],
-    tipos: [],
-    causas: [],
-    deducibles: [],
-    monedas: [],
-  });
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [vehiculos, setVehiculos] = useState([]);
-  const [vehiculosLoading, setVehiculosLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [vehiculos, setVehiculos] = useState([]);
+  const [vehiculosLoading, setVehiculosLoading] = useState(false);
+  const [placaOptions, setPlacaOptions] = useState([]);
+  const [placaQuery, setPlacaQuery] = useState("");
+  const [placaLoading, setPlacaLoading] = useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -99,14 +126,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     );
   }, [poliza]);
 
-  const isVehicular = useMemo(() => {
-    const ramo = String(polizaRamo || "").toLowerCase();
-    const tipo = String(
-      getPolizaDisplayValue(poliza, ["tipoPoliza", "TipoPoliza"])
-    ).toLowerCase();
-    return ramo.includes("veh") || tipo.includes("veh");
-  }, [poliza, polizaRamo]);
-
   useEffect(() => {
     if (!poliza) return;
     const polizaId = getPolizaDisplayValue(poliza, [
@@ -115,79 +134,56 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       "polizaId",
       "PolizaId",
     ]);
+    const numeroPoliza =
+      getPolizaDisplayValue(poliza, [
+        "numero",
+        "Numero",
+        "numeroPoliza",
+        "NumeroPoliza",
+      ]) || "";
+    const contratante =
+      getPolizaDisplayValue(poliza, [
+        "cliente",
+        "Cliente",
+        "tomador",
+        "Tomador",
+        "contratante",
+        "Contratante",
+      ]) || "";
+    const emision = getPolizaDisplayValue(poliza, [
+      "fechaEmision",
+      "FechaEmision",
+      "emision",
+      "Emision",
+    ]);
 
-    setForm((prev) => ({
+    setForm({
       ...buildInitialForm(),
       polizaId: polizaId ? String(polizaId) : "",
-      polizaNumero:
-        getPolizaDisplayValue(poliza, [
-          "numero",
-          "Numero",
-          "numeroPoliza",
-          "NumeroPoliza",
-        ]) || prev.polizaNumero,
-      numeroCompania:
-        getPolizaDisplayValue(poliza, [
-          "numeroCompania",
-          "NumeroCompania",
-        ]) || prev.numeroCompania,
-      numeroBroker:
-        getPolizaDisplayValue(poliza, [
-          "numeroBroker",
-          "NumeroBroker",
-        ]) || prev.numeroBroker,
-    }));
+      polizaNumero: numeroPoliza,
+      contratanteNombre: contratante,
+      ramo: polizaRamo || "",
+      emision: emision ? String(emision).substring(0, 10) : "",
+    });
     setCurrentStep(1);
     setError("");
-  }, [poliza]);
+    setPlacaQuery("");
+  }, [poliza, polizaRamo]);
 
   useEffect(() => {
-    const cargarCatalogos = async () => {
-      setCatalogLoading(true);
-      try {
-        const [resEstados, resTipos, resCausas, resDeducibles, resMonedas] =
-          await Promise.all([
-            ApiService.get("/SiniestroCatalogo/Estados", { pageSize: 200 }),
-            ApiService.get("/SiniestroCatalogo/Tipos", { pageSize: 200 }),
-            ApiService.get("/SiniestroCatalogo/Causas", { pageSize: 200 }),
-            ApiService.get("/SiniestroCatalogo/TiposDeducible", {
-              pageSize: 200,
-            }),
-            ApiService.get("/Moneda/Obtener"),
-          ]);
-        setCatalogos({
-          estados: normalizeCatalog(extractItems(resEstados)),
-          tipos: normalizeCatalog(extractItems(resTipos)),
-          causas: normalizeCatalog(extractItems(resCausas)),
-          deducibles: normalizeCatalog(extractItems(resDeducibles)),
-          monedas: normalizeCatalog(extractItems(resMonedas)),
-        });
-      } catch (err) {
-        console.error("Error cargando catálogos", err);
-        setCatalogos({
-          estados: [],
-          tipos: [],
-          causas: [],
-          deducibles: [],
-          monedas: [],
-        });
-      }
-      setCatalogLoading(false);
-    };
-
-    cargarCatalogos();
-  }, []);
-
-  useEffect(() => {
-    if (!isVehicular) {
+    if (!poliza) {
       setVehiculos([]);
-      setForm((prev) => ({ ...prev, vehiculoPlaca: "" }));
+      setPlacaOptions([]);
       return;
     }
     const polizaIdNumber = Number(
       getPolizaDisplayValue(poliza, ["id", "Id", "polizaId", "PolizaId"])
     );
-    if (!polizaIdNumber) return;
+    if (!polizaIdNumber) {
+      setVehiculos([]);
+      setPlacaOptions([]);
+      return;
+    }
 
     const loadVehiculos = async () => {
       setVehiculosLoading(true);
@@ -197,37 +193,91 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
           page: 1,
           pageSize: 200,
         });
-        setVehiculos(extractItems(res));
+        const items = extractItems(res);
+        setVehiculos(items);
+        setPlacaOptions(items);
       } catch (err) {
         console.error("Error cargando vehículos", err);
         setVehiculos([]);
+        setPlacaOptions([]);
       }
       setVehiculosLoading(false);
     };
 
     loadVehiculos();
-  }, [isVehicular, poliza]);
+  }, [poliza]);
+
+  useEffect(() => {
+    if (!poliza) return;
+    const polizaIdNumber = Number(
+      getPolizaDisplayValue(poliza, ["id", "Id", "polizaId", "PolizaId"])
+    );
+    if (!polizaIdNumber) return;
+    const query = placaQuery.trim();
+    if (!query) {
+      setPlacaOptions(vehiculos);
+      setPlacaLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPlacaLoading(true);
+    const timeout = setTimeout(async () => {
+      try {
+        const res = await ApiService.get("/ExtractoVehiculoItem", {
+          polizaId: polizaIdNumber,
+          placa: query,
+          page: 1,
+          pageSize: 15,
+        });
+        if (cancelled) return;
+        const items = extractItems(res);
+        setPlacaOptions(items.length ? items : vehiculos);
+      } catch (err) {
+        if (!cancelled) {
+          console.error("Error buscando placas", err);
+          setPlacaOptions(vehiculos);
+        }
+      }
+      if (!cancelled) {
+        setPlacaLoading(false);
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+      setPlacaLoading(false);
+    };
+  }, [placaQuery, poliza, vehiculos]);
 
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
+    const { name, value } = e.target;
     setForm((prev) => ({
       ...prev,
-      [name]: type === "checkbox" ? checked : value,
+      [name]: value,
     }));
+  };
+
+  const handlePlacaChange = (value) => {
+    setForm((prev) => ({
+      ...prev,
+      vehiculoPlaca: value,
+    }));
+    setPlacaQuery(value);
   };
 
   const validateStepOne = () => {
     if (!form.polizaId) {
       return "Debe seleccionar una póliza válida";
     }
-    if (!form.siniestroTipoId || !form.siniestroEstadoId) {
-      return "Complete el tipo y estado del siniestro";
+    if (!form.nroSiniestroCompania) {
+      return "Ingrese el número de siniestro de la compañía";
     }
-    if (!form.fechaOcurrencia) {
-      return "Indique la fecha de ocurrencia";
+    if (!form.fechaSiniestro) {
+      return "Indique la fecha del siniestro";
     }
-    if (isVehicular && vehiculos.length > 0 && !form.vehiculoPlaca) {
-      return "Seleccione la placa vinculada al siniestro";
+    if (!form.horaSiniestro) {
+      return "Indique la hora del siniestro";
     }
     return "";
   };
@@ -251,10 +301,8 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     e.preventDefault();
     setError("");
 
-    if (!form.descripcionHechos || !form.direccionSiniestro) {
-      setError(
-        "Debe indicar la descripción de los hechos y la dirección del siniestro"
-      );
+    if (!form.localidad || !form.lugarSiniestro) {
+      setError("Debe indicar la localidad y lugar del siniestro");
       return;
     }
 
@@ -262,29 +310,41 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     try {
       await ApiService.post("/Siniestro/Crear", {
         PolizaId: Number(form.polizaId),
-        NumeroCompania: form.numeroCompania || null,
-        NumeroBroker: form.numeroBroker || null,
-        SiniestroTipoId: Number(form.siniestroTipoId),
-        CausaSiniestroId: toNumberOrNull(form.causaSiniestroId),
-        SiniestroEstadoId: Number(form.siniestroEstadoId),
-        FechaOcurrencia: toDateTimeValue(form.fechaOcurrencia),
-        FechaAviso: toDateTimeValue(form.fechaAviso),
-        FechaApertura: toDateTimeValue(form.fechaApertura),
-        MonedaId: toNumberOrNull(form.monedaId),
-        MontoDeducible: toDecimalOrNull(form.montoDeducible),
-        TipoDeducibleId: toNumberOrNull(form.tipoDeducibleId),
-        PorcentajeDeducible: toDecimalOrNull(form.porcentajeDeducible),
-        DescripcionHechos: form.descripcionHechos,
-        DireccionSiniestro: form.direccionSiniestro,
-        Latitud: toDecimalOrNull(form.latitud),
-        Longitud: toDecimalOrNull(form.longitud),
-        ResponsableId: toNumberOrNull(form.responsableId),
-        AjustadorExterno: Boolean(form.ajustadorExterno),
-        Prioridad: form.prioridad || null,
-        FlagPosibleFraude: Boolean(form.flagPosibleFraude),
-        FechaRegistro:
-          toDateTimeValue(form.fechaRegistro) ?? new Date().toISOString(),
-        FechaActualizacion: toDateTimeValue(form.fechaActualizacion),
+        NroSec: form.nroSec || null,
+        Emision: toDateOnly(form.emision),
+        Creador: form.creador || null,
+        EjecutivoId: toNumberOrNull(form.ejecutivoId),
+        NroSiniestroCompania: form.nroSiniestroCompania || null,
+        ContratanteNombre: form.contratanteNombre || null,
+        NumeroDeclaracion: toNumberOrNull(form.numeroDeclaracion),
+        DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
+        EmailContacto: form.emailContacto || null,
+        Celular1: form.celular1 || null,
+        Celular2: form.celular2 || null,
+        Telefono: form.telefono || null,
+        FechaReporte: toDateOnly(form.fechaReporte),
+        HoraReporte: toTimeValue(form.horaReporte),
+        FechaSiniestro: toDateOnly(form.fechaSiniestro),
+        HoraSiniestro: toTimeValue(form.horaSiniestro),
+        Localidad: form.localidad || null,
+        LugarSiniestro: form.lugarSiniestro || null,
+        VehiculoPlaca: form.vehiculoPlaca || null,
+        Ramo: form.ramo || null,
+        EjecutivoCia: form.ejecutivoCia || null,
+        CausalId: toNumberOrNull(form.causalId),
+        ComisariaId: toNumberOrNull(form.comisariaId),
+        NroDenuncia: form.nroDenuncia || null,
+        AjustadorId: toNumberOrNull(form.ajustadorId),
+        AjustadorEmail: form.ajustadorEmail || null,
+        AjustadorTelefono: form.ajustadorTelefono || null,
+        TallerId: toNumberOrNull(form.tallerId),
+        ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
+        DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
+        DeducibleDescripcion: form.deducibleDescripcion || null,
+        SituacionId: toNumberOrNull(form.situacionId),
+        SituacionEventoId: toNumberOrNull(form.situacionEventoId),
+        SituacionTextoBusq: form.situacionTextoBusq || null,
+        Observaciones: form.observaciones || null,
       });
       onSaved?.();
     } catch (err) {
@@ -348,7 +408,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
             Registro de siniestro
           </p>
           <h2 className="text-2xl font-semibold text-slate-800 dark:text-slate-100">
-            {isVehicular ? "Siniestro vehicular" : "Nuevo siniestro"}
+            Nuevo siniestro
           </h2>
         </div>
         <button
@@ -365,36 +425,11 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 md:p-6 dark:border-slate-700 dark:bg-slate-800/40">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <SummaryItem label="N° póliza" value={form.polizaNumero} />
-          <SummaryItem
-            label="Tomador"
-            value={getPolizaDisplayValue(poliza, [
-              "cliente",
-              "Cliente",
-              "tomador",
-              "Tomador",
-              "contratante",
-              "Contratante",
-            ])}
-          />
+          <SummaryItem label="Contratante" value={form.contratanteNombre} />
           <SummaryItem label="Ramo" value={polizaRamo} />
           <SummaryItem
-            label="Vigencia"
-            value={(() => {
-              const inicio = getPolizaDisplayValue(poliza, [
-                "fechaInicioVigencia",
-                "inicioVigencia",
-                "InicioVigencia",
-              ]);
-              const fin = getPolizaDisplayValue(poliza, [
-                "fechaFinVigencia",
-                "finVigencia",
-                "FinVigencia",
-              ]);
-              if (!inicio && !fin) return "-";
-              return `${String(inicio || "-").substring(0, 10)} al ${String(
-                fin || "-"
-              ).substring(0, 10)}`;
-            })()}
+            label="Emisión"
+            value={form.emision ? form.emision : "-"}
           />
         </div>
       </div>
@@ -405,128 +440,121 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
             {error}
           </div>
         )}
+
         {currentStep === 1 && (
           <div className="space-y-8">
             <section>
               <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Datos principales
+                Información general
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Número compañía
+                    Número de siniestro compañía *
                   </label>
                   <input
                     type="text"
-                    name="numeroCompania"
-                    value={form.numeroCompania}
+                    name="nroSiniestroCompania"
+                    value={form.nroSiniestroCompania}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
-                    placeholder="Ingrese el número de referencia"
+                    placeholder="Ingrese el número entregado por la compañía"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Número broker
+                    Número secuencial
                   </label>
                   <input
                     type="text"
-                    name="numeroBroker"
-                    value={form.numeroBroker}
+                    name="nroSec"
+                    value={form.nroSec}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
-                    placeholder="Ingrese el número de referencia"
+                    placeholder="Ingrese el correlativo interno"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Tipo de siniestro *
-                  </label>
-                  <select
-                    name="siniestroTipoId"
-                    value={form.siniestroTipoId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={catalogLoading}
-                  >
-                    <option value="">Seleccione</option>
-                    {catalogos.tipos.map((tipo) => (
-                      <option key={tipo.value} value={tipo.value}>
-                        {tipo.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Estado *
-                  </label>
-                  <select
-                    name="siniestroEstadoId"
-                    value={form.siniestroEstadoId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={catalogLoading}
-                  >
-                    <option value="">Seleccione</option>
-                    {catalogos.estados.map((estado) => (
-                      <option key={estado.value} value={estado.value}>
-                        {estado.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Causa
-                  </label>
-                  <select
-                    name="causaSiniestroId"
-                    value={form.causaSiniestroId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={catalogLoading}
-                  >
-                    <option value="">Seleccione</option>
-                    {catalogos.causas.map((causa) => (
-                      <option key={causa.value} value={causa.value}>
-                        {causa.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha de ocurrencia *
+                    Fecha de emisión
                   </label>
                   <input
                     type="date"
-                    name="fechaOcurrencia"
-                    value={form.fechaOcurrencia}
+                    name="emision"
+                    value={form.emision}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha de aviso
+                    Número de declaración
+                  </label>
+                  <input
+                    type="number"
+                    name="numeroDeclaracion"
+                    value={form.numeroDeclaracion}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el número de declaración"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha declaración broker
                   </label>
                   <input
                     type="date"
-                    name="fechaAviso"
-                    value={form.fechaAviso}
+                    name="declaraBrokerFecha"
+                    value={form.declaraBrokerFecha}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha de apertura
+                    Fecha de reporte
                   </label>
                   <input
                     type="date"
-                    name="fechaApertura"
-                    value={form.fechaApertura}
+                    name="fechaReporte"
+                    value={form.fechaReporte}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Hora de reporte
+                  </label>
+                  <input
+                    type="time"
+                    name="horaReporte"
+                    value={form.horaReporte}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha del siniestro *
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaSiniestro"
+                    value={form.fechaSiniestro}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Hora del siniestro *
+                  </label>
+                  <input
+                    type="time"
+                    name="horaSiniestro"
+                    value={form.horaSiniestro}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
@@ -534,51 +562,89 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
               </div>
             </section>
 
-            {isVehicular && (
-              <section>
-                <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                  Datos vehiculares
-                </h3>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">
-                      Placa vinculada
-                    </label>
-                    <select
-                      name="vehiculoPlaca"
-                      value={form.vehiculoPlaca}
-                      onChange={handleChange}
-                      className="form-select mt-1 w-full"
-                      disabled={vehiculosLoading}
-                    >
-                      <option value="">
-                        {vehiculosLoading
-                          ? "Cargando vehículos..."
-                          : "Seleccione una placa"}
-                      </option>
-                      {vehiculos.map((vehiculo) => {
-                        const placa = getPolizaDisplayValue(vehiculo, [
-                          "placa",
-                          "Placa",
-                        ]);
-                        const descripcion = [
-                          getPolizaDisplayValue(vehiculo, ["marca", "Marca"]),
-                          getPolizaDisplayValue(vehiculo, ["modelo", "Modelo"]),
-                        ]
-                          .filter(Boolean)
-                          .join(" - ");
-                        return (
-                          <option key={placa || descripcion} value={placa}>
-                            {placa || "Sin placa"}
-                            {descripcion ? ` | ${descripcion}` : ""}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Responsables y contacto
+              </h3>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Creador
+                  </label>
+                  <input
+                    type="text"
+                    name="creador"
+                    value={form.creador}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Nombre del registrador"
+                  />
                 </div>
-              </section>
-            )}
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Ejecutivo interno
+                  </label>
+                  <input
+                    type="number"
+                    name="ejecutivoId"
+                    value={form.ejecutivoId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="ID del ejecutivo"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Email de contacto
+                  </label>
+                  <input
+                    type="email"
+                    name="emailContacto"
+                    value={form.emailContacto}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="correo@dominio.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Celular 1
+                  </label>
+                  <input
+                    type="text"
+                    name="celular1"
+                    value={form.celular1}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el número de contacto"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Celular 2
+                  </label>
+                  <input
+                    type="text"
+                    name="celular2"
+                    value={form.celular2}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Teléfono
+                  </label>
+                  <input
+                    type="text"
+                    name="telefono"
+                    value={form.telefono}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+              </div>
+            </section>
           </div>
         )}
 
@@ -586,69 +652,238 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
           <div className="space-y-8">
             <section>
               <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Información financiera
+                Detalles del siniestro
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Moneda
+                    Localidad *
                   </label>
-                  <select
-                    name="monedaId"
-                    value={form.monedaId}
+                  <input
+                    type="text"
+                    name="localidad"
+                    value={form.localidad}
                     onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={catalogLoading}
-                  >
-                    <option value="">Seleccione</option>
-                    {catalogos.monedas.map((moneda) => (
-                      <option key={moneda.value} value={moneda.value}>
-                        {moneda.label}
-                      </option>
-                    ))}
-                  </select>
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese la localidad"
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Monto deducible
+                    Lugar del siniestro *
                   </label>
                   <input
-                    type="number"
-                    step="0.01"
-                    name="montoDeducible"
-                    value={form.montoDeducible}
+                    type="text"
+                    name="lugarSiniestro"
+                    value={form.lugarSiniestro}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Dirección o punto de referencia"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Placa del vehículo
+                  </label>
+                  <input
+                    type="text"
+                    name="vehiculoPlaca"
+                    value={form.vehiculoPlaca}
+                    onChange={(e) => handlePlacaChange(e.target.value)}
+                    list="placa-suggestions"
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese la placa"
+                    autoComplete="off"
+                  />
+                  <datalist id="placa-suggestions">
+                    {placaOptions.map((vehiculo) => {
+                      const placa = getPolizaDisplayValue(vehiculo, [
+                        "placa",
+                        "Placa",
+                      ]);
+                      const label = buildVehiculoLabel(vehiculo);
+                      if (!placa && !label) {
+                        return null;
+                      }
+                      return (
+                        <option key={`${placa || label}`} value={placa || label}>
+                          {label}
+                        </option>
+                      );
+                    })}
+                  </datalist>
+                  {(vehiculosLoading || placaLoading) && (
+                    <p className="mt-1 text-xs text-slate-400">
+                      {placaLoading ? "Buscando placas..." : "Cargando vehículos..."}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Ejecutivo compañía
+                  </label>
+                  <input
+                    type="text"
+                    name="ejecutivoCia"
+                    value={form.ejecutivoCia}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Tipo deducible
+                    Causal (ID)
                   </label>
-                  <select
-                    name="tipoDeducibleId"
-                    value={form.tipoDeducibleId}
+                  <input
+                    type="number"
+                    name="causalId"
+                    value={form.causalId}
                     onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={catalogLoading}
-                  >
-                    <option value="">Seleccione</option>
-                    {catalogos.deducibles.map((item) => (
-                      <option key={item.value} value={item.value}>
-                        {item.label}
-                      </option>
-                    ))}
-                  </select>
+                    className="form-input mt-1 w-full"
+                  />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    % deducible
+                    Comisaría (ID)
+                  </label>
+                  <input
+                    type="number"
+                    name="comisariaId"
+                    value={form.comisariaId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Número de denuncia
+                  </label>
+                  <input
+                    type="text"
+                    name="nroDenuncia"
+                    value={form.nroDenuncia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Ajustador (ID)
+                  </label>
+                  <input
+                    type="number"
+                    name="ajustadorId"
+                    value={form.ajustadorId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Email ajustador
+                  </label>
+                  <input
+                    type="email"
+                    name="ajustadorEmail"
+                    value={form.ajustadorEmail}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Teléfono ajustador
+                  </label>
+                  <input
+                    type="text"
+                    name="ajustadorTelefono"
+                    value={form.ajustadorTelefono}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Taller (ID)
+                  </label>
+                  <input
+                    type="number"
+                    name="tallerId"
+                    value={form.tallerId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Importe siniestro
                   </label>
                   <input
                     type="number"
                     step="0.01"
-                    name="porcentajeDeducible"
-                    value={form.porcentajeDeducible}
+                    name="importeSiniestro"
+                    value={form.importeSiniestro}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Deducible (monto)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    name="deducibleMonto"
+                    value={form.deducibleMonto}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Deducible (descripción)
+                  </label>
+                  <input
+                    type="text"
+                    name="deducibleDescripcion"
+                    value={form.deducibleDescripcion}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Situación (ID)
+                  </label>
+                  <input
+                    type="number"
+                    name="situacionId"
+                    value={form.situacionId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Situación evento (ID)
+                  </label>
+                  <input
+                    type="number"
+                    name="situacionEventoId"
+                    value={form.situacionEventoId}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-slate-600">
+                    Búsqueda de situación
+                  </label>
+                  <input
+                    type="text"
+                    name="situacionTextoBusq"
+                    value={form.situacionTextoBusq}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
@@ -658,151 +893,16 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
 
             <section>
               <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Descripción del siniestro
+                Observaciones
               </h3>
-              <div className="grid grid-cols-1 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Descripción de los hechos *
-                  </label>
-                  <textarea
-                    name="descripcionHechos"
-                    value={form.descripcionHechos}
-                    onChange={handleChange}
-                    rows={4}
-                    className="form-textarea mt-1 w-full"
-                    placeholder="Detalle lo sucedido"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Dirección del siniestro *
-                  </label>
-                  <input
-                    type="text"
-                    name="direccionSiniestro"
-                    value={form.direccionSiniestro}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese la dirección"
-                  />
-                </div>
-              </div>
-            </section>
-
-            <section>
-              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Seguimiento
-              </h3>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Latitud
-                  </label>
-                  <input
-                    type="number"
-                    step="0.000001"
-                    name="latitud"
-                    value={form.latitud}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Longitud
-                  </label>
-                  <input
-                    type="number"
-                    step="0.000001"
-                    name="longitud"
-                    value={form.longitud}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Responsable interno
-                  </label>
-                  <input
-                    type="number"
-                    name="responsableId"
-                    value={form.responsableId}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="ID del responsable"
-                  />
-                </div>
-                <div className="flex items-center gap-2 pt-6">
-                  <input
-                    id="ajustadorExterno"
-                    type="checkbox"
-                    name="ajustadorExterno"
-                    checked={form.ajustadorExterno}
-                    onChange={handleChange}
-                    className="form-checkbox"
-                  />
-                  <label
-                    htmlFor="ajustadorExterno"
-                    className="text-sm font-medium text-slate-600"
-                  >
-                    Ajustador externo
-                  </label>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Prioridad
-                  </label>
-                  <input
-                    type="text"
-                    name="prioridad"
-                    value={form.prioridad}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div className="flex items-center gap-2 pt-6">
-                  <input
-                    id="flagPosibleFraude"
-                    type="checkbox"
-                    name="flagPosibleFraude"
-                    checked={form.flagPosibleFraude}
-                    onChange={handleChange}
-                    className="form-checkbox"
-                  />
-                  <label
-                    htmlFor="flagPosibleFraude"
-                    className="text-sm font-medium text-slate-600"
-                  >
-                    Posible fraude
-                  </label>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha de registro
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaRegistro"
-                    value={form.fechaRegistro}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha de actualización
-                  </label>
-                  <input
-                    type="datetime-local"
-                    name="fechaActualizacion"
-                    value={form.fechaActualizacion}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-              </div>
+              <textarea
+                name="observaciones"
+                value={form.observaciones}
+                onChange={handleChange}
+                rows={4}
+                className="form-textarea mt-1 w-full"
+                placeholder="Registre comentarios adicionales sobre el siniestro"
+              />
             </section>
           </div>
         )}
