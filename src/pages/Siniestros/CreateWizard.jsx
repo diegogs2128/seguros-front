@@ -147,7 +147,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       try {
         const [resEstados, resTipos, resCausas, resDeducibles, resMonedas] =
           await Promise.all([
-            ApiService.get("/SiniestroCatalogo/Estados", { pageSize: 200 }),
+            ApiService.get("/SiniestroEstado/Obtener"),
             ApiService.get("/SiniestroCatalogo/Tipos", { pageSize: 200 }),
             ApiService.get("/SiniestroCatalogo/Causas", { pageSize: 200 }),
             ApiService.get("/SiniestroCatalogo/TiposDeducible", {
