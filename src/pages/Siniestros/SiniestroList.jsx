@@ -9,6 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 import CreateSiniestroModal from "./Create";
+import CreateSiniestroWizard from "./CreateWizard";
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -36,6 +37,7 @@ export default function SiniestroList() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
+  const [wizardPoliza, setWizardPoliza] = useState(null);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(total / (pageSize || 1))),
@@ -112,10 +114,20 @@ export default function SiniestroList() {
     setPage(1);
   };
 
-  const handleModalSaved = () => {
-    setModalOpen(false);
+  const handleWizardSaved = useCallback(() => {
+    setWizardPoliza(null);
     fetchSiniestros();
-  };
+  }, [fetchSiniestros]);
+
+  if (wizardPoliza) {
+    return (
+      <CreateSiniestroWizard
+        poliza={wizardPoliza}
+        onCancel={() => setWizardPoliza(null)}
+        onSaved={handleWizardSaved}
+      />
+    );
+  }
 
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900">
@@ -392,7 +404,10 @@ export default function SiniestroList() {
       <CreateSiniestroModal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        onSaved={handleModalSaved}
+        onLookupSuccess={(poliza) => {
+          setModalOpen(false);
+          setWizardPoliza(poliza);
+        }}
       />
     </div>
   );
