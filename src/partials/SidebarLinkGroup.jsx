@@ -12,19 +12,27 @@ function SidebarLinkGroup({
     setOpen(!open);
   };
 
-  const indent = sidebarExpanded ? 16 + level * 16 : 0;
+  // Nivel 0 sin sangría, del nivel 1 hacia adelante sumamos 14px por nivel
+  const indent = sidebarExpanded ? (level > 0 ? level * 14 : 0) : 0;
 
   return (
-    <li className="relative mb-0.5 last:mb-0">
+    <li
+      className={`relative mb-0.5 last:mb-0 transition-all duration-200 ${
+        open ? "ease-out" : "ease-in"
+      }`}
+    >
+      {/* Línea vertical SOLO para subniveles */}
+      {sidebarExpanded && level > 0 && (
+        <div
+          className="pointer-events-none absolute top-2 bottom-2 w-px bg-gray-200/70 dark:bg-gray-800/60"
+          style={{ left: `${indent - 8}px` }}
+        />
+      )}
+
       <div
-        className={
-          sidebarExpanded && level > 0
-            ? "pointer-events-none absolute left-0 top-3 bottom-3 w-px bg-gray-200/80 dark:bg-gray-700/60"
-            : "hidden"
-        }
-        style={{ marginLeft: `${indent - 16}px` }}
-      />
-      <div style={sidebarExpanded ? { paddingLeft: `${indent}px` } : undefined}>
+        style={sidebarExpanded ? { paddingLeft: `${indent}px` } : undefined}
+        className="relative"
+      >
         {children(handleClick, open)}
       </div>
     </li>
