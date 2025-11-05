@@ -15,7 +15,13 @@ Chart.register(LineController, LineElement, Filler, PointElement, LinearScale, T
 function RealtimeChart({
   data,
   width,
-  height
+  height,
+  valueFormatter = (value) => formatValue(value),
+  valuePrefix = '',
+  valueSuffix = '',
+  timeConfig = {},
+  ySuggestedMin = 30,
+  ySuggestedMax = 80,
 }) {
 
   const [chart, setChart] = useState(null)
@@ -23,8 +29,15 @@ function RealtimeChart({
   const chartValue = useRef(null);
   const chartDeviation = useRef(null);
   const { currentTheme } = useThemeProvider();
-  const darkMode = currentTheme === 'dark';  
+  const darkMode = currentTheme === 'dark';
   const { textColor, gridColor, tooltipTitleColor, tooltipBodyColor, tooltipBgColor, tooltipBorderColor } = chartColors;
+
+  const {
+    parser = 'hh:mm:ss',
+    unit = 'second',
+    tooltipFormat = 'MMM DD, H:mm:ss a',
+    displayFormats = { second: 'H:mm:ss' },
+  } = timeConfig;
 
   useEffect(() => {
     const ctx = canvas.current;
@@ -41,11 +54,11 @@ function RealtimeChart({
             border: {
               display: false,
             },
-            suggestedMin: 30,
-            suggestedMax: 80,
+            suggestedMin: ySuggestedMin,
+            suggestedMax: ySuggestedMax,
             ticks: {
               maxTicksLimit: 5,
-              callback: (value) => formatValue(value),
+              callback: (value) => valueFormatter(value),
               color: darkMode ? textColor.dark : textColor.light,
             },
             grid: {
@@ -55,12 +68,10 @@ function RealtimeChart({
           x: {
             type: 'time',
             time: {
-              parser: 'hh:mm:ss',
-              unit: 'second',
-              tooltipFormat: 'MMM DD, H:mm:ss a',
-              displayFormats: {
-                second: 'H:mm:ss',
-              },
+              parser,
+              unit,
+              tooltipFormat,
+              displayFormats,
             },
             border: {
               display: false,
@@ -84,7 +95,7 @@ function RealtimeChart({
               weight: 600,
             },
             callbacks: {
-              label: (context) => formatValue(context.parsed.y),
+              label: (context) => valueFormatter(context.parsed.y),
             },
             titleColor: darkMode ? tooltipTitleColor.dark : tooltipTitleColor.light,
             bodyColor: darkMode ? tooltipBodyColor.dark : tooltipBodyColor.light,
@@ -107,10 +118,24 @@ function RealtimeChart({
 
   // Update header values
   useEffect(() => {
-    const currentValue = data.datasets[0].data[data.datasets[0].data.length - 1];
-    const previousValue = data.datasets[0].data[data.datasets[0].data.length - 2];
-    const diff = ((currentValue - previousValue) / previousValue) * 100;
-    chartValue.current.innerHTML = data.datasets[0].data[data.datasets[0].data.length - 1];
+    if (!chartValue.current || !chartDeviation.current) return;
+
+    const dataset = data?.datasets?.[0]?.data ?? [];
+    const currentValue = Number(dataset[dataset.length - 1] ?? 0);
+    const previousValueRaw = dataset[dataset.length - 2];
+    const previousValue = Number(previousValueRaw ?? currentValue);
+
+    chartValue.current.textContent = valueFormatter(currentValue);
+
+    let diff = 0;
+    if (dataset.length > 1) {
+      if (previousValue === 0) {
+        diff = currentValue === 0 ? 0 : 100;
+      } else {
+        diff = ((currentValue - previousValue) / Math.abs(previousValue)) * 100;
+      }
+    }
+
     if (diff < 0) {
       chartDeviation.current.style.backgroundColor = adjustColorOpacity(getCssVariable('--color-red-500'), 0.2);
       chartDeviation.current.style.color = getCssVariable('--color-red-700');
@@ -118,8 +143,8 @@ function RealtimeChart({
       chartDeviation.current.style.backgroundColor = adjustColorOpacity(getCssVariable('--color-green-500'), 0.2);
       chartDeviation.current.style.color = getCssVariable('--color-green-700');
     }
-    chartDeviation.current.innerHTML = `${diff > 0 ? '+' : ''}${diff.toFixed(2)}%`;
-  }, [data]);
+    chartDeviation.current.textContent = `${diff > 0 ? '+' : ''}${diff.toFixed(2)}%`;
+  }, [data, valueFormatter]);
 
   useEffect(() => {
     if (!chart) return
@@ -149,7 +174,11 @@ function RealtimeChart({
     <React.Fragment>
       <div className="px-5 py-3">
         <div className="flex items-start">
-          <div className="text-3xl font-bold text-gray-800 dark:text-gray-100 mr-2 tabular-nums">$<span ref={chartValue}>57.81</span></div>
+          <div className="text-3xl font-bold text-gray-800 dark:text-gray-100 mr-2 tabular-nums">
+            {valuePrefix && <span>{valuePrefix}</span>}
+            <span ref={chartValue}>0</span>
+            {valueSuffix && <span>{valueSuffix}</span>}
+          </div>
           <div ref={chartDeviation} className="text-sm font-medium px-1.5 rounded-full"></div>
         </div>
       </div>
