@@ -15,7 +15,8 @@ Chart.register(BarController, BarElement, LinearScale, TimeScale, Tooltip, Legen
 function BarChart01({
   data,
   width,
-  height
+  height,
+  valueFormatter = formatValue,
 }) {
 
   const [chart, setChart] = useState(null)
@@ -47,7 +48,7 @@ function BarChart01({
             },
             ticks: {
               maxTicksLimit: 5,
-              callback: (value) => formatValue(value),
+              callback: (value) => valueFormatter(value),
               color: darkMode ? textColor.dark : textColor.light,
             },
             grid: {
@@ -81,7 +82,7 @@ function BarChart01({
           tooltip: {
             callbacks: {
               title: () => false, // Disable tooltip title
-              label: (context) => formatValue(context.parsed.y),
+              label: (context) => valueFormatter(context.parsed.y),
             },
             bodyColor: darkMode ? tooltipBodyColor.dark : tooltipBodyColor.light,
             backgroundColor: darkMode ? tooltipBgColor.dark : tooltipBgColor.light,
@@ -147,7 +148,7 @@ function BarChart01({
               label.style.fontSize = '14px';
               label.style.lineHeight = 'calc(1.25 / 0.875)';
               const theValue = c.data.datasets[item.datasetIndex].data.reduce((a, b) => a + b, 0);
-              const valueText = document.createTextNode(formatValue(theValue));
+              const valueText = document.createTextNode(valueFormatter(theValue));
               const labelText = document.createTextNode(item.text);
               value.appendChild(valueText);
               label.appendChild(labelText);
@@ -166,6 +167,14 @@ function BarChart01({
     return () => newChart.destroy();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!chart) return;
+    chart.data = data;
+    chart.options.scales.y.ticks.callback = (value) => valueFormatter(value);
+    chart.options.plugins.tooltip.callbacks.label = (context) => valueFormatter(context.parsed.y);
+    chart.update();
+  }, [chart, data, valueFormatter]);
 
   useEffect(() => {
     if (!chart) return;

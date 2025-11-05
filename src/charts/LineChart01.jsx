@@ -15,7 +15,8 @@ Chart.register(LineController, LineElement, Filler, PointElement, LinearScale, T
 function LineChart01({
   data,
   width,
-  height
+  height,
+  valueFormatter = formatValue,
 }) {
 
   const [chart, setChart] = useState(null)
@@ -52,7 +53,7 @@ function LineChart01({
           tooltip: {
             callbacks: {
               title: () => false, // Disable tooltip title
-              label: (context) => formatValue(context.parsed.y),
+              label: (context) => valueFormatter(context.parsed.y),
             },
             bodyColor: darkMode ? tooltipBodyColor.dark : tooltipBodyColor.light,
             backgroundColor: darkMode ? tooltipBgColor.dark : tooltipBgColor.light,
@@ -74,6 +75,13 @@ function LineChart01({
     return () => newChart.destroy();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!chart) return;
+    chart.data = data;
+    chart.options.plugins.tooltip.callbacks.label = (context) => valueFormatter(context.parsed.y);
+    chart.update();
+  }, [chart, data, valueFormatter]);
 
   useEffect(() => {
     if (!chart) return;
