@@ -5,6 +5,12 @@ export const formatValue = (value) => Intl.NumberFormat('en-US', {
   notation: 'compact',
 }).format(value);
 
+export const formatTwoDecimals = (value, locale = 'es-PE') =>
+  Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value ?? 0));
+
 export const formatThousands = (value) => Intl.NumberFormat('en-US', {
   maximumSignificantDigits: 3,
   notation: 'compact',

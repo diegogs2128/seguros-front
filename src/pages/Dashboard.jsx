@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import Sidebar from "../partials/Sidebar";
 import Header from "../partials/Header";
@@ -18,9 +18,49 @@ import DashboardCard11 from "../partials/dashboard/DashboardCard11";
 import DashboardCard12 from "../partials/dashboard/DashboardCard12";
 import DashboardCard13 from "../partials/dashboard/DashboardCard13";
 import Banner from "../partials/Banner";
+import ApiService from "../services/api";
 
 function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [dashboardData, setDashboardData] = useState({
+    totales: {
+      totalPolizas: 0,
+      totalSoat: 0,
+      totalClientes: 0,
+    },
+    polizasMensuales: [],
+    soatMensuales: [],
+    clientesMensuales: [],
+    reporteMoneda: [],
+    clientesPorEjecutivo: [],
+    topClientes: [],
+  });
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const response = await ApiService.get("/Dashboard/Resumen");
+        const data = response?.data ?? {};
+        setDashboardData({
+          totales: {
+            totalPolizas: data?.totales?.totalPolizas ?? 0,
+            totalSoat: data?.totales?.totalSoat ?? 0,
+            totalClientes: data?.totales?.totalClientes ?? 0,
+          },
+          polizasMensuales: data?.polizasMensuales ?? [],
+          soatMensuales: data?.soatMensuales ?? [],
+          clientesMensuales: data?.clientesMensuales ?? [],
+          reporteMoneda: data?.reporteMoneda ?? [],
+          clientesPorEjecutivo: data?.clientesPorEjecutivo ?? [],
+          topClientes: data?.topClientes ?? [],
+        });
+      } catch (error) {
+        console.error("Error al obtener los datos del dashboard", error);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -54,19 +94,28 @@ function Dashboard() {
             {/* Cards */}
             <div className="grid grid-cols-12 gap-6">
               {/* Line chart (Acme Plus) */}
-              <DashboardCard01 />
+              <DashboardCard01
+                totalPolizas={dashboardData.totales.totalPolizas}
+                polizasMensuales={dashboardData.polizasMensuales}
+              />
               {/* Line chart (Acme Advanced) */}
-              <DashboardCard02 />
+              <DashboardCard02
+                totalSoat={dashboardData.totales.totalSoat}
+                soatMensuales={dashboardData.soatMensuales}
+              />
               {/* Line chart (Acme Professional) */}
-              <DashboardCard03 />
+              <DashboardCard03
+                totalClientes={dashboardData.totales.totalClientes}
+                clientesMensuales={dashboardData.clientesMensuales}
+              />
               {/* Bar chart (Direct vs Indirect) */}
-              <DashboardCard04 />
+              <DashboardCard04 reporteMoneda={dashboardData.reporteMoneda} />
               {/* Line chart (Real Time Value) */}
               <DashboardCard05 />
               {/* Doughnut chart (Top Countries) */}
-              <DashboardCard06 />
+              <DashboardCard06 clientesPorEjecutivo={dashboardData.clientesPorEjecutivo} />
               {/* Table (Top Channels) */}
-              <DashboardCard07 />
+              <DashboardCard07 topClientes={dashboardData.topClientes} />
               {/* Line chart (Sales Over Time) */}
               <DashboardCard08 />
               {/* Stacked bar chart (Sales VS Refunds) */}

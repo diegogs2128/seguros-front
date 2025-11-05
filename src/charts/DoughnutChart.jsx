@@ -103,8 +103,14 @@ function DoughnutChart({
     });
     setChart(newChart);
     return () => newChart.destroy();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!chart) return;
+    chart.data = data;
+    chart.update();
+  }, [chart, data]);
 
   useEffect(() => {
     if (!chart) return;
