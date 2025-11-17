@@ -40,7 +40,6 @@ export const buildInitialForm = () => ({
   deducibleMonto: "",
   deducibleDescripcion: "",
   situacionEventoId: "",
-  situacionTextoBusq: "",
   observaciones: "",
 });
 

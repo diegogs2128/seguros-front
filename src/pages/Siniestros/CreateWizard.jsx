@@ -183,7 +183,10 @@ const PersonaTabs = ({ personas, onPersonaChange }) => {
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
-            Lic. de conducir <span className="text-red-500">*</span>
+            Lic. de conducir
+            {activeTab === "conductor" && (
+              <span className="text-red-500"> *</span>
+            )}
           </label>
           <input
             type="text"
@@ -332,20 +335,6 @@ const MovementLogEditor = ({
             placeholder="Resumen de la gestión"
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-600">
-            Responsable <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            value={draft.responsable}
-            onChange={(e) =>
-              onDraftChange({ ...draft, responsable: e.target.value })
-            }
-            className="form-input mt-1 w-full"
-            placeholder="Nombre del responsable"
-          />
-        </div>
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-slate-600">
             Descripción
@@ -383,9 +372,6 @@ const MovementLogEditor = ({
               Gestión
             </th>
             <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Responsable
-            </th>
-            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
               Descripción
             </th>
             <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -396,7 +382,7 @@ const MovementLogEditor = ({
         <tbody className="divide-y divide-slate-200 bg-white">
           {movimientos.length === 0 ? (
             <tr>
-              <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
+              <td colSpan={4} className="px-4 py-6 text-center text-sm text-slate-500">
                 No se han agregado seguimientos.
               </td>
             </tr>
@@ -408,9 +394,6 @@ const MovementLogEditor = ({
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.gestion}
-                </td>
-                <td className="px-4 py-3 text-sm text-slate-600">
-                  {movimiento.responsable}
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.descripcion || "-"}
@@ -476,7 +459,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [movimientos, setMovimientos] = useState([]);
   const [movimientoDraft, setMovimientoDraft] = useState({
     gestion: "",
-    responsable: "",
     descripcion: "",
   });
   const [movimientoError, setMovimientoError] = useState("");
@@ -491,6 +473,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [causalesLoading, setCausalesLoading] = useState(false);
   const [comisarias, setComisarias] = useState([]);
   const [comisariasLoading, setComisariasLoading] = useState(false);
+  const [comisariaQuery, setComisariaQuery] = useState("");
   const [talleres, setTalleres] = useState([]);
   const [talleresLoading, setTalleresLoading] = useState(false);
   const [situaciones, setSituaciones] = useState([]);
@@ -508,6 +491,10 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       ]) || ""
     );
   }, [poliza]);
+
+  useEffect(() => {
+    setError("");
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -621,10 +608,11 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setCurrentStep(1);
     setError("");
     setPlacaQuery("");
+    setComisariaQuery("");
     setPersonas(buildInitialPersonas());
     setDocumentos([]);
     setMovimientos([]);
-    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoDraft({ gestion: "", descripcion: "" });
     setMovimientoError("");
   }, [poliza, polizaRamo]);
 
@@ -766,6 +754,19 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
 
     return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [comisarias, selectedComisariaId]);
+
+  useEffect(() => {
+    if (!form.comisariaId) {
+      setComisariaQuery("");
+      return;
+    }
+    const match = comisariaOptions.find(
+      (option) => option.id === String(form.comisariaId)
+    );
+    if (match) {
+      setComisariaQuery(`${match.nombre} (${match.id})`);
+    }
+  }, [form.comisariaId, comisariaOptions]);
 
   const tallerOptions = useMemo(() => {
     const normalized = (Array.isArray(talleres) ? talleres : [])
@@ -931,6 +932,28 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setPlacaQuery(value);
   };
 
+  const handleComisariaChange = (value) => {
+    setComisariaQuery(value);
+    const trimmed = value.trim();
+    const idFromPattern = trimmed.match(/\(([^()]+)\)\s*$/)?.[1];
+    const match = comisariaOptions.find((option) => {
+      if (!trimmed) return false;
+      const normalizedName = option.nombre.toLowerCase();
+      const normalizedValue = trimmed.toLowerCase();
+      return (
+        option.id === trimmed ||
+        option.id === idFromPattern ||
+        normalizedName === normalizedValue ||
+        `${option.nombre} (${option.id})`.toLowerCase() === normalizedValue
+      );
+    });
+
+    setForm((prev) => ({
+      ...prev,
+      comisariaId: match ? match.id : "",
+    }));
+  };
+
   const handlePersonaChange = (rol, updatedPersona) => {
     setPersonas((prev) => ({
       ...prev,
@@ -974,8 +997,8 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   };
 
   const handleAddMovimiento = () => {
-    if (!movimientoDraft.gestion.trim() || !movimientoDraft.responsable.trim()) {
-      setMovimientoError("Complete la gestión y el responsable para registrar el seguimiento");
+    if (!movimientoDraft.gestion.trim()) {
+      setMovimientoError("Complete la gestión para registrar el seguimiento");
       return;
     }
 
@@ -995,11 +1018,10 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         fecha: displayDate,
         timestamp: now.toISOString(),
         gestion: movimientoDraft.gestion.trim(),
-        responsable: movimientoDraft.responsable.trim(),
         descripcion: movimientoDraft.descripcion.trim(),
       },
     ]);
-    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoDraft({ gestion: "", descripcion: "" });
     setMovimientoError("");
   };
 
@@ -1085,7 +1107,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         Fecha: mov.timestamp || mov.fecha,
         FechaMostrar: mov.fecha,
         Gestion: mov.gestion,
-        Responsable: mov.responsable,
         Descripcion: mov.descripcion || null,
       }));
 
@@ -1126,7 +1147,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         DeducibleDescripcion: form.deducibleDescripcion || null,
         SituacionId: situacionSeleccionada,
         SituacionEventoId: situacionSeleccionada,
-        SituacionTextoBusq: form.situacionTextoBusq || null,
         Observaciones: form.observaciones || null,
         Documentos: documentosPayload,
         Seguimientos: movimientosPayload,
@@ -1553,24 +1573,31 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                   <label className="block text-sm font-medium text-slate-600">
                     Comisaría
                   </label>
-                  <select
-                    name="comisariaId"
-                    value={form.comisariaId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
+                  <input
+                    type="text"
+                    name="comisariaBusqueda"
+                    value={comisariaQuery}
+                    onChange={(e) => handleComisariaChange(e.target.value)}
+                    list="comisaria-suggestions"
+                    className="form-input mt-1 w-full"
+                    placeholder={
+                      comisariasLoading
+                        ? "Buscando comisarías..."
+                        : "Escriba para buscar la comisaría"
+                    }
+                    autoComplete="off"
                     disabled={comisariasLoading && !comisariaOptions.length}
-                  >
-                    <option value="">
-                      {comisariasLoading
-                        ? "Cargando comisarías..."
-                        : "Seleccione una comisaría"}
-                    </option>
+                  />
+                  <datalist id="comisaria-suggestions">
                     {comisariaOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
+                      <option
+                        key={option.id}
+                        value={`${option.nombre} (${option.id})`}
+                      >
                         {option.nombre}
                       </option>
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
@@ -1704,18 +1731,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                       </option>
                     ))}
                   </select>
-                </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-slate-600">
-                    Búsqueda de situación
-                  </label>
-                  <input
-                    type="text"
-                    name="situacionTextoBusq"
-                    value={form.situacionTextoBusq}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
                 </div>
               </div>
             </section>
