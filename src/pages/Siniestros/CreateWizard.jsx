@@ -1116,12 +1116,23 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         PolizaId: Number(form.polizaId),
         NroSec: form.nroSec || null,
         Emision: toDateOnly(form.emision),
-        Creador: form.creador || null,
         EjecutivoId: toNumberOrNull(form.ejecutivoId),
         NroSiniestroCompania: form.nroSiniestroCompania || null,
         ContratanteNombre: form.contratanteNombre || null,
         NumeroDeclaracion: toNumberOrNull(form.numeroDeclaracion),
         DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
+        FechaAvisoCorredor: toDateOnly(form.fechaAvisoCorredor),
+        FechaAvisoAseguradora: toDateOnly(form.fechaAvisoAseguradora),
+        FechaDocCompletaSinAjustador: toDateOnly(
+          form.fechaDocCompletaSinAjustador
+        ),
+        FechaDocCompletaConAjustador: toDateOnly(
+          form.fechaDocCompletaConAjustador
+        ),
+        FechaConsentimientoAseguradora: toDateOnly(
+          form.fechaConsentimientoAseguradora
+        ),
+        FechaPagoSiniestro: toDateOnly(form.fechaPagoSiniestro),
         EmailContacto: form.emailContacto || null,
         Celular1: form.celular1 || null,
         Celular2: form.celular2 || null,
@@ -1319,6 +1330,30 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Fecha aviso al corredor de seguros
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaAvisoCorredor"
+                    value={form.fechaAvisoCorredor}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha aviso a la empresa de seguros
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaAvisoAseguradora"
+                    value={form.fechaAvisoAseguradora}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Fecha de reporte
                   </label>
                   <input
@@ -1373,19 +1408,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 Responsables y contacto
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Creador
-                  </label>
-                  <input
-                    type="text"
-                    name="creador"
-                    value={form.creador}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Nombre del registrador"
-                  />
-                </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Ejecutivo interno
@@ -1650,6 +1672,30 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Fecha con doc. completa sin ajustador
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaDocCompletaSinAjustador"
+                    value={form.fechaDocCompletaSinAjustador}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha con doc. completa con ajustador
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaDocCompletaConAjustador"
+                    value={form.fechaDocCompletaConAjustador}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Taller
                   </label>
                   <select
@@ -1705,6 +1751,30 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                     type="text"
                     name="deducibleDescripcion"
                     value={form.deducibleDescripcion}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Consentimiento de aseguradora
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaConsentimientoAseguradora"
+                    value={form.fechaConsentimientoAseguradora}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha de pago del siniestro
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaPagoSiniestro"
+                    value={form.fechaPagoSiniestro}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
