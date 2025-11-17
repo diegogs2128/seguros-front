@@ -493,6 +493,8 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [comisariasLoading, setComisariasLoading] = useState(false);
   const [talleres, setTalleres] = useState([]);
   const [talleresLoading, setTalleresLoading] = useState(false);
+  const [situaciones, setSituaciones] = useState([]);
+  const [situacionesLoading, setSituacionesLoading] = useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -559,6 +561,11 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     loadCatalog("/SiniestroCausal", setCausales, setCausalesLoading);
     loadCatalog("/SiniestroComisaria", setComisarias, setComisariasLoading);
     loadCatalog("/SiniestroTaller", setTalleres, setTalleresLoading);
+    loadCatalog(
+      "/SiniestroSituacion",
+      setSituaciones,
+      setSituacionesLoading
+    );
 
     return () => {
       isMounted = false;
@@ -690,6 +697,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const selectedCausalId = form.causalId;
   const selectedComisariaId = form.comisariaId;
   const selectedTallerId = form.tallerId;
+  const selectedSituacionEventoId = form.situacionEventoId;
 
   const causalOptions = useMemo(() => {
     const normalized = (Array.isArray(causales) ? causales : [])
@@ -792,6 +800,40 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
 
     return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [talleres, selectedTallerId]);
+
+  const situacionOptions = useMemo(() => {
+    const normalized = (Array.isArray(situaciones) ? situaciones : [])
+      .map((situacion) => {
+        const id =
+          situacion?.situacionEventoId ??
+          situacion?.situacionId ??
+          situacion?.id ??
+          situacion?.Id ??
+          situacion?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          situacion?.nombre ??
+          situacion?.descripcion ??
+          situacion?.detalle ??
+          situacion?.Nombre ??
+          situacion?.Descripcion ??
+          `Situación ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedSituacionEventoId &&
+      !normalized.some((option) => option.id === String(selectedSituacionEventoId))
+    ) {
+      normalized.push({
+        id: String(selectedSituacionEventoId),
+        nombre: `Seleccionada (${selectedSituacionEventoId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [selectedSituacionEventoId, situaciones]);
 
   useEffect(() => {
     if (!poliza) {
@@ -1047,6 +1089,8 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         Descripcion: mov.descripcion || null,
       }));
 
+      const situacionSeleccionada = toNumberOrNull(form.situacionEventoId);
+
       const payload = {
         PolizaId: Number(form.polizaId),
         NroSec: form.nroSec || null,
@@ -1080,16 +1124,26 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
         DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
         DeducibleDescripcion: form.deducibleDescripcion || null,
-        SituacionId: toNumberOrNull(form.situacionId),
-        SituacionEventoId: toNumberOrNull(form.situacionEventoId),
+        SituacionId: situacionSeleccionada,
+        SituacionEventoId: situacionSeleccionada,
         SituacionTextoBusq: form.situacionTextoBusq || null,
         Observaciones: form.observaciones || null,
         Documentos: documentosPayload,
         Seguimientos: movimientosPayload,
         PersonasInvolucradas: participantesPayload,
       };
-      debugger;
-      await ApiService.post("/Siniestro/Crear", payload);
+
+      const formData = new FormData();
+      formData.append("Registro", JSON.stringify(payload));
+      documentos.forEach((doc) => {
+        if (doc.file) {
+          formData.append("Archivos", doc.file, doc.name);
+        }
+      });
+
+      await ApiService.post("/Siniestro/Crear", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
       onSaved?.();
     } catch (err) {
       console.error("Error guardando siniestro", err);
@@ -1194,7 +1248,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Número de siniestro compañía *
+                    Número de siniestro compañía <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1269,7 +1323,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha del siniestro *
+                    Fecha del siniestro <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -1281,7 +1335,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Hora del siniestro *
+                    Hora del siniestro <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
@@ -1399,7 +1453,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Localidad *
+                    Localidad <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1412,7 +1466,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Lugar del siniestro *
+                    Lugar del siniestro <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1630,27 +1684,26 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Situación (ID)
+                    Situación
                   </label>
-                  <input
-                    type="number"
-                    name="situacionId"
-                    value={form.situacionId}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Situación evento (ID)
-                  </label>
-                  <input
-                    type="number"
+                  <select
                     name="situacionEventoId"
                     value={form.situacionEventoId}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                    disabled={situacionesLoading && !situacionOptions.length}
+                  >
+                    <option value="">
+                      {situacionesLoading
+                        ? "Cargando situaciones..."
+                        : "Seleccione una situación"}
+                    </option>
+                    {situacionOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
                 </div>
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-slate-600">
