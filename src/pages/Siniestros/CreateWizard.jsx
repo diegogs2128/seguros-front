@@ -183,7 +183,10 @@ const PersonaTabs = ({ personas, onPersonaChange }) => {
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
-            Lic. de conducir <span className="text-red-500">*</span>
+            Lic. de conducir
+            {activeTab === "conductor" && (
+              <span className="text-red-500"> *</span>
+            )}
           </label>
           <input
             type="text"
@@ -332,20 +335,6 @@ const MovementLogEditor = ({
             placeholder="Resumen de la gestión"
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-600">
-            Responsable <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="text"
-            value={draft.responsable}
-            onChange={(e) =>
-              onDraftChange({ ...draft, responsable: e.target.value })
-            }
-            className="form-input mt-1 w-full"
-            placeholder="Nombre del responsable"
-          />
-        </div>
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-slate-600">
             Descripción
@@ -383,9 +372,6 @@ const MovementLogEditor = ({
               Gestión
             </th>
             <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Responsable
-            </th>
-            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
               Descripción
             </th>
             <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -396,7 +382,7 @@ const MovementLogEditor = ({
         <tbody className="divide-y divide-slate-200 bg-white">
           {movimientos.length === 0 ? (
             <tr>
-              <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
+              <td colSpan={4} className="px-4 py-6 text-center text-sm text-slate-500">
                 No se han agregado seguimientos.
               </td>
             </tr>
@@ -408,9 +394,6 @@ const MovementLogEditor = ({
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.gestion}
-                </td>
-                <td className="px-4 py-3 text-sm text-slate-600">
-                  {movimiento.responsable}
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.descripcion || "-"}
@@ -476,7 +459,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [movimientos, setMovimientos] = useState([]);
   const [movimientoDraft, setMovimientoDraft] = useState({
     gestion: "",
-    responsable: "",
     descripcion: "",
   });
   const [movimientoError, setMovimientoError] = useState("");
@@ -491,8 +473,11 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const [causalesLoading, setCausalesLoading] = useState(false);
   const [comisarias, setComisarias] = useState([]);
   const [comisariasLoading, setComisariasLoading] = useState(false);
+  const [comisariaQuery, setComisariaQuery] = useState("");
   const [talleres, setTalleres] = useState([]);
   const [talleresLoading, setTalleresLoading] = useState(false);
+  const [situaciones, setSituaciones] = useState([]);
+  const [situacionesLoading, setSituacionesLoading] = useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -506,6 +491,10 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
       ]) || ""
     );
   }, [poliza]);
+
+  useEffect(() => {
+    setError("");
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -559,6 +548,11 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     loadCatalog("/SiniestroCausal", setCausales, setCausalesLoading);
     loadCatalog("/SiniestroComisaria", setComisarias, setComisariasLoading);
     loadCatalog("/SiniestroTaller", setTalleres, setTalleresLoading);
+    loadCatalog(
+      "/SiniestroSituacion",
+      setSituaciones,
+      setSituacionesLoading
+    );
 
     return () => {
       isMounted = false;
@@ -614,10 +608,11 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setCurrentStep(1);
     setError("");
     setPlacaQuery("");
+    setComisariaQuery("");
     setPersonas(buildInitialPersonas());
     setDocumentos([]);
     setMovimientos([]);
-    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoDraft({ gestion: "", descripcion: "" });
     setMovimientoError("");
   }, [poliza, polizaRamo]);
 
@@ -690,6 +685,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   const selectedCausalId = form.causalId;
   const selectedComisariaId = form.comisariaId;
   const selectedTallerId = form.tallerId;
+  const selectedSituacionEventoId = form.situacionEventoId;
 
   const causalOptions = useMemo(() => {
     const normalized = (Array.isArray(causales) ? causales : [])
@@ -759,6 +755,19 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [comisarias, selectedComisariaId]);
 
+  useEffect(() => {
+    if (!form.comisariaId) {
+      setComisariaQuery("");
+      return;
+    }
+    const match = comisariaOptions.find(
+      (option) => option.id === String(form.comisariaId)
+    );
+    if (match) {
+      setComisariaQuery(`${match.nombre} (${match.id})`);
+    }
+  }, [form.comisariaId, comisariaOptions]);
+
   const tallerOptions = useMemo(() => {
     const normalized = (Array.isArray(talleres) ? talleres : [])
       .map((taller) => {
@@ -792,6 +801,40 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
 
     return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [talleres, selectedTallerId]);
+
+  const situacionOptions = useMemo(() => {
+    const normalized = (Array.isArray(situaciones) ? situaciones : [])
+      .map((situacion) => {
+        const id =
+          situacion?.situacionEventoId ??
+          situacion?.situacionId ??
+          situacion?.id ??
+          situacion?.Id ??
+          situacion?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          situacion?.nombre ??
+          situacion?.descripcion ??
+          situacion?.detalle ??
+          situacion?.Nombre ??
+          situacion?.Descripcion ??
+          `Situación ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    if (
+      selectedSituacionEventoId &&
+      !normalized.some((option) => option.id === String(selectedSituacionEventoId))
+    ) {
+      normalized.push({
+        id: String(selectedSituacionEventoId),
+        nombre: `Seleccionada (${selectedSituacionEventoId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [selectedSituacionEventoId, situaciones]);
 
   useEffect(() => {
     if (!poliza) {
@@ -889,6 +932,28 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setPlacaQuery(value);
   };
 
+  const handleComisariaChange = (value) => {
+    setComisariaQuery(value);
+    const trimmed = value.trim();
+    const idFromPattern = trimmed.match(/\(([^()]+)\)\s*$/)?.[1];
+    const match = comisariaOptions.find((option) => {
+      if (!trimmed) return false;
+      const normalizedName = option.nombre.toLowerCase();
+      const normalizedValue = trimmed.toLowerCase();
+      return (
+        option.id === trimmed ||
+        option.id === idFromPattern ||
+        normalizedName === normalizedValue ||
+        `${option.nombre} (${option.id})`.toLowerCase() === normalizedValue
+      );
+    });
+
+    setForm((prev) => ({
+      ...prev,
+      comisariaId: match ? match.id : "",
+    }));
+  };
+
   const handlePersonaChange = (rol, updatedPersona) => {
     setPersonas((prev) => ({
       ...prev,
@@ -932,8 +997,8 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   };
 
   const handleAddMovimiento = () => {
-    if (!movimientoDraft.gestion.trim() || !movimientoDraft.responsable.trim()) {
-      setMovimientoError("Complete la gestión y el responsable para registrar el seguimiento");
+    if (!movimientoDraft.gestion.trim()) {
+      setMovimientoError("Complete la gestión para registrar el seguimiento");
       return;
     }
 
@@ -953,11 +1018,10 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         fecha: displayDate,
         timestamp: now.toISOString(),
         gestion: movimientoDraft.gestion.trim(),
-        responsable: movimientoDraft.responsable.trim(),
         descripcion: movimientoDraft.descripcion.trim(),
       },
     ]);
-    setMovimientoDraft({ gestion: "", responsable: "", descripcion: "" });
+    setMovimientoDraft({ gestion: "", descripcion: "" });
     setMovimientoError("");
   };
 
@@ -1043,20 +1107,32 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         Fecha: mov.timestamp || mov.fecha,
         FechaMostrar: mov.fecha,
         Gestion: mov.gestion,
-        Responsable: mov.responsable,
         Descripcion: mov.descripcion || null,
       }));
+
+      const situacionSeleccionada = toNumberOrNull(form.situacionEventoId);
 
       const payload = {
         PolizaId: Number(form.polizaId),
         NroSec: form.nroSec || null,
         Emision: toDateOnly(form.emision),
-        Creador: form.creador || null,
         EjecutivoId: toNumberOrNull(form.ejecutivoId),
         NroSiniestroCompania: form.nroSiniestroCompania || null,
         ContratanteNombre: form.contratanteNombre || null,
         NumeroDeclaracion: toNumberOrNull(form.numeroDeclaracion),
         DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
+        FechaAvisoCorredor: toDateOnly(form.fechaAvisoCorredor),
+        FechaAvisoAseguradora: toDateOnly(form.fechaAvisoAseguradora),
+        FechaDocCompletaSinAjustador: toDateOnly(
+          form.fechaDocCompletaSinAjustador
+        ),
+        FechaDocCompletaConAjustador: toDateOnly(
+          form.fechaDocCompletaConAjustador
+        ),
+        FechaConsentimientoAseguradora: toDateOnly(
+          form.fechaConsentimientoAseguradora
+        ),
+        FechaPagoSiniestro: toDateOnly(form.fechaPagoSiniestro),
         EmailContacto: form.emailContacto || null,
         Celular1: form.celular1 || null,
         Celular2: form.celular2 || null,
@@ -1080,16 +1156,25 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
         DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
         DeducibleDescripcion: form.deducibleDescripcion || null,
-        SituacionId: toNumberOrNull(form.situacionId),
-        SituacionEventoId: toNumberOrNull(form.situacionEventoId),
-        SituacionTextoBusq: form.situacionTextoBusq || null,
+        SituacionId: situacionSeleccionada,
+        SituacionEventoId: situacionSeleccionada,
         Observaciones: form.observaciones || null,
         Documentos: documentosPayload,
         Seguimientos: movimientosPayload,
         PersonasInvolucradas: participantesPayload,
       };
-      debugger;
-      await ApiService.post("/Siniestro/Crear", payload);
+
+      const formData = new FormData();
+      formData.append("Registro", JSON.stringify(payload));
+      documentos.forEach((doc) => {
+        if (doc.file) {
+          formData.append("Archivos", doc.file, doc.name);
+        }
+      });
+
+      await ApiService.post("/Siniestro/Crear", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
       onSaved?.();
     } catch (err) {
       console.error("Error guardando siniestro", err);
@@ -1194,7 +1279,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Número de siniestro compañía *
+                    Número de siniestro compañía <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1245,6 +1330,30 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Fecha aviso al corredor de seguros
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaAvisoCorredor"
+                    value={form.fechaAvisoCorredor}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha aviso a la empresa de seguros
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaAvisoAseguradora"
+                    value={form.fechaAvisoAseguradora}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Fecha de reporte
                   </label>
                   <input
@@ -1269,7 +1378,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha del siniestro *
+                    Fecha del siniestro <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="date"
@@ -1281,7 +1390,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Hora del siniestro *
+                    Hora del siniestro <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="time"
@@ -1299,19 +1408,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 Responsables y contacto
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Creador
-                  </label>
-                  <input
-                    type="text"
-                    name="creador"
-                    value={form.creador}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Nombre del registrador"
-                  />
-                </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Ejecutivo interno
@@ -1399,7 +1495,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Localidad *
+                    Localidad <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1412,7 +1508,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Lugar del siniestro *
+                    Lugar del siniestro <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
@@ -1499,24 +1595,31 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                   <label className="block text-sm font-medium text-slate-600">
                     Comisaría
                   </label>
-                  <select
-                    name="comisariaId"
-                    value={form.comisariaId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
+                  <input
+                    type="text"
+                    name="comisariaBusqueda"
+                    value={comisariaQuery}
+                    onChange={(e) => handleComisariaChange(e.target.value)}
+                    list="comisaria-suggestions"
+                    className="form-input mt-1 w-full"
+                    placeholder={
+                      comisariasLoading
+                        ? "Buscando comisarías..."
+                        : "Escriba para buscar la comisaría"
+                    }
+                    autoComplete="off"
                     disabled={comisariasLoading && !comisariaOptions.length}
-                  >
-                    <option value="">
-                      {comisariasLoading
-                        ? "Cargando comisarías..."
-                        : "Seleccione una comisaría"}
-                    </option>
+                  />
+                  <datalist id="comisaria-suggestions">
                     {comisariaOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
+                      <option
+                        key={option.id}
+                        value={`${option.nombre} (${option.id})`}
+                      >
                         {option.nombre}
                       </option>
                     ))}
-                  </select>
+                  </datalist>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
@@ -1563,6 +1666,30 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                     type="text"
                     name="ajustadorTelefono"
                     value={form.ajustadorTelefono}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha con doc. completa sin ajustador
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaDocCompletaSinAjustador"
+                    value={form.fechaDocCompletaSinAjustador}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha con doc. completa con ajustador
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaDocCompletaConAjustador"
+                    value={form.fechaDocCompletaConAjustador}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
@@ -1630,39 +1757,50 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Situación (ID)
+                    Consentimiento de aseguradora
                   </label>
                   <input
-                    type="number"
-                    name="situacionId"
-                    value={form.situacionId}
+                    type="date"
+                    name="fechaConsentimientoAseguradora"
+                    value={form.fechaConsentimientoAseguradora}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Situación evento (ID)
+                    Fecha de pago del siniestro
                   </label>
                   <input
-                    type="number"
-                    name="situacionEventoId"
-                    value={form.situacionEventoId}
+                    type="date"
+                    name="fechaPagoSiniestro"
+                    value={form.fechaPagoSiniestro}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
                 </div>
-                <div className="md:col-span-2">
+                <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Búsqueda de situación
+                    Situación
                   </label>
-                  <input
-                    type="text"
-                    name="situacionTextoBusq"
-                    value={form.situacionTextoBusq}
+                  <select
+                    name="situacionEventoId"
+                    value={form.situacionEventoId}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                    disabled={situacionesLoading && !situacionOptions.length}
+                  >
+                    <option value="">
+                      {situacionesLoading
+                        ? "Cargando situaciones..."
+                        : "Seleccione una situación"}
+                    </option>
+                    {situacionOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </section>
