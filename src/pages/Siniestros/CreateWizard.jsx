@@ -1088,7 +1088,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         Seguimientos: movimientosPayload,
         PersonasInvolucradas: participantesPayload,
       };
-
+      debugger;
       await ApiService.post("/Siniestro/Crear", payload);
       onSaved?.();
     } catch (err) {
@@ -1217,19 +1217,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                     className="form-input mt-1 w-full"
                     placeholder="Ingrese el correlativo interno"
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha de emisión
-                  </label>
-                  <input
-                    type="date"
-                    name="emision"
-                    value={form.emision}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
+                </div>                
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Número de declaración
