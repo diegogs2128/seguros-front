@@ -282,7 +282,8 @@ export default function SiniestroList() {
           <table className="min-w-[900px] w-full divide-y divide-slate-200 bg-white text-sm dark:divide-slate-700 dark:bg-slate-900">
             <thead className="bg-slate-100 text-xs font-semibold uppercase text-slate-500 dark:bg-slate-800 dark:text-slate-300">
               <tr>
-                <th className="px-4 py-3 text-left">N° siniestro</th>
+                <th className="px-4 py-3 text-left">N° interno</th>
+                <th className="px-4 py-3 text-left">N° CIA</th>
                 <th className="px-4 py-3 text-left">Contratante</th>
                 <th className="px-4 py-3 text-left">Placa</th>
                 <th className="px-4 py-3 text-left">Estado</th>
@@ -313,6 +314,9 @@ export default function SiniestroList() {
                   >
                     <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">
                       {item.nroSec || item.siniestroId}
+                    </td>
+                    <td className="px-4 py-3 font-medium text-slate-700 dark:text-slate-200">
+                      {item.nroSiniestroCompania}
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                       {item.contratanteNombre || "-"}

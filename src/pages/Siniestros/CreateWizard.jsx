@@ -1059,7 +1059,12 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setError("");
     setCurrentStep((prev) => Math.max(1, prev - 1));
   };
-
+  const rolMap = {
+    CONDUCTOR: 1,
+    COPILOTO: 2,
+    LESIONADO: 3,
+    TERCERO: 4
+  };
   const handleSave = async (e) => {
     e.preventDefault();
     setError("");
@@ -1072,30 +1077,32 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setLoading(true);
     try {
       const participantesPayload = personaTabs
-        .map((tab) => {
-          const persona = personas[tab.key] || buildEmptyPersona();
-          const hasData = Object.values(persona).some((value) => {
-            if (typeof value === "string") {
-              return value.trim() !== "";
-            }
-            return value != null && value !== "";
-          });
-          if (!hasData) {
-            return null;
+      .map((tab) => {
+        const persona = personas[tab.key] || buildEmptyPersona();
+
+        const hasData = Object.values(persona).some((value) => {
+          if (typeof value === "string") {
+            return value.trim() !== "";
           }
-          return {
-            Rol: tab.key,
-            RolDescripcion: tab.label,
-            NombreCompleto: persona.nombreCompleto || null,
-            DocumentoIdentidad: persona.documentoIdentidad || null,
-            FechaNacimiento: persona.fechaNacimiento || null,
-            LicenciaConducir: persona.licenciaConducir || null,
-            Categoria: persona.categoria || null,
-            Celular1: persona.celular1 || null,
-            Celular2: persona.celular2 || null,
-          };
-        })
-        .filter(Boolean);
+          return value != null && value !== "";
+        });
+
+        if (!hasData) return null;
+
+        return {
+          Rol: rolMap[tab.key.toUpperCase()],            // ← ahora envía 1,2,3 o 4
+          RolDescripcion: tab.label,
+          NombreCompleto: persona.nombreCompleto || null,
+          DocumentoIdentidad: persona.documentoIdentidad || null,
+          FechaNacimiento: persona.fechaNacimiento || null,
+          LicenciaConducir: persona.licenciaConducir || null,
+          Categoria: persona.categoria || null,
+          Celular1: persona.celular1 || null,
+          Celular2: persona.celular2 || null,
+        };
+      })
+      .filter(Boolean);
+
 
       const documentosPayload = documentos.map((doc) => ({
         Nombre: doc.name,
@@ -1163,7 +1170,6 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         Seguimientos: movimientosPayload,
         PersonasInvolucradas: participantesPayload,
       };
-
       const formData = new FormData();
       formData.append("Registro", JSON.stringify(payload));
       documentos.forEach((doc) => {
