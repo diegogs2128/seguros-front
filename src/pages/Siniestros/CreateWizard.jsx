@@ -449,7 +449,15 @@ const buildVehiculoLabel = (vehiculo) => {
   return placa || detalles || "";
 };
 
-export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
+export default function CreateSiniestroWizard({
+  poliza,
+  onCancel,
+  onSaved,
+  mode = "create",
+  initialData,
+  estadoOpciones = [],
+  siniestroId,
+}) {
   const [form, setForm] = useState(buildInitialForm);
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -495,6 +503,20 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
   useEffect(() => {
     setError("");
   }, []);
+
+  useEffect(() => {
+    if (!initialData) return;
+    setForm((prev) => ({ ...prev, ...initialData }));
+    if (initialData.personasInvolucradas) {
+      setPersonas(initialData.personasInvolucradas);
+    }
+    if (Array.isArray(initialData.documentos)) {
+      setDocumentos(initialData.documentos);
+    }
+    if (Array.isArray(initialData.seguimientos)) {
+      setMovimientos(initialData.seguimientos);
+    }
+  }, [initialData]);
 
   useEffect(() => {
     let isMounted = true;
@@ -836,6 +858,18 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [selectedSituacionEventoId, situaciones]);
 
+  const estadoOptionsNormalized = useMemo(() => {
+    return (Array.isArray(estadoOpciones) ? estadoOpciones : [])
+      .map((estado) => {
+        const id =
+          estado?.estadoSiniestroId ?? estado?.id ?? estado?.Id ?? estado?.codigo;
+        if (id == null || id === "") return null;
+        const nombre = estado?.nombre ?? estado?.Nombre ?? `Estado ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+  }, [estadoOpciones]);
+
   useEffect(() => {
     if (!poliza) {
       setVehiculos([]);
@@ -1163,6 +1197,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
         DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
         DeducibleDescripcion: form.deducibleDescripcion || null,
+        EstadoSiniestroId: toNumberOrNull(form.estadoSiniestroId),
         SituacionId: situacionSeleccionada,
         SituacionEventoId: situacionSeleccionada,
         Observaciones: form.observaciones || null,
@@ -1178,9 +1213,19 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
         }
       });
 
-      await ApiService.post("/Siniestro/Crear", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      if (mode === "edit") {
+        await ApiService.put(
+          `/Siniestro/Actualizar/${siniestroId || form.siniestroId || ""}`,
+          formData,
+          {
+            headers: { "Content-Type": "multipart/form-data" },
+          }
+        );
+      } else {
+        await ApiService.post("/Siniestro/Crear", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+      }
       onSaved?.();
     } catch (err) {
       console.error("Error guardando siniestro", err);
@@ -1192,7 +1237,7 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
     setLoading(false);
   };
 
-  if (!poliza) {
+  if (!poliza && mode !== "edit") {
     return (
       <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900">
         <div className="mb-6 flex items-center justify-between">
@@ -1406,6 +1451,26 @@ export default function CreateSiniestroWizard({ poliza, onCancel, onSaved }) {
                     className="form-input mt-1 w-full"
                   />
                 </div>
+                {mode === "edit" && (
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600">
+                      Estado del siniestro
+                    </label>
+                    <select
+                      name="estadoSiniestroId"
+                      value={form.estadoSiniestroId}
+                      onChange={handleChange}
+                      className="form-select mt-1 w-full"
+                    >
+                      <option value="">Seleccione un estado</option>
+                      {estadoOptionsNormalized.map((estado) => (
+                        <option key={estado.id} value={estado.id}>
+                          {estado.nombre}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
             </section>
 

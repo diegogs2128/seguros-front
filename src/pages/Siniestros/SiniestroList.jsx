@@ -3,13 +3,17 @@ import {
   ArrowPathIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  DocumentArrowDownIcon,
   FunnelIcon,
   MagnifyingGlassIcon,
+  PencilSquareIcon,
   PlusIcon,
+  PlusCircleIcon,
 } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 import CreateSiniestroModal from "./Create";
 import CreateSiniestroWizard from "./CreateWizard";
+import { useNavigate } from "react-router-dom";
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -20,6 +24,124 @@ const formatDate = (value) => {
     month: "2-digit",
     year: "numeric",
   });
+};
+
+const MovementModal = ({
+  open,
+  onClose,
+  onSubmit,
+  values,
+  onChange,
+  loading,
+  error,
+}) => {
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
+            Registrar movimiento
+          </h3>
+          <button
+            type="button"
+            className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            onClick={onClose}
+            disabled={loading}
+          >
+            <ChevronRightIcon className="hidden" />
+            <span className="text-sm font-semibold text-slate-500">✕</span>
+          </button>
+        </div>
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <div>
+              <label className="block text-sm font-medium text-slate-600">
+                Fecha
+              </label>
+              <input
+                type="date"
+                className="form-input mt-1 w-full"
+                value={values.fecha}
+                onChange={(e) => onChange({ ...values, fecha: e.target.value })}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-600">
+                Próximo paso
+              </label>
+              <input
+                type="date"
+                className="form-input mt-1 w-full"
+                value={values.proximoPasoFecha}
+                onChange={(e) =>
+                  onChange({ ...values, proximoPasoFecha: e.target.value })
+                }
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-600">
+              Gestión
+            </label>
+            <input
+              type="text"
+              className="form-input mt-1 w-full"
+              value={values.gestion}
+              onChange={(e) => onChange({ ...values, gestion: e.target.value })}
+              placeholder="Detalle la gestión realizada"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-600">
+              Responsable
+            </label>
+            <input
+              type="text"
+              className="form-input mt-1 w-full"
+              value={values.responsable}
+              onChange={(e) =>
+                onChange({ ...values, responsable: e.target.value })
+              }
+              placeholder="Persona encargada"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-600">
+              Acciones
+            </label>
+            <textarea
+              className="form-textarea mt-1 w-full"
+              rows={3}
+              value={values.acciones}
+              onChange={(e) => onChange({ ...values, acciones: e.target.value })}
+              placeholder="Acciones realizadas o por realizar"
+            />
+          </div>
+          {error && <p className="text-sm text-rose-600">{error}</p>}
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+              onClick={onClose}
+              disabled={loading}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="rounded-lg bg-[#1e8b9c] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166b79] disabled:opacity-60"
+              onClick={onSubmit}
+              disabled={loading}
+            >
+              {loading ? "Guardando..." : "Guardar movimiento"}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default function SiniestroList() {
@@ -38,6 +160,19 @@ export default function SiniestroList() {
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [wizardPoliza, setWizardPoliza] = useState(null);
+  const [movementOpen, setMovementOpen] = useState(false);
+  const [movementTarget, setMovementTarget] = useState(null);
+  const [movementForm, setMovementForm] = useState({
+    fecha: "",
+    gestion: "",
+    responsable: "",
+    acciones: "",
+    proximoPasoFecha: "",
+  });
+  const [movementLoading, setMovementLoading] = useState(false);
+  const [movementError, setMovementError] = useState("");
+
+  const navigate = useNavigate();
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(total / (pageSize || 1))),
@@ -119,6 +254,80 @@ export default function SiniestroList() {
     fetchSiniestros();
   }, [fetchSiniestros]);
 
+  const handleOpenMovement = (item) => {
+    const today = new Date().toISOString().split("T")[0];
+    setMovementTarget(item);
+    setMovementForm({
+      fecha: today,
+      gestion: "",
+      responsable: "",
+      acciones: "",
+      proximoPasoFecha: "",
+    });
+    setMovementError("");
+    setMovementOpen(true);
+  };
+
+  const handleSubmitMovement = async () => {
+    if (!movementTarget) return;
+    setMovementLoading(true);
+    setMovementError("");
+    try {
+      await ApiService.post(
+        `/SiniestroSeguimiento/${movementTarget.siniestroId}`,
+        {
+          siniestroId: movementTarget.siniestroId,
+          fecha: movementForm.fecha,
+          gestion: movementForm.gestion,
+          responsable: movementForm.responsable,
+          acciones: movementForm.acciones,
+          proximoPasoFecha: movementForm.proximoPasoFecha || null,
+        }
+      );
+      setMovementOpen(false);
+    } catch (err) {
+      console.error("Error registrando movimiento", err);
+      setMovementError(
+        err?.response?.data?.message ||
+          "No se pudo registrar el movimiento. Intente nuevamente"
+      );
+    }
+    setMovementLoading(false);
+  };
+
+  const handleDownloadPdf = async (siniestroId) => {
+    try {
+      const response = await ApiService.get(`/Siniestro/Ver/${siniestroId}`);
+      const base64 = response?.data ?? response?.archivo ?? response;
+      if (!base64 || typeof base64 !== "string") {
+        throw new Error("Archivo no disponible");
+      }
+      const byteCharacters = atob(base64);
+      const byteNumbers = new Array(byteCharacters.length)
+        .fill(0)
+        .map((_, i) => byteCharacters.charCodeAt(i));
+      const blob = new Blob([new Uint8Array(byteNumbers)], {
+        type: "application/pdf",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `siniestro-${siniestroId}.pdf`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Error descargando PDF", err);
+      setError(
+        err?.response?.data?.message ||
+          "No se pudo descargar el PDF del siniestro"
+      );
+    }
+  };
+
+  const handleEdit = (siniestroId) => {
+    navigate(`/siniestro/editar/${siniestroId}`);
+  };
+
   if (wizardPoliza) {
     return (
       <CreateSiniestroWizard
@@ -161,24 +370,38 @@ export default function SiniestroList() {
       </div>
 
       <div className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/40">
-        <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
-          <FunnelIcon className="h-4 w-4" /> Filtros
+        <div className="mb-4 flex items-center justify-between gap-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
+          <div className="flex items-center gap-2">
+            <FunnelIcon className="h-4 w-4" /> Filtros
+          </div>
+          <button
+            type="button"
+            className="text-xs font-medium text-[#1e8b9c] transition hover:text-[#166b79]"
+            onClick={handleResetFilters}
+          >
+            Limpiar filtros
+          </button>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-              <MagnifyingGlassIcon className="h-5 w-5" />
-            </span>
-            <input
-              type="text"
-              className="form-input w-full border border-slate-200 pl-10"
-              placeholder="Buscar por número, contratante o placa"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-            />
+        <div className="grid gap-4 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <label className="mb-1 block text-sm font-medium text-slate-600">
+              Búsqueda
+            </label>
+            <div className="relative">
+              <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+                <MagnifyingGlassIcon className="h-5 w-5" />
+              </span>
+              <input
+                type="text"
+                className="form-input w-full border border-slate-200 pl-10"
+                placeholder="Buscar por número, contratante o placa"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+              />
+            </div>
           </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-600">
@@ -226,49 +449,38 @@ export default function SiniestroList() {
               ))}
             </select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-600">
-                Fecha siniestro desde
-              </label>
-              <input
-                type="date"
-                className="form-input w-full"
-                value={fechaDesde}
-                onChange={(e) => {
-                  setFechaDesde(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-sm font-medium text-slate-600">
-                Fecha siniestro hasta
-              </label>
-              <input
-                type="date"
-                className="form-input w-full"
-                value={fechaHasta}
-                onChange={(e) => {
-                  setFechaHasta(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-600">
+              Fecha siniestro desde
+            </label>
+            <input
+              type="date"
+              className="form-input w-full"
+              value={fechaDesde}
+              onChange={(e) => {
+                setFechaDesde(e.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-600">
+              Fecha siniestro hasta
+            </label>
+            <input
+              type="date"
+              className="form-input w-full"
+              value={fechaHasta}
+              onChange={(e) => {
+                setFechaHasta(e.target.value);
+                setPage(1);
+              }}
+            />
           </div>
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">
-            Los filtros se aplican automáticamente al modificar los valores.
-          </p>
-          <button
-            type="button"
-            className="text-sm font-medium text-[#1e8b9c] hover:text-[#166b79]"
-            onClick={handleResetFilters}
-          >
-            Limpiar filtros
-          </button>
-        </div>
+        <p className="mt-4 text-xs text-slate-500">
+          Los filtros se aplican automáticamente al modificar los valores.
+        </p>
       </div>
 
       {error && (
@@ -291,6 +503,7 @@ export default function SiniestroList() {
                 <th className="px-4 py-3 text-left">Fecha siniestro</th>
                 <th className="px-4 py-3 text-left">Fecha reporte</th>
                 <th className="px-4 py-3 text-left">Emisión</th>
+                <th className="px-4 py-3 text-left">Opciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -346,6 +559,34 @@ export default function SiniestroList() {
                     </td>
                     <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                       {formatDate(item.emision)}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100"
+                          onClick={() => handleDownloadPdf(item.siniestroId)}
+                          title="Ver PDF"
+                        >
+                          <DocumentArrowDownIcon className="h-5 w-5" />
+                        </button>
+                        <button
+                          type="button"
+                          className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100"
+                          onClick={() => handleEdit(item.siniestroId)}
+                          title="Editar siniestro"
+                        >
+                          <PencilSquareIcon className="h-5 w-5" />
+                        </button>
+                        <button
+                          type="button"
+                          className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:bg-slate-100"
+                          onClick={() => handleOpenMovement(item)}
+                          title="Agregar movimiento"
+                        >
+                          <PlusCircleIcon className="h-5 w-5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -412,6 +653,15 @@ export default function SiniestroList() {
           setModalOpen(false);
           setWizardPoliza(poliza);
         }}
+      />
+      <MovementModal
+        open={movementOpen}
+        onClose={() => setMovementOpen(false)}
+        onSubmit={handleSubmitMovement}
+        values={movementForm}
+        onChange={setMovementForm}
+        loading={movementLoading}
+        error={movementError}
       />
     </div>
   );
