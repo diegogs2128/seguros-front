@@ -577,8 +577,9 @@ export default function CreateSiniestroWizard({
       setSituaciones,
       setSituacionesLoading
     );
+    debugger;
     loadCatalog(
-      "/SiniestroAlcoholemia/Listar",
+      "/SiniestroAlcoholemia",
       setAlcoholemias,
       setAlcoholemiasLoading
     );

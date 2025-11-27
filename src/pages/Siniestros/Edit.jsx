@@ -20,6 +20,7 @@ export default function EditSiniestro() {
           ApiService.get(`/Siniestro/${id}`),
           ApiService.get("/SiniestroEstado/Obtener"),
         ]);
+        debugger;
         setDetalle(detalleResponse?.data || detalleResponse);
         setEstadoOpciones(estadosResponse?.data || estadosResponse || []);
       } catch (err) {
