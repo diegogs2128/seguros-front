@@ -486,6 +486,8 @@ export default function CreateSiniestroWizard({
   const [talleresLoading, setTalleresLoading] = useState(false);
   const [situaciones, setSituaciones] = useState([]);
   const [situacionesLoading, setSituacionesLoading] = useState(false);
+  const [alcoholemias, setAlcoholemias] = useState([]);
+  const [alcoholemiasLoading, setAlcoholemiasLoading] = useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -574,6 +576,11 @@ export default function CreateSiniestroWizard({
       "/SiniestroSituacion",
       setSituaciones,
       setSituacionesLoading
+    );
+    loadCatalog(
+      "/SiniestroAlcoholemia/Listar",
+      setAlcoholemias,
+      setAlcoholemiasLoading
     );
 
     return () => {
@@ -776,6 +783,46 @@ export default function CreateSiniestroWizard({
 
     return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [comisarias, selectedComisariaId]);
+
+  const alcoholemiaOptions = useMemo(() => {
+    const normalized = (Array.isArray(alcoholemias) ? alcoholemias : [])
+      .map((item) => {
+        const id =
+          item?.alcoholemiaId ?? item?.id ?? item?.Id ?? item?.value ?? item?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          item?.nombre ?? item?.Nombre ?? item?.descripcion ?? `Alcoholemia ${id}`;
+        return { id: String(id), nombre };
+      })
+      .filter(Boolean);
+
+    const selectedId = form.alcoholemiaId;
+    if (selectedId && !normalized.some((option) => option.id === String(selectedId))) {
+      normalized.push({
+        id: String(selectedId),
+        nombre: `Seleccionada (${selectedId})`,
+      });
+    }
+
+    return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [alcoholemias, form.alcoholemiaId]);
+
+  const selectedAlcoholemia = useMemo(() => {
+    const currentId = form.alcoholemiaId;
+    if (!currentId) return null;
+    return alcoholemiaOptions.find((option) => option.id === String(currentId)) || null;
+  }, [alcoholemiaOptions, form.alcoholemiaId]);
+
+  const requiresAlcoholQuantity = useMemo(() => {
+    if (!selectedAlcoholemia?.nombre) return false;
+    return selectedAlcoholemia.nombre.toLowerCase() === "si";
+  }, [selectedAlcoholemia]);
+
+  useEffect(() => {
+    if (!requiresAlcoholQuantity && form.cantidadAlcoholemia) {
+      setForm((prev) => ({ ...prev, cantidadAlcoholemia: "" }));
+    }
+  }, [requiresAlcoholQuantity, form.cantidadAlcoholemia]);
 
   useEffect(() => {
     if (!form.comisariaId) {
@@ -1188,6 +1235,9 @@ export default function CreateSiniestroWizard({
         Ramo: form.ramo || null,
         EjecutivoCia: form.ejecutivoCia || null,
         CausalId: toNumberOrNull(form.causalId),
+        AlcoholemiaId: toNumberOrNull(form.alcoholemiaId),
+        Cantidadalcoholemia: toDecimalOrNull(form.cantidadAlcoholemia),
+        FechaDenuncia: toDateOnly(form.fechaDenuncia),
         ComisariaId: toNumberOrNull(form.comisariaId),
         NroDenuncia: form.nroDenuncia || null,
         AjustadorNombre: form.ajustadorNombre || null,
@@ -1694,12 +1744,63 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Alcoholemia
+                  </label>
+                  <select
+                    name="alcoholemiaId"
+                    value={form.alcoholemiaId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={alcoholemiasLoading && !alcoholemiaOptions.length}
+                  >
+                    <option value="">
+                      {alcoholemiasLoading
+                        ? "Cargando alcoholemias..."
+                        : "Seleccione una opción"}
+                    </option>
+                    {alcoholemiaOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                {requiresAlcoholQuantity && (
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600">
+                      Cantidad de alcohol
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      name="cantidadAlcoholemia"
+                      value={form.cantidadAlcoholemia}
+                      onChange={handleChange}
+                      className="form-input mt-1 w-full"
+                      placeholder="Ingrese la cantidad"
+                    />
+                  </div>
+                )}
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Número de denuncia
                   </label>
                   <input
                     type="text"
                     name="nroDenuncia"
                     value={form.nroDenuncia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha de denuncia
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaDenuncia"
+                    value={form.fechaDenuncia}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
