@@ -295,9 +295,10 @@ export default function SiniestroList() {
     setMovementLoading(false);
   };
 
-  const handleDownloadPdf = async (siniestroId) => {
+  const handleDownloadPdfa= async (siniestroId) => {
     try {
       const response = await ApiService.get(`/Siniestro/Ver/${siniestroId}`);
+      debugger;
       const base64 = response?.data ?? response?.archivo ?? response;
       if (!base64 || typeof base64 !== "string") {
         throw new Error("Archivo no disponible");
@@ -322,7 +323,52 @@ export default function SiniestroList() {
           "No se pudo descargar el PDF del siniestro"
       );
     }
-  };
+    };
+
+    const handleDownloadPdf = async (siniestroId) => {
+  try {
+    // ⚠️ No uses responseType: "blob", esto es JSON
+    const response = await ApiService.get(`/Siniestro/Ver/${siniestroId}`);
+debugger;
+    // axios → response.data contiene el JSON
+    if (!response.archivo) {
+      throw new Error("PDF no disponible");
+    }
+
+    // Convertir base64 a bytes
+    const byteCharacters = atob(response.archivo);
+    const byteNumbers = new Array(byteCharacters.length);
+
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+
+    const byteArray = new Uint8Array(byteNumbers);
+
+    // Crear Blob PDF
+    const blob = new Blob([byteArray], {
+      type: response.contentType || "application/pdf",
+    });
+
+    // Descargar archivo
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = response.nombreArchivo ?? `siniestro-${siniestroId}.pdf`;
+    link.click();
+
+    URL.revokeObjectURL(link.href);
+  } catch (err) {
+    console.error("Error descargando PDF", err);
+    setError(
+      err?.response?.data?.message ||
+        "No se pudo descargar el PDF del siniestro"
+    );
+  }
+};
+
+
+
+
 
   const handleEdit = (siniestroId) => {
     navigate(`/siniestro/editar/${siniestroId}`);
