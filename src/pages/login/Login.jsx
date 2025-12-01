@@ -3,15 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import ApiService from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
-import { UserIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import { MenuContext } from "../../context/MenuContext";
 import logo from "./../../images/logo.png";
 
 export default function Login() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { loginUser, user } = useContext(AuthContext);
+  const [authenticating, setAuthenticating] = useState(false);
+  const { loginWithMicrosoft, user } = useContext(AuthContext);
   const { setMenu } = useContext(MenuContext);
   const navigate = useNavigate();
 
@@ -19,20 +17,19 @@ export default function Login() {
     if (user) navigate("/dashboard");
   }, [user, navigate]);
 
-  const handleSubmit = async (e) => {
+  const handleMicrosoftLogin = async (e) => {
     e.preventDefault();
     setError("");
+    setAuthenticating(true);
     try {
-      const data = await ApiService.post("/auth/login", {
-        email: username,
-        contrasenia: password,
-      });
-      loginUser(data.data.user, data.data.accessToken, data.data.refreshToken);
+      await loginWithMicrosoft();
       const menuResp = await ApiService.get("/menu");
       setMenu(menuResp.data);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.message || "Error al iniciar sesión");
+      setError(err?.message || "Error al iniciar sesión con Microsoft");
+    } finally {
+      setAuthenticating(false);
     }
   };
 
@@ -64,51 +61,9 @@ export default function Login() {
           Bienvenido de nuevo 👋
         </h1>
         <p className="text-slate-500 mb-7 text-center text-sm">
-          Ingresa a tu cuenta para continuar.
+          Inicia sesión con tu cuenta corporativa de Microsoft.
         </p>
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium mb-1" htmlFor="email">
-              Usuario o email <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-2.5 text-slate-400">
-                <UserIcon className="h-5 w-5" />
-              </span>
-              <input
-                id="email"
-                type="text"
-                autoComplete="username"
-                className="form-input w-full border border-slate-300 rounded-lg pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="usuario o correo"
-                required
-              />
-            </div>
-          </div>
-          <div>
-            <label
-              className="block text-sm font-medium mb-1"
-              htmlFor="password">
-              Contraseña <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-2.5 text-slate-400">
-                <LockClosedIcon className="h-5 w-5" />
-              </span>
-              <input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                className="form-input w-full border border-slate-300 rounded-lg pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Ingresa tu contraseña"
-                required
-              />
-            </div>
-          </div>
+        <form onSubmit={handleMicrosoftLogin} className="space-y-5">
           {error && (
             <motion.div
               className="text-red-600 text-sm text-center"
@@ -119,18 +74,13 @@ export default function Login() {
           )}
           <motion.button
             type="submit"
-            className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition duration-200"
+            disabled={authenticating}
+            className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition duration-200"
             whileTap={{ scale: 0.97 }}
             whileHover={{ scale: 1.02 }}>
-            Iniciar sesión
+            {authenticating ? "Conectando con Microsoft..." : "Continuar con Microsoft"}
           </motion.button>
         </form>
-        {/* Opcional: olvidaste tu contraseña */}
-        <div className="text-right mt-3">
-          <a href="#" className="text-sm text-blue-500 hover:underline">
-            ¿Olvidaste tu contraseña?
-          </a>
-        </div>
       </motion.div>
 
       {/* Footer */}
