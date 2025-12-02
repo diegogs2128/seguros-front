@@ -111,6 +111,7 @@ export default function Login() {
               autoComplete="username"
               className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={email}
+              placeholder="Ingresar correo"
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
@@ -122,6 +123,7 @@ export default function Login() {
               type="password"
               name="password"
               autoComplete="current-password"
+              placeholder="Ingresar contraseña"
               className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
