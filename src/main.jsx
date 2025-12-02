@@ -12,18 +12,25 @@ import App from "./App";
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
-ReactDOM.createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <MsalProvider instance={msalInstance}>
-      <Router basename={import.meta.env.BASE_URL}>
-        <ThemeProvider>
-          <AuthProvider>
-            <MenuProvider>
-              <App />
-            </MenuProvider>
-          </AuthProvider>
-        </ThemeProvider>
-      </Router>
-    </MsalProvider>
-  </React.StrictMode>
-);
+msalInstance
+  .initialize()
+  .then(() => {
+    ReactDOM.createRoot(document.getElementById("root")).render(
+      <React.StrictMode>
+        <MsalProvider instance={msalInstance}>
+          <Router basename={import.meta.env.BASE_URL}>
+            <ThemeProvider>
+              <AuthProvider>
+                <MenuProvider>
+                  <App />
+                </MenuProvider>
+              </AuthProvider>
+            </ThemeProvider>
+          </Router>
+        </MsalProvider>
+      </React.StrictMode>
+    );
+  })
+  .catch((error) => {
+    console.error("Error inicializando MSAL", error);
+  });
