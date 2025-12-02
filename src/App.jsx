@@ -49,6 +49,7 @@ import RolesPersonaSiniestro from "./pages/Siniestros/RolesPersona/RolesPersona"
 import Talleres from "./pages/Siniestros/Talleres/Talleres";
 import SiniestroList from "./pages/Siniestros/SiniestroList";
 import EditSiniestro from "./pages/Siniestros/Edit";
+import BandejaCorreos from "./pages/Correos/BandejaCorreos";
 
 
 function App() {
@@ -127,6 +128,7 @@ function App() {
         <Route path="/formatos" element={<Formatos />} />
         <Route path="/formatos/:idFormato/versiones" element={<Versiones />} />
         <Route path="/reportes/poliza-sbs" element={<ReportePolizaSbs />} />
+        <Route path="/correos/bandeja" element={<BandejaCorreos />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="*" element={<Navigate to="/" />} />
