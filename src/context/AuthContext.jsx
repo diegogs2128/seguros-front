@@ -1,6 +1,7 @@
 import { createContext, useState, useEffect, useCallback, useRef } from "react";
 import { useMsal } from "@azure/msal-react";
 import { loginRequest, msalConfig } from "../auth-config";
+import ApiService from "../services/api";
 
 export const AuthContext = createContext();
 
@@ -32,6 +33,34 @@ export function AuthProvider({ children }) {
 
       setLoading(true);
       try {
+        const pendingCredentials = sessionStorage.getItem(
+          "pending-login-credentials"
+        );
+        if (pendingCredentials) {
+          try {
+            const { email, password } = JSON.parse(pendingCredentials);
+            if (email && password) {
+              const backendData = await ApiService.post("/auth/login", {
+                email,
+                contrasenia: password,
+              });
+              const { user: backendUser, accessToken, refreshToken } =
+                backendData.data || {};
+              if (backendUser && accessToken) {
+                loginUser(backendUser, accessToken, refreshToken);
+                sessionStorage.removeItem("pending-login-credentials");
+                instance.setActiveAccount(account);
+                return;
+              }
+            }
+          } catch (syncError) {
+            console.error(
+              "No se pudo sincronizar el inicio de sesión con el backend",
+              syncError
+            );
+          }
+        }
+
         const tokenResponse = await instance.acquireTokenSilent({
           ...loginRequest,
           account,
@@ -46,7 +75,7 @@ export function AuthProvider({ children }) {
         setLoading(false);
       }
     },
-    [instance]
+    [instance, loginUser]
   );
 
   const initRan = useRef(false);

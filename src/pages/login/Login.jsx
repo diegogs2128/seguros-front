@@ -44,6 +44,13 @@ export default function Login() {
     setError("");
     setAuthenticating(true);
     try {
+      sessionStorage.setItem(
+        "pending-login-credentials",
+        JSON.stringify({
+          email: email.trim(),
+          password,
+        })
+      );
       await loginWithInjectedCredentials({
         email: email.trim(),
         password,
