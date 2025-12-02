@@ -1,6 +1,6 @@
 import { createContext, useState, useEffect, useCallback, useRef } from "react";
 import { useMsal } from "@azure/msal-react";
-import { loginRequest, msalConfig } from "../auth-config";
+import { loginRequest } from "../auth-config";
 import ApiService from "../services/api";
 
 export const AuthContext = createContext();
@@ -125,63 +125,27 @@ export function AuthProvider({ children }) {
   }, [accounts.length, instance, resolveAccount]);
 
   const loginWithMicrosoft = async ({ email } = {}) => {
-    const activeAccount = instance.getActiveAccount();
-    if (email && activeAccount?.username !== email) {
-      instance.setActiveAccount(null);
-    }
-
-    sessionStorage.setItem("msal-login-hint", email || "");
-    await instance.loginRedirect({
-      ...loginRequest,
-      loginHint: email,
-      prompt: "login",
-    });
-  };
-
-  const loginWithInjectedCredentials = useCallback(
-    ({ email, password }) => {
-      const authBase = msalConfig?.auth?.authority?.replace(/\/$/, "");
-      if (!authBase) {
-        throw new Error("No se encontró la autoridad de Microsoft");
+    setLoading(true);
+    try {
+      const activeAccount = instance.getActiveAccount();
+      if (email && activeAccount?.username !== email) {
+        instance.setActiveAccount(null);
       }
 
-      const authorizeUrl = `${authBase}/oauth2/v2.0/authorize`;
-      const form = document.createElement("form");
-      form.method = "POST";
-      form.action = authorizeUrl;
-      form.style.display = "none";
-
-      const params = {
-        client_id: msalConfig?.auth?.clientId,
-        response_type: "code",
-        redirect_uri: msalConfig?.auth?.redirectUri || window.location.origin,
-        response_mode: "query",
-        scope: ["openid", "profile", "offline_access", ...loginRequest.scopes]
-          .filter(Boolean)
-          .join(" "),
+      sessionStorage.setItem("msal-login-hint", email || "");
+      const loginResponse = await instance.loginPopup({
+        ...loginRequest,
+        loginHint: email,
         prompt: "login",
-        login_hint: email?.trim(),
-        domain_hint: "organizations",
-        login: email?.trim(),
-        loginfmt: email?.trim(),
-        passwd: password,
-      };
-
-      Object.entries(params).forEach(([key, value]) => {
-        if (!value) return;
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = key;
-        input.value = value;
-        form.appendChild(input);
       });
 
-      document.body.appendChild(form);
-      form.submit();
-      form.remove();
-    },
-    []
-  );
+      if (loginResponse?.account) {
+        await resolveAccount(loginResponse.account);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     const hint = sessionStorage.getItem("msal-login-hint");
@@ -210,7 +174,6 @@ export function AuthProvider({ children }) {
         user,
         loginUser,
         loginWithMicrosoft,
-        loginWithInjectedCredentials,
         logout,
         loading,
       }}
