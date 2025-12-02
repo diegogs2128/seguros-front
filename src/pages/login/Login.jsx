@@ -11,57 +11,30 @@ export default function Login() {
   const [authenticating, setAuthenticating] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { loginWithMicrosoft, loginWithInjectedCredentials, user } =
-    useContext(AuthContext);
+  const { loginWithMicrosoft, user } = useContext(AuthContext);
   const { setMenu } = useContext(MenuContext);
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchMenuAndRedirect = async () => {
-      try {
-        const menuResp = await ApiService.get("/menu");
-        setMenu(menuResp.data);
-        navigate("/dashboard");
-      } catch (err) {
-        setError(
-          err?.message || "No se pudo cargar el menú después del inicio de sesión."
-        );
-      }
-    };
-
-    if (user) {
-      fetchMenuAndRedirect();
-    }
-  }, [navigate, setMenu, user]);
+    if (user) navigate("/dashboard");
+  }, [user, navigate]);
 
   const handleMicrosoftLogin = async (e) => {
     e.preventDefault();
     if (!email || !password) {
-      setError("Debes ingresar tu correo corporativo y contraseña.");
+      setError("Debes ingresar tu correo y contraseña corporativos.");
       return;
     }
 
     setError("");
     setAuthenticating(true);
     try {
-      sessionStorage.setItem(
-        "pending-login-credentials",
-        JSON.stringify({
-          email: email.trim(),
-          password,
-        })
-      );
-      await loginWithInjectedCredentials({
-        email: email.trim(),
-        password,
-      });
-      // Si la inyección falla por restricciones del navegador, usamos el flujo estándar.
-      await loginWithMicrosoft({ email: email.trim() });
+      await loginWithMicrosoft({ email: email.trim(), password });
+      const menuResp = await ApiService.get("/menu");
+      setMenu(menuResp.data);
+      navigate("/dashboard");
     } catch (err) {
-      setError(
-        err?.message ||
-          "Error al iniciar sesión con Microsoft. Intenta nuevamente."
-      );
+      setError(err?.message || "Error al iniciar sesión con Microsoft");
     } finally {
       setAuthenticating(false);
     }
@@ -95,8 +68,7 @@ export default function Login() {
           Bienvenido de nuevo 👋
         </h1>
         <p className="text-slate-500 mb-7 text-center text-sm">
-          Ingresa tu correo corporativo y contraseña y te redirigiremos al
-          inicio de sesión de Microsoft.
+          Ingresa tus credenciales corporativas para autenticarte con Microsoft.
         </p>
         <form onSubmit={handleMicrosoftLogin} className="space-y-5">
           {error && (
@@ -132,6 +104,9 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+            <p className="text-xs text-slate-400">
+              Tus credenciales se envían solo al servicio de inicio de sesión de Microsoft.
+            </p>
           </div>
           <motion.button
             type="submit"
@@ -139,9 +114,7 @@ export default function Login() {
             className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition duration-200"
             whileTap={{ scale: 0.97 }}
             whileHover={{ scale: 1.02 }}>
-            {authenticating
-              ? "Redirigiendo a Microsoft..."
-              : "Iniciar sesión con Microsoft"}
+            {authenticating ? "Conectando con Microsoft..." : "Iniciar sesión"}
           </motion.button>
         </form>
       </motion.div>
