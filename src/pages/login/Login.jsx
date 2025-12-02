@@ -10,31 +10,44 @@ export default function Login() {
   const [error, setError] = useState("");
   const [authenticating, setAuthenticating] = useState(false);
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const { loginWithMicrosoft, user } = useContext(AuthContext);
   const { setMenu } = useContext(MenuContext);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user) navigate("/dashboard");
-  }, [user, navigate]);
+    const fetchMenuAndRedirect = async () => {
+      try {
+        const menuResp = await ApiService.get("/menu");
+        setMenu(menuResp.data);
+        navigate("/dashboard");
+      } catch (err) {
+        setError(
+          err?.message || "No se pudo cargar el menú después del inicio de sesión."
+        );
+      }
+    };
+
+    if (user) {
+      fetchMenuAndRedirect();
+    }
+  }, [navigate, setMenu, user]);
 
   const handleMicrosoftLogin = async (e) => {
     e.preventDefault();
-    if (!email || !password) {
-      setError("Debes ingresar tu correo y contraseña corporativos.");
+    if (!email) {
+      setError("Debes ingresar tu correo corporativo.");
       return;
     }
 
     setError("");
     setAuthenticating(true);
     try {
-      await loginWithMicrosoft({ email: email.trim(), password });
-      const menuResp = await ApiService.get("/menu");
-      setMenu(menuResp.data);
-      navigate("/dashboard");
+      await loginWithMicrosoft({ email: email.trim() });
     } catch (err) {
-      setError(err?.message || "Error al iniciar sesión con Microsoft");
+      setError(
+        err?.message ||
+          "Error al iniciar sesión con Microsoft. Intenta nuevamente."
+      );
     } finally {
       setAuthenticating(false);
     }
@@ -68,7 +81,8 @@ export default function Login() {
           Bienvenido de nuevo 👋
         </h1>
         <p className="text-slate-500 mb-7 text-center text-sm">
-          Ingresa tus credenciales corporativas para autenticarte con Microsoft.
+          Ingresa tu correo corporativo y te redirigiremos al inicio de sesión de
+          Microsoft.
         </p>
         <form onSubmit={handleMicrosoftLogin} className="space-y-5">
           {error && (
@@ -92,29 +106,15 @@ export default function Login() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
-          <div className="space-y-2">
-            <label className="block text-sm font-medium text-slate-700">
-              Contraseña
-            </label>
-            <input
-              type="password"
-              name="password"
-              autoComplete="current-password"
-              className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <p className="text-xs text-slate-400">
-              Tus credenciales se envían solo al servicio de inicio de sesión de Microsoft.
-            </p>
-          </div>
           <motion.button
             type="submit"
             disabled={authenticating}
             className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition duration-200"
             whileTap={{ scale: 0.97 }}
             whileHover={{ scale: 1.02 }}>
-            {authenticating ? "Conectando con Microsoft..." : "Iniciar sesión"}
+            {authenticating
+              ? "Redirigiendo a Microsoft..."
+              : "Iniciar sesión con Microsoft"}
           </motion.button>
         </form>
       </motion.div>

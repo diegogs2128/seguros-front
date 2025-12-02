@@ -1,4 +1,4 @@
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useCallback, useRef } from "react";
 import { useMsal } from "@azure/msal-react";
 import { loginRequest } from "../auth-config";
 
@@ -15,62 +15,110 @@ export function AuthProvider({ children }) {
     rol: account?.idTokenClaims?.roles?.[0] || "Usuario Microsoft",
   });
 
-  useEffect(() => {
-    const activeAccount = instance.getActiveAccount();
-    if (activeAccount) {
-      setUser(buildUserFromAccount(activeAccount));
-      setLoading(false);
-      return;
-    }
-
-    if (accounts.length > 0) {
-      instance.setActiveAccount(accounts[0]);
-      setUser(buildUserFromAccount(accounts[0]));
-      setLoading(false);
-      return;
-    }
-
-    const token = localStorage.getItem("token");
-    const userData = localStorage.getItem("user");
-    if (token && userData) {
-      setUser(JSON.parse(userData));
-    }
-    setLoading(false);
-  }, [accounts, instance]);
-
-  const loginWithMicrosoft = async ({ email } = {}) => {
-    setLoading(true);
-    try {
-      const activeAccount = instance.getActiveAccount();
-      if (email && activeAccount?.username !== email) {
-        instance.setActiveAccount(null);
-      }
-
-      const loginResponse = await instance.loginPopup({
-        ...loginRequest,
-        loginHint: email,
-        prompt: "login",
-      });
-      instance.setActiveAccount(loginResponse.account);
-      const tokenResponse = await instance.acquireTokenSilent({
-        ...loginRequest,
-        account: loginResponse.account,
-      });
-
-      loginUser(buildUserFromAccount(loginResponse.account), tokenResponse.accessToken);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const loginUser = (userData, token, refreshToken) => {
     setUser(userData);
-    localStorage.setItem("token", token);
+    if (token) {
+      localStorage.setItem("token", token);
+    }
     localStorage.setItem("user", JSON.stringify(userData));
     if (refreshToken) {
       localStorage.setItem("refreshToken", refreshToken);
     }
   };
+
+  const resolveAccount = useCallback(
+    async (account) => {
+      if (!account) return;
+
+      setLoading(true);
+      try {
+        const tokenResponse = await instance.acquireTokenSilent({
+          ...loginRequest,
+          account,
+        });
+        instance.setActiveAccount(account);
+        loginUser(buildUserFromAccount(account), tokenResponse.accessToken);
+      } catch (error) {
+        instance.setActiveAccount(account);
+        loginUser(buildUserFromAccount(account));
+        console.error("No se pudo obtener el token silenciosamente", error);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [instance]
+  );
+
+  const initRan = useRef(false);
+
+  useEffect(() => {
+    if (initRan.current) return;
+    initRan.current = true;
+
+    let cancelled = false;
+
+    const initAuth = async () => {
+      setLoading(true);
+      try {
+        const redirectResult = await instance.handleRedirectPromise();
+
+        if (redirectResult?.account && !cancelled) {
+          await resolveAccount(redirectResult.account);
+          return;
+        }
+
+        const activeAccount = instance.getActiveAccount();
+        if (activeAccount && !cancelled) {
+          await resolveAccount(activeAccount);
+          return;
+        }
+
+        if (accounts.length > 0 && !cancelled) {
+          await resolveAccount(accounts[0]);
+          return;
+        }
+
+        const token = localStorage.getItem("token");
+        const userData = localStorage.getItem("user");
+        if (token && userData && !cancelled) {
+          setUser(JSON.parse(userData));
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    initAuth();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accounts.length, instance, resolveAccount]);
+
+  const loginWithMicrosoft = async ({ email } = {}) => {
+    const activeAccount = instance.getActiveAccount();
+    if (email && activeAccount?.username !== email) {
+      instance.setActiveAccount(null);
+    }
+
+    sessionStorage.setItem("msal-login-hint", email || "");
+    await instance.loginRedirect({
+      ...loginRequest,
+      loginHint: email,
+      prompt: "login",
+    });
+  };
+
+  useEffect(() => {
+    const hint = sessionStorage.getItem("msal-login-hint");
+    if (!hint) return;
+
+    const accountMatch = accounts.find((acc) => acc.username === hint);
+    if (accountMatch) {
+      instance.setActiveAccount(accountMatch);
+    }
+    sessionStorage.removeItem("msal-login-hint");
+  }, [accounts, instance]);
 
   const logout = async () => {
     setUser(null);
