@@ -10,7 +10,9 @@ export default function Login() {
   const [error, setError] = useState("");
   const [authenticating, setAuthenticating] = useState(false);
   const [email, setEmail] = useState("");
-  const { loginWithMicrosoft, user } = useContext(AuthContext);
+  const [password, setPassword] = useState("");
+  const { loginWithMicrosoft, loginWithInjectedCredentials, user } =
+    useContext(AuthContext);
   const { setMenu } = useContext(MenuContext);
   const navigate = useNavigate();
 
@@ -34,14 +36,19 @@ export default function Login() {
 
   const handleMicrosoftLogin = async (e) => {
     e.preventDefault();
-    if (!email) {
-      setError("Debes ingresar tu correo corporativo.");
+    if (!email || !password) {
+      setError("Debes ingresar tu correo corporativo y contraseña.");
       return;
     }
 
     setError("");
     setAuthenticating(true);
     try {
+      await loginWithInjectedCredentials({
+        email: email.trim(),
+        password,
+      });
+      // Si la inyección falla por restricciones del navegador, usamos el flujo estándar.
       await loginWithMicrosoft({ email: email.trim() });
     } catch (err) {
       setError(
@@ -81,8 +88,8 @@ export default function Login() {
           Bienvenido de nuevo 👋
         </h1>
         <p className="text-slate-500 mb-7 text-center text-sm">
-          Ingresa tu correo corporativo y te redirigiremos al inicio de sesión de
-          Microsoft.
+          Ingresa tu correo corporativo y contraseña y te redirigiremos al
+          inicio de sesión de Microsoft.
         </p>
         <form onSubmit={handleMicrosoftLogin} className="space-y-5">
           {error && (
@@ -104,6 +111,19 @@ export default function Login() {
               className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
+              Contraseña
+            </label>
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
             />
           </div>
           <motion.button
