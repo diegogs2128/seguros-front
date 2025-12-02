@@ -3,15 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import ApiService from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
-import { UserIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import { MenuContext } from "../../context/MenuContext";
 import logo from "./../../images/logo.png";
 
 export default function Login() {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { loginUser, user } = useContext(AuthContext);
+  const [authenticating, setAuthenticating] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const { loginWithMicrosoft, user } = useContext(AuthContext);
   const { setMenu } = useContext(MenuContext);
   const navigate = useNavigate();
 
@@ -19,20 +19,24 @@ export default function Login() {
     if (user) navigate("/dashboard");
   }, [user, navigate]);
 
-  const handleSubmit = async (e) => {
+  const handleMicrosoftLogin = async (e) => {
     e.preventDefault();
+    if (!email || !password) {
+      setError("Debes ingresar tu correo y contraseña corporativos.");
+      return;
+    }
+
     setError("");
+    setAuthenticating(true);
     try {
-      const data = await ApiService.post("/auth/login", {
-        email: username,
-        contrasenia: password,
-      });
-      loginUser(data.data.user, data.data.accessToken, data.data.refreshToken);
+      await loginWithMicrosoft({ email: email.trim(), password });
       const menuResp = await ApiService.get("/menu");
       setMenu(menuResp.data);
       navigate("/dashboard");
     } catch (err) {
-      setError(err.message || "Error al iniciar sesión");
+      setError(err?.message || "Error al iniciar sesión con Microsoft");
+    } finally {
+      setAuthenticating(false);
     }
   };
 
@@ -64,51 +68,9 @@ export default function Login() {
           Bienvenido de nuevo 👋
         </h1>
         <p className="text-slate-500 mb-7 text-center text-sm">
-          Ingresa a tu cuenta para continuar.
+          Ingresa tus credenciales corporativas para autenticarte con Microsoft.
         </p>
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label className="block text-sm font-medium mb-1" htmlFor="email">
-              Usuario o email <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-2.5 text-slate-400">
-                <UserIcon className="h-5 w-5" />
-              </span>
-              <input
-                id="email"
-                type="text"
-                autoComplete="username"
-                className="form-input w-full border border-slate-300 rounded-lg pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="usuario o correo"
-                required
-              />
-            </div>
-          </div>
-          <div>
-            <label
-              className="block text-sm font-medium mb-1"
-              htmlFor="password">
-              Contraseña <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <span className="absolute left-3 top-2.5 text-slate-400">
-                <LockClosedIcon className="h-5 w-5" />
-              </span>
-              <input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                className="form-input w-full border border-slate-300 rounded-lg pl-10 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-400 transition"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Ingresa tu contraseña"
-                required
-              />
-            </div>
-          </div>
+        <form onSubmit={handleMicrosoftLogin} className="space-y-5">
           {error && (
             <motion.div
               className="text-red-600 text-sm text-center"
@@ -117,20 +79,44 @@ export default function Login() {
               {error}
             </motion.div>
           )}
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
+              Correo corporativo
+            </label>
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="block text-sm font-medium text-slate-700">
+              Contraseña
+            </label>
+            <input
+              type="password"
+              name="password"
+              autoComplete="current-password"
+              className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+            <p className="text-xs text-slate-400">
+              Tus credenciales se envían solo al servicio de inicio de sesión de Microsoft.
+            </p>
+          </div>
           <motion.button
             type="submit"
-            className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition duration-200"
+            disabled={authenticating}
+            className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-70 text-white font-semibold rounded-lg shadow-lg hover:shadow-xl transition duration-200"
             whileTap={{ scale: 0.97 }}
             whileHover={{ scale: 1.02 }}>
-            Iniciar sesión
+            {authenticating ? "Conectando con Microsoft..." : "Iniciar sesión"}
           </motion.button>
         </form>
-        {/* Opcional: olvidaste tu contraseña */}
-        <div className="text-right mt-3">
-          <a href="#" className="text-sm text-blue-500 hover:underline">
-            ¿Olvidaste tu contraseña?
-          </a>
-        </div>
       </motion.div>
 
       {/* Footer */}
