@@ -27,7 +27,7 @@ export const acquireGraphToken = async (instance, account) => {
 
 export const fetchUserMessages = async (
   instance,
-  { lastSync, top = 10, skip = 0, account, search } = {}
+  { lastSync, top = 10, skip = 0, account, search, folderId } = {}
 ) => {
   const token = await acquireGraphToken(instance, account);
   const params = new URLSearchParams({
@@ -55,7 +55,11 @@ export const fetchUserMessages = async (
     headers["ConsistencyLevel"] = "eventual";
   }
 
-  const response = await fetch(`${GRAPH_BASE_URL}/me/messages?${params.toString()}`, {
+  const basePath = folderId
+    ? `${GRAPH_BASE_URL}/me/mailFolders/${folderId}/messages`
+    : `${GRAPH_BASE_URL}/me/messages`;
+
+  const response = await fetch(`${basePath}?${params.toString()}`, {
     headers,
   });
 
