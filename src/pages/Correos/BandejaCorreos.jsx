@@ -3,15 +3,17 @@ import { useMsal } from "@azure/msal-react";
 import {
   ArrowPathIcon,
   EnvelopeOpenIcon,
-  PaperAirplaneIcon,
   MagnifyingGlassIcon,
   InboxIcon,
+  PencilSquareIcon,
 } from "@heroicons/react/24/outline";
 import {
   fetchMessageDetail,
   fetchUserMessages,
+  fetchMailSignature,
   sendMail,
 } from "../../services/graphService";
+import NuevoCorreoModal from "./NuevoCorreoModal";
 
 const LAST_SYNC_KEY = "correos-last-sync";
 const PAGE_SIZE = 10;
@@ -37,12 +39,14 @@ export default function BandejaCorreos() {
   const [sending, setSending] = useState(false);
 
   const [error, setError] = useState("");
+  const [signatureError, setSignatureError] = useState("");
   const [onlyNew, setOnlyNew] = useState(false); // mejor desactivado por defecto
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
 
   const [selectedMessage, setSelectedMessage] = useState(null);
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
 
   const [lastSync, setLastSync] = useState(
     () => localStorage.getItem(LAST_SYNC_KEY) || ""
@@ -50,11 +54,7 @@ export default function BandejaCorreos() {
 
   const [sendFeedback, setSendFeedback] = useState("");
   const [sendError, setSendError] = useState("");
-  const [sendForm, setSendForm] = useState({
-    to: "",
-    subject: "",
-    body: "",
-  });
+  const [signature, setSignature] = useState("");
 
   const resolvedAccount = useMemo(
     () => instance.getActiveAccount() || accounts[0] || null,
@@ -71,7 +71,6 @@ export default function BandejaCorreos() {
     setError("");
 
     try {
-      debugger;
       const useLastSync =
         onlyNew && lastSync && !search.trim(); // solo aplica cuando buscamos “nuevos” sin filtro
 
@@ -137,29 +136,60 @@ export default function BandejaCorreos() {
     }
   };
 
-  const handleSend = async (event) => {
-    event.preventDefault();
+  const fileToBase64 = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result?.toString() || "";
+        const base64 = result.split(",")[1] || result;
+        resolve(base64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+  const handleSend = async ({ to, subject, body, attachments }) => {
     if (!resolvedAccount) return;
 
     setSending(true);
     setSendFeedback("");
     setSendError("");
 
-    const recipients = sendForm.to
+    const recipients = to
       .split(",")
       .map((address) => address.trim())
       .filter(Boolean);
+
+    if (!recipients.length) {
+      setSendError("Debes indicar al menos un destinatario.");
+      setSending(false);
+      return;
+    }
+
+    const composedBody = signature
+      ? `${body || ""}<br/><br/>${signature}`
+      : body;
+
+    const serializedAttachments = await Promise.all(
+      (attachments || []).map(async (file) => ({
+        "@odata.type": "#microsoft.graph.fileAttachment",
+        name: file.name,
+        contentType: file.type || "application/octet-stream",
+        contentBytes: await fileToBase64(file),
+      }))
+    );
 
     try {
       await sendMail(instance, {
         account: resolvedAccount,
         toRecipients: recipients,
-        subject: sendForm.subject,
-        content: sendForm.body,
+        subject,
+        content: composedBody,
+        attachments: serializedAttachments,
       });
 
       setSendFeedback("Correo enviado correctamente.");
-      setSendForm({ to: "", subject: "", body: "" });
+      setIsComposerOpen(false);
     } catch (sendMailError) {
       console.error(sendMailError);
       setSendError(sendMailError.message || "No se pudo enviar el correo.");
@@ -183,6 +213,26 @@ export default function BandejaCorreos() {
     handleFetch(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onlyNew, resolvedAccount]);
+
+  useEffect(() => {
+    const loadSignature = async () => {
+      if (!resolvedAccount) return;
+      try {
+        const userSignature = await fetchMailSignature(instance, {
+          account: resolvedAccount,
+        });
+        setSignature(userSignature);
+        setSignatureError("");
+      } catch (signatureFetchError) {
+        console.error(signatureFetchError);
+        setSignatureError(
+          signatureFetchError.message || "No se pudo obtener la firma"
+        );
+      }
+    };
+
+    loadSignature();
+  }, [instance, resolvedAccount]);
 
   const showingFrom = page * PAGE_SIZE + (emails.length ? 1 : 0);
   const showingTo = page * PAGE_SIZE + emails.length;
@@ -266,6 +316,18 @@ export default function BandejaCorreos() {
                   className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500"
                 >
                   Buscar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSendFeedback("");
+                    setSendError("");
+                    setIsComposerOpen(true);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-lg border border-transparent bg-violet-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                >
+                  <PencilSquareIcon className="h-5 w-5" />
+                  Nuevo
                 </button>
               </form>
             </div>
@@ -427,79 +489,24 @@ export default function BandejaCorreos() {
               )}
             </div>
           </div>
-
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-700">
-              <PaperAirplaneIcon className="h-5 w-5 text-violet-600" />
-              Enviar correo
-            </div>
-            <form className="space-y-4 p-6" onSubmit={handleSend}>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-sm font-medium text-gray-700">
-                  Para
-                  <input
-                    type="text"
-                    value={sendForm.to}
-                    onChange={(e) =>
-                      setSendForm((prev) => ({ ...prev, to: e.target.value }))
-                    }
-                    placeholder="destino@dominio.com, otro@dominio.com"
-                    className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                    required
-                  />
-                </label>
-                <label className="text-sm font-medium text-gray-700">
-                  Asunto
-                  <input
-                    type="text"
-                    value={sendForm.subject}
-                    onChange={(e) =>
-                      setSendForm((prev) => ({
-                        ...prev,
-                        subject: e.target.value,
-                      }))
-                    }
-                    className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                    placeholder="Asunto del correo"
-                  />
-                </label>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Mensaje
-                </label>
-                <textarea
-                  rows="6"
-                  value={sendForm.body}
-                  onChange={(e) =>
-                    setSendForm((prev) => ({ ...prev, body: e.target.value }))
-                  }
-                  className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                  placeholder="Escribe tu mensaje..."
-                />
-              </div>
-              {sendFeedback && (
-                <p className="text-sm text-green-600">{sendFeedback}</p>
-              )}
-              {sendError && (
-                <p className="text-sm text-red-600">{sendError}</p>
-              )}
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="inline-flex items-center gap-2 rounded-md border border-transparent bg-violet-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  <PaperAirplaneIcon
-                    className={`h-5 w-5 ${sending ? "animate-pulse" : ""}`}
-                  />
-                  {sending ? "Enviando..." : "Enviar"}
-                </button>
-              </div>
-            </form>
-          </div>
         </div>
       </div>
+
+      <NuevoCorreoModal
+        open={isComposerOpen}
+        onClose={() => setIsComposerOpen(false)}
+        onSend={handleSend}
+        loading={sending}
+        defaultSignature={signature}
+        feedback={sendFeedback}
+        error={sendError}
+      />
+
+      {signatureError && (
+        <p className="text-sm text-amber-600">
+          {signatureError}. Se usará el cuerpo sin firma configurada.
+        </p>
+      )}
     </div>
   );
 }
