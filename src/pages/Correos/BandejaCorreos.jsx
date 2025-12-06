@@ -5,7 +5,9 @@ import {
   EnvelopeOpenIcon,
   MagnifyingGlassIcon,
   InboxIcon,
+  PaperAirplaneIcon,
   PencilSquareIcon,
+  Squares2X2Icon,
 } from "@heroicons/react/24/outline";
 import {
   fetchMessageDetail,
@@ -22,6 +24,27 @@ const formatDate = (date) => {
   if (!date) return "";
   return new Date(date).toLocaleString();
 };
+
+const MAIN_FOLDERS = [
+  {
+    id: "inbox",
+    label: "Bandeja de entrada",
+    description: "Mensajes recibidos recientemente",
+    icon: InboxIcon,
+  },
+  {
+    id: "sentitems",
+    label: "Elementos enviados",
+    description: "Correos ya enviados",
+    icon: PaperAirplaneIcon,
+  },
+  {
+    id: "drafts",
+    label: "Borradores",
+    description: "Correos guardados como borrador",
+    icon: Squares2X2Icon,
+  },
+];
 
 const buildSender = (message) => {
   const email = message?.from?.emailAddress?.address;
@@ -44,6 +67,7 @@ export default function BandejaCorreos() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
+  const [selectedFolder, setSelectedFolder] = useState("inbox");
 
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
@@ -82,6 +106,7 @@ export default function BandejaCorreos() {
           search: search.trim() || undefined,
           top: PAGE_SIZE,
           skip: pageIndex * PAGE_SIZE,
+          folderId: selectedFolder,
         }
       );
 
@@ -212,7 +237,12 @@ export default function BandejaCorreos() {
   useEffect(() => {
     handleFetch(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onlyNew, resolvedAccount]);
+  }, [onlyNew, resolvedAccount, selectedFolder]);
+
+  useEffect(() => {
+    setSelectedMessage(null);
+    setPage(0);
+  }, [selectedFolder]);
 
   useEffect(() => {
     const loadSignature = async () => {
@@ -280,10 +310,47 @@ export default function BandejaCorreos() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-[180px_1.2fr_1.8fr]">
+        {/* Carpetas principales */}
+        <div className="lg:col-span-1">
+          <div className="flex h-full flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+            <h2 className="text-lg font-semibold text-gray-900">Carpetas</h2>
+            <p className="text-sm text-gray-500">
+              Accede rápidamente a tus bandejas principales.
+            </p>
+            <ul className="flex flex-col gap-3">
+              {MAIN_FOLDERS.map((folder) => {
+                const Icon = folder.icon;
+                const isActive = selectedFolder === folder.id;
+                return (
+                  <li key={folder.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedFolder(folder.id)}
+                      className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2 text-left transition ${
+                        isActive
+                          ? "border-violet-200 bg-violet-50 text-violet-900 shadow-sm"
+                          : "border-gray-200 bg-white text-gray-800 hover:border-violet-200 hover:bg-gray-50"
+                      }`}
+                    >
+                      <span className="mt-0.5">
+                        <Icon className={`h-5 w-5 ${isActive ? "text-violet-700" : "text-gray-500"}`} />
+                      </span>
+                      <span className="space-y-0.5">
+                        <p className="text-sm font-semibold">{folder.label}</p>
+                        <p className="text-xs text-gray-500">{folder.description}</p>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
         {/* Lista de correos */}
         <div className="lg:col-span-1">
-          <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="flex h-full min-h-[70vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="border-b border-gray-100 p-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <EnvelopeOpenIcon className="h-5 w-5 text-violet-600" />
