@@ -9,6 +9,7 @@ import {
 } from "@heroicons/react/24/outline";
 import {
   fetchMessageDetail,
+  fetchMessageAttachments,
   fetchUserMessages,
   fetchMailSignature,
   sendMail,
@@ -47,6 +48,7 @@ export default function BandejaCorreos() {
 
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [attachments, setAttachments] = useState([]);
 
   const [lastSync, setLastSync] = useState(
     () => localStorage.getItem(LAST_SYNC_KEY) || ""
@@ -117,6 +119,7 @@ export default function BandejaCorreos() {
       ...message,
       body: { content: message.bodyPreview },
     });
+    setAttachments([]);
     setDetailLoading(true);
     setError("");
 
@@ -125,7 +128,33 @@ export default function BandejaCorreos() {
         id: message.id,
         account: resolvedAccount,
       });
-      setSelectedMessage(detail);
+      const loadedAttachments = await fetchMessageAttachments(instance, {
+        id: message.id,
+        account: resolvedAccount,
+      });
+
+      const inlineImages = loadedAttachments.filter(
+        (attachment) =>
+          attachment.isInline &&
+          attachment.contentId &&
+          attachment.contentBytes &&
+          attachment.contentType
+      );
+
+      const processedBody = inlineImages.reduce((html, attachment) => {
+        const cidReference = `cid:${attachment.contentId}`;
+        const dataUrl = `data:${attachment.contentType};base64,${attachment.contentBytes}`;
+        return html?.replaceAll(cidReference, dataUrl) ?? html;
+      }, detail?.body?.content);
+
+      setAttachments(loadedAttachments);
+      setSelectedMessage({
+        ...detail,
+        body: {
+          ...detail.body,
+          content: processedBody || detail?.body?.content,
+        },
+      });
     } catch (detailError) {
       console.error(detailError);
       setError(
@@ -236,6 +265,26 @@ export default function BandejaCorreos() {
 
   const showingFrom = page * PAGE_SIZE + (emails.length ? 1 : 0);
   const showingTo = page * PAGE_SIZE + emails.length;
+
+  const formatSize = (bytes = 0) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  const handleAttachmentDownload = (attachment) => {
+    if (!attachment?.contentBytes) return;
+    const blob = new Blob(
+      [Uint8Array.from(atob(attachment.contentBytes), (char) => char.charCodeAt(0))],
+      { type: attachment.contentType || "application/octet-stream" }
+    );
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = attachment.name || "adjunto";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
@@ -491,6 +540,44 @@ export default function BandejaCorreos() {
                         selectedMessage.bodyPreview,
                     }}
                   />
+                  {attachments.length > 0 && (
+                    <div className="space-y-2 rounded-lg border border-gray-100 bg-gray-50 p-4">
+                      <p className="text-sm font-semibold text-gray-900">
+                        Adjuntos ({attachments.length})
+                      </p>
+                      <ul className="space-y-2 text-sm text-gray-700">
+                        {attachments.map((attachment) => (
+                          <li
+                            key={attachment.id}
+                            className="flex items-start justify-between gap-3 rounded-md border border-gray-100 bg-white px-3 py-2"
+                          >
+                            <div className="flex flex-col">
+                              <span className="font-medium text-gray-900">
+                                {attachment.name || "(Sin nombre)"}
+                                {attachment.isInline && " (inline)"}
+                              </span>
+                              <span className="text-xs text-gray-500">
+                                {formatSize(attachment.size)}
+                              </span>
+                            </div>
+                            {attachment.contentBytes ? (
+                              <button
+                                type="button"
+                                onClick={() => handleAttachmentDownload(attachment)}
+                                className="rounded-md border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700"
+                              >
+                                Descargar
+                              </button>
+                            ) : (
+                              <span className="text-xs text-amber-600">
+                                No disponible para descarga
+                              </span>
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

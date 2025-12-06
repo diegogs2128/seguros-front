@@ -101,6 +101,36 @@ export const fetchMessageDetail = async (instance, { id, account } = {}) => {
   return data;
 };
 
+export const fetchMessageAttachments = async (
+  instance,
+  { id, account } = {}
+) => {
+  if (!id) throw new Error("Se requiere el ID del correo para ver los adjuntos.");
+
+  const token = await acquireGraphToken(instance, account);
+  const params = new URLSearchParams({
+    $select: "id,name,contentType,size,isInline,contentId,contentBytes",
+  });
+
+  const response = await fetch(
+    `${GRAPH_BASE_URL}/me/messages/${id}/attachments?${params.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const message = data?.error?.message || "No se pudieron obtener los adjuntos.";
+    throw new Error(message);
+  }
+
+  return data?.value ?? [];
+};
+
 export const sendMail = async (
   instance,
   { account, toRecipients = [], subject, content, attachments = [] }
