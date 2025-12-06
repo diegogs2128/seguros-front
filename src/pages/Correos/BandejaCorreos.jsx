@@ -310,7 +310,7 @@ export default function BandejaCorreos() {
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[180px_1.2fr_1.8fr]">
+      <div className="grid gap-6 lg:grid-cols-4">
         {/* Carpetas principales */}
         <div className="lg:col-span-1">
           <div className="flex h-full flex-col gap-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
@@ -350,7 +350,7 @@ export default function BandejaCorreos() {
 
         {/* Lista de correos */}
         <div className="lg:col-span-1">
-          <div className="flex h-full min-h-[70vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="border-b border-gray-100 p-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <EnvelopeOpenIcon className="h-5 w-5 text-violet-600" />
