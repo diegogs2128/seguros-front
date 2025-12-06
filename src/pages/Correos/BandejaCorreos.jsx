@@ -353,11 +353,17 @@ export default function BandejaCorreos() {
                           className={`flex w-full flex-col gap-1 px-4 py-3 text-left transition ${
                             isActive
                               ? "bg-violet-50/80 ring-2 ring-inset ring-violet-200"
-                              : "hover:bg-white"
+                              : message.isRead
+                                ? "bg-white hover:bg-gray-50"
+                                : "bg-violet-50 hover:bg-violet-100"
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <p className="text-sm font-semibold text-gray-900">
+                            <p
+                              className={`text-sm font-semibold ${
+                                message.isRead ? "text-gray-800" : "text-violet-900"
+                              }`}
+                            >
                               {message.subject || "(Sin asunto)"}
                             </p>
                             <span
@@ -421,7 +427,7 @@ export default function BandejaCorreos() {
 
         {/* Detalle + enviar */}
         <div className="space-y-6 lg:col-span-2">
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="flex h-[70vh] flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-700">
               <div className="flex items-center gap-2">
                 <InboxIcon className="h-5 w-5 text-violet-600" />
@@ -433,7 +439,7 @@ export default function BandejaCorreos() {
                 </span>
               )}
             </div>
-            <div className="p-6">
+            <div className="flex-1 overflow-y-auto p-6">
               {!selectedMessage ? (
                 <p className="text-sm text-gray-500">
                   Selecciona un correo para ver su contenido.
