@@ -189,48 +189,21 @@ export default function BandejaCorreos() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
+          <p className="text-xs uppercase tracking-[0.2em] text-violet-600">
+            Centro de mensajes
+          </p>
           <h1 className="text-2xl font-semibold text-gray-900">
             Bandeja de correos
           </h1>
           <p className="text-sm text-gray-500">
             Consulta, busca y envía correos desde Microsoft 365 usando Graph
-            API. Puedes limitar las solicitudes a nuevos mensajes para evitar
-            saturar la aplicación.
+            API. Limita las solicitudes a mensajes nuevos para mantener el
+            rendimiento.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <form onSubmit={handleSearch} className="flex items-center gap-2">
-            <div className="relative">
-              <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar en correos"
-                className="w-48 rounded-md border border-gray-200 bg-white py-2 pl-10 pr-3 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-              />
-            </div>
-            <button
-              type="submit"
-              className="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500"
-            >
-              Buscar
-            </button>
-          </form>
-          <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
-            <input
-              type="checkbox"
-              checked={onlyNew}
-              onChange={(e) => {
-                setOnlyNew(e.target.checked);
-                setPage(0);
-              }}
-              className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
-            />
-            Solo correos nuevos desde la última sincronización
-          </label>
           <button
             type="button"
             onClick={() => handleFetch(0)}
@@ -242,106 +215,120 @@ export default function BandejaCorreos() {
             />
             Actualizar
           </button>
+          <label className="flex items-center gap-2 text-sm font-medium text-gray-700">
+            <input
+              type="checkbox"
+              checked={onlyNew}
+              onChange={(e) => {
+                setOnlyNew(e.target.checked);
+                setPage(0);
+              }}
+              className="h-4 w-4 rounded border-gray-300 text-violet-600 focus:ring-violet-500"
+            />
+            Solo correos nuevos
+          </label>
         </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Tabla de correos */}
-        <div className="lg:col-span-2">
-          <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-            <div className="flex flex-col gap-2 border-b border-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        {/* Lista de correos */}
+        <div className="lg:col-span-1">
+          <div className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="border-b border-gray-100 p-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <EnvelopeOpenIcon className="h-5 w-5 text-violet-600" />
                 <span>
-                  Última sincronización:{" "}
-                  {lastSync ? formatDate(lastSync) : "Pendiente"}
+                  Última sincronización: {" "}
+                  <strong className="text-gray-900">
+                    {lastSync ? formatDate(lastSync) : "Pendiente"}
+                  </strong>
                 </span>
               </div>
               {error && (
-                <p className="text-sm text-red-600 max-w-md text-right">
-                  {error}
-                </p>
+                <p className="mt-2 text-sm text-red-600">{error}</p>
+              )}
+              <form
+                onSubmit={handleSearch}
+                className="mt-3 flex items-center gap-2"
+              >
+                <div className="relative flex-1">
+                  <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-2.5 h-5 w-5 text-gray-400" />
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Buscar en correos"
+                    className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-10 pr-3 text-sm shadow-sm focus:border-violet-300 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                >
+                  Buscar
+                </button>
+              </form>
+            </div>
+
+            <div className="flex-1 overflow-y-auto bg-gray-50">
+              {loading ? (
+                <div className="flex h-full items-center justify-center text-sm text-gray-500">
+                  Cargando correos...
+                </div>
+              ) : emails.length === 0 ? (
+                <div className="flex h-full items-center justify-center px-6 text-center text-sm text-gray-500">
+                  No se encontraron correos para mostrar.
+                </div>
+              ) : (
+                <ul className="divide-y divide-gray-200">
+                  {emails.map((message) => {
+                    const isActive = selectedMessage?.id === message.id;
+                    return (
+                      <li key={message.id}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelect(message)}
+                          className={`flex w-full flex-col gap-1 px-4 py-3 text-left transition ${
+                            isActive
+                              ? "bg-violet-50/80 ring-2 ring-inset ring-violet-200"
+                              : "hover:bg-white"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm font-semibold text-gray-900">
+                              {message.subject || "(Sin asunto)"}
+                            </p>
+                            <span
+                              className={`flex h-2 w-2 rounded-full ${
+                                message.isRead ? "bg-gray-300" : "bg-violet-500"
+                              }`}
+                              aria-hidden
+                            />
+                          </div>
+                          <p className="text-xs font-medium text-gray-700">
+                            {buildSender(message)}
+                          </p>
+                          <p className="line-clamp-2 text-xs text-gray-500">
+                            {message.bodyPreview || "Sin vista previa"}
+                          </p>
+                          <div className="flex items-center justify-between text-[11px] text-gray-500">
+                            <span>
+                              {message.isRead ? "Leído" : "Nuevo"}
+                            </span>
+                            <span>{formatDate(message.receivedDateTime)}</span>
+                          </div>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                      Asunto
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                      Remitente
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                      Recibido
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                      Estado
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 bg-white">
-                  {loading ? (
-                    <tr>
-                      <td
-                        colSpan="4"
-                        className="px-6 py-10 text-center text-sm text-gray-500"
-                      >
-                        Cargando correos...
-                      </td>
-                    </tr>
-                  ) : emails.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan="4"
-                        className="px-6 py-10 text-center text-sm text-gray-500"
-                      >
-                        No se encontraron correos para mostrar.
-                      </td>
-                    </tr>
-                  ) : (
-                    emails.map((message) => (
-                      <tr
-                        key={message.id}
-                        className="cursor-pointer hover:bg-violet-50/40"
-                        onClick={() => handleSelect(message)}
-                      >
-                        <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                          {message.subject || "(Sin asunto)"}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-700">
-                          {buildSender(message)}
-                        </td>
-                        <td className="px-6 py-4 text-sm text-gray-700">
-                          {formatDate(message.receivedDateTime)}
-                        </td>
-                        <td className="px-6 py-4 text-sm">
-                          {message.isRead ? (
-                            <span className="inline-flex rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-                              Leído
-                            </span>
-                          ) : (
-                            <span className="inline-flex rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
-                              Nuevo
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex flex-col gap-3 border-t border-gray-100 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="text-sm text-gray-600">
+            <div className="flex items-center justify-between border-t border-gray-100 bg-white px-4 py-3 text-sm text-gray-600">
+              <div>
                 {emails.length > 0 && total > 0
-                  ? `Mostrando ${showingFrom}-${Math.min(
-                      showingTo,
-                      total
-                    )} de ${total}`
+                  ? `Mostrando ${showingFrom}-${Math.min(showingTo, total)} de ${total}`
                   : ""}
               </div>
               <div className="flex items-center gap-2">
@@ -349,7 +336,7 @@ export default function BandejaCorreos() {
                   type="button"
                   onClick={() => handlePageChange("prev")}
                   disabled={page === 0 || loading}
-                  className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Anterior
                 </button>
@@ -361,7 +348,7 @@ export default function BandejaCorreos() {
                     emails.length < PAGE_SIZE ||
                     (page + 1) * PAGE_SIZE >= total
                   }
-                  className="rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-md border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 shadow-sm transition hover:border-violet-200 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Siguiente
                 </button>
@@ -371,13 +358,20 @@ export default function BandejaCorreos() {
         </div>
 
         {/* Detalle + enviar */}
-        <div className="space-y-6">
-          <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-            <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-700">
-              <InboxIcon className="h-5 w-5 text-violet-600" />
-              Detalle del correo
+        <div className="space-y-6 lg:col-span-2">
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-700">
+              <div className="flex items-center gap-2">
+                <InboxIcon className="h-5 w-5 text-violet-600" />
+                <span>Detalle del correo</span>
+              </div>
+              {selectedMessage && (
+                <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700">
+                  {selectedMessage.isRead ? "Leído" : "Nuevo"}
+                </span>
+              )}
             </div>
-            <div className="p-4">
+            <div className="p-6">
               {!selectedMessage ? (
                 <p className="text-sm text-gray-500">
                   Selecciona un correo para ver su contenido.
@@ -385,38 +379,44 @@ export default function BandejaCorreos() {
               ) : detailLoading ? (
                 <p className="text-sm text-gray-500">Cargando detalle...</p>
               ) : (
-                <div className="space-y-2">
-                  <h2 className="text-lg font-semibold text-gray-900">
+                <div className="space-y-3">
+                  <h2 className="text-xl font-semibold text-gray-900">
                     {selectedMessage.subject || "(Sin asunto)"}
                   </h2>
-                  <div className="text-sm text-gray-700">
-                    <p className="font-medium">
-                      {buildSender(selectedMessage)}
-                    </p>
-                    <p className="text-gray-500">
-                      {formatDate(selectedMessage.receivedDateTime)}
-                    </p>
-                  </div>
-                  <div className="text-sm text-gray-700">
-                    <p className="font-medium text-gray-900">Para:</p>
-                    <p>
-                      {selectedMessage.toRecipients
-                        ?.map((r) => r.emailAddress?.address)
-                        .join(", ") || "(Sin destinatarios)"}
-                    </p>
-                  </div>
-                  {selectedMessage.ccRecipients?.length ? (
-                    <div className="text-sm text-gray-700">
-                      <p className="font-medium text-gray-900">CC:</p>
-                      <p>
-                        {selectedMessage.ccRecipients
-                          ?.map((r) => r.emailAddress?.address)
-                          .join(", ")}
+                  <div className="flex flex-wrap gap-4 text-sm text-gray-700">
+                    <div>
+                      <p className="font-medium text-gray-900">De</p>
+                      <p>{buildSender(selectedMessage)}</p>
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">Recibido</p>
+                      <p className="text-gray-500">
+                        {formatDate(selectedMessage.receivedDateTime)}
                       </p>
                     </div>
-                  ) : null}
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="text-sm text-gray-700">
+                      <p className="font-medium text-gray-900">Para</p>
+                      <p>
+                        {selectedMessage.toRecipients
+                          ?.map((r) => r.emailAddress?.address)
+                          .join(", ") || "(Sin destinatarios)"}
+                      </p>
+                    </div>
+                    {selectedMessage.ccRecipients?.length ? (
+                      <div className="text-sm text-gray-700">
+                        <p className="font-medium text-gray-900">CC</p>
+                        <p>
+                          {selectedMessage.ccRecipients
+                            ?.map((r) => r.emailAddress?.address)
+                            .join(", ")}
+                        </p>
+                      </div>
+                    ) : null}
+                  </div>
                   <div
-                    className="prose max-w-none text-sm text-gray-800"
+                    className="prose max-w-none rounded-lg border border-gray-100 bg-gray-50/60 p-4 text-sm text-gray-800"
                     dangerouslySetInnerHTML={{
                       __html:
                         selectedMessage?.body?.content ||
@@ -428,50 +428,48 @@ export default function BandejaCorreos() {
             </div>
           </div>
 
-          <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-3 text-sm font-medium text-gray-700">
               <PaperAirplaneIcon className="h-5 w-5 text-violet-600" />
               Enviar correo
             </div>
-            <form className="space-y-4 p-4" onSubmit={handleSend}>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
+            <form className="space-y-4 p-6" onSubmit={handleSend}>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm font-medium text-gray-700">
                   Para
+                  <input
+                    type="text"
+                    value={sendForm.to}
+                    onChange={(e) =>
+                      setSendForm((prev) => ({ ...prev, to: e.target.value }))
+                    }
+                    placeholder="destino@dominio.com, otro@dominio.com"
+                    className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    required
+                  />
                 </label>
-                <input
-                  type="text"
-                  value={sendForm.to}
-                  onChange={(e) =>
-                    setSendForm((prev) => ({ ...prev, to: e.target.value }))
-                  }
-                  placeholder="destino@dominio.com, otro@dominio.com"
-                  className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
+                <label className="text-sm font-medium text-gray-700">
                   Asunto
+                  <input
+                    type="text"
+                    value={sendForm.subject}
+                    onChange={(e) =>
+                      setSendForm((prev) => ({
+                        ...prev,
+                        subject: e.target.value,
+                      }))
+                    }
+                    className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    placeholder="Asunto del correo"
+                  />
                 </label>
-                <input
-                  type="text"
-                  value={sendForm.subject}
-                  onChange={(e) =>
-                    setSendForm((prev) => ({
-                      ...prev,
-                      subject: e.target.value,
-                    }))
-                  }
-                  className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
-                  placeholder="Asunto del correo"
-                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700">
                   Mensaje
                 </label>
                 <textarea
-                  rows="5"
+                  rows="6"
                   value={sendForm.body}
                   onChange={(e) =>
                     setSendForm((prev) => ({ ...prev, body: e.target.value }))
