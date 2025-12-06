@@ -101,9 +101,39 @@ export const fetchMessageDetail = async (instance, { id, account } = {}) => {
   return data;
 };
 
+export const fetchMessageAttachments = async (
+  instance,
+  { id, account } = {}
+) => {
+  if (!id) throw new Error("Se requiere el ID del correo para ver los adjuntos.");
+
+  const token = await acquireGraphToken(instance, account);
+  const params = new URLSearchParams({
+    $select: "id,name,contentType,size,isInline,contentId,contentBytes",
+  });
+
+  const response = await fetch(
+    `${GRAPH_BASE_URL}/me/messages/${id}/attachments?${params.toString()}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const message = data?.error?.message || "No se pudieron obtener los adjuntos.";
+    throw new Error(message);
+  }
+
+  return data?.value ?? [];
+};
+
 export const sendMail = async (
   instance,
-  { account, toRecipients = [], subject, content }
+  { account, toRecipients = [], subject, content, attachments = [] }
 ) => {
   if (!toRecipients.length) {
     throw new Error("Debe indicar al menos un destinatario.");
@@ -126,6 +156,7 @@ export const sendMail = async (
         toRecipients: toRecipients.map((address) => ({
           emailAddress: { address },
         })),
+        attachments,
       },
       saveToSentItems: true,
     }),
@@ -136,4 +167,32 @@ export const sendMail = async (
     const message = data?.error?.message || "No se pudo enviar el correo.";
     throw new Error(message);
   }
+};
+
+export const fetchMailSignature = async (instance, { account } = {}) => {
+  const token = await acquireGraphToken(instance, account);
+  const response = await fetch(
+    `${GRAPH_BASE_URL}/me?$select=displayName,mail,userPrincipalName`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    const message = data?.error?.message || "No se pudo obtener la firma.";
+    throw new Error(message);
+  }
+
+  const email = data?.mail || data?.userPrincipalName || "";
+  const name = data?.displayName || "Equipo";
+
+  return `
+    <p style="margin:0;">Saludos,</p>
+    <p style="margin:0; font-weight:600;">${name}</p>
+    <p style="margin:0; color:#6d28d9;">${email}</p>
+  `;
 };
