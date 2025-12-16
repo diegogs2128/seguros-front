@@ -22,6 +22,23 @@ const toTimeValue = (value) => {
   return trimmed;
 };
 
+const buildOptions = (items, idKeys = [], labelKeys = []) => {
+  return (Array.isArray(items) ? items : [])
+    .map((item) => {
+      const id = idKeys
+        .map((key) => item?.[key])
+        .find((val) => val !== undefined && val !== null);
+      const label =
+        labelKeys
+          .map((key) => item?.[key])
+          .find((val) => val !== undefined && val !== null) ?? id;
+
+      if (id === undefined || id === null) return null;
+      return { id: id.toString(), label: label?.toString() ?? "" };
+    })
+    .filter(Boolean);
+};
+
 const mapDetalleToForm = (detalle = {}) => ({
   polizaId: detalle.polizaId ?? "",
   nroSec: detalle.nroSec ?? "",
@@ -44,7 +61,6 @@ const mapDetalleToForm = (detalle = {}) => ({
   ),
   fechaPagoSiniestro: toDateOnly(detalle.fechaPagoSiniestro),
   emailContacto: detalle.emailContacto ?? "",
-  operadorLlamada: detalle.operadorLlamada ?? "",
   celular1: detalle.celular01 ?? detalle.celular1 ?? "",
   celular2: detalle.celular02 ?? detalle.celular2 ?? "",
   telefono: detalle.telefono ?? "",
@@ -62,7 +78,6 @@ const mapDetalleToForm = (detalle = {}) => ({
   alcoholemiaId: detalle.alcoholemiaId ?? "",
   cantidadAlcohol: detalle.cantidadAlcohol ?? "",
   fechaDenuncia: toDateOnly(detalle.fechaDenuncia),
-  distritoId: detalle.distritoId ?? "",
   placa: detalle.placa ?? "",
   tallerId: detalle.tallerId ?? "",
   ajustadorNombre: detalle.ajustadorNombre ?? "",
@@ -82,6 +97,10 @@ export default function EditSiniestro() {
   const [detalle, setDetalle] = useState(null);
   const [form, setForm] = useState(null);
   const [estadoOpciones, setEstadoOpciones] = useState([]);
+  const [causalOpciones, setCausalOpciones] = useState([]);
+  const [comisariaOpciones, setComisariaOpciones] = useState([]);
+  const [situacionOpciones, setSituacionOpciones] = useState([]);
+  const [alcoholemiaOpciones, setAlcoholemiaOpciones] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -89,14 +108,31 @@ export default function EditSiniestro() {
   useEffect(() => {
     const loadData = async () => {
       try {
-        const [detalleResponse, estadosResponse] = await Promise.all([
+        const [
+          detalleResponse,
+          estadosResponse,
+          causalesResponse,
+          comisariasResponse,
+          situacionesResponse,
+          alcoholemiasResponse,
+        ] = await Promise.all([
           ApiService.get(`/Siniestro/${id}`),
           ApiService.get("/SiniestroEstado/Obtener"),
+          ApiService.get("/SiniestroCausal"),
+          ApiService.get("/SiniestroComisaria"),
+          ApiService.get("/SiniestroSituacion"),
+          ApiService.get("/SiniestroAlcoholemia"),
         ]);
         const detalleData = detalleResponse?.data || detalleResponse;
         setDetalle(detalleData);
         setForm(mapDetalleToForm(detalleData));
         setEstadoOpciones(estadosResponse?.data || estadosResponse || []);
+        setCausalOpciones(causalesResponse?.data || causalesResponse || []);
+        setComisariaOpciones(comisariasResponse?.data || comisariasResponse || []);
+        setSituacionOpciones(situacionesResponse?.data || situacionesResponse || []);
+        setAlcoholemiaOpciones(
+          alcoholemiasResponse?.data || alcoholemiasResponse || []
+        );
       } catch (err) {
         console.error("Error cargando detalle de siniestro", err);
         setError(
@@ -124,9 +160,77 @@ export default function EditSiniestro() {
     return current?.nombre || current?.descripcion || current?.label || "";
   }, [estadoOpciones, form?.estadoSiniestroId]);
 
+  const causalOptions = useMemo(
+    () =>
+      buildOptions(
+        causalOpciones,
+        ["causalId", "id", "Id", "value", "codigo"],
+        [
+          "nombre",
+          "descripcion",
+          "detalle",
+          "Nombre",
+          "Descripcion",
+          "label",
+        ]
+      ),
+    [causalOpciones]
+  );
+
+  const comisariaOptions = useMemo(
+    () =>
+      buildOptions(
+        comisariaOpciones,
+        ["comisariaId", "id", "Id", "value", "codigo"],
+        [
+          "nombre",
+          "descripcion",
+          "direccion",
+          "Nombre",
+          "Descripcion",
+          "label",
+        ]
+      ),
+    [comisariaOpciones]
+  );
+
+  const situacionOptions = useMemo(
+    () =>
+      buildOptions(
+        situacionOpciones,
+        ["situacionEventoId", "situacionId", "id", "Id", "codigo"],
+        [
+          "nombre",
+          "descripcion",
+          "detalle",
+          "Nombre",
+          "Descripcion",
+          "label",
+        ]
+      ),
+    [situacionOpciones]
+  );
+
+  const alcoholemiaOptions = useMemo(
+    () =>
+      buildOptions(
+        alcoholemiaOpciones,
+        ["alcoholemiaId", "id", "Id", "value", "codigo"],
+        [
+          "nombre",
+          "descripcion",
+          "detalle",
+          "Nombre",
+          "Descripcion",
+          "label",
+        ]
+      ),
+    [alcoholemiaOpciones]
+  );
+
 
   const toDateOrNull = (value) =>
-  value && value.trim() !== "" ? toDateOnly(value) : null;
+    value && value.trim() !== "" ? toDateOnly(value) : null;
 
 
 
@@ -159,7 +263,6 @@ export default function EditSiniestro() {
         FechaPagoSiniestro: toDateOrNull(form.fechaPagoSiniestro),
 
         EmailContacto: form.emailContacto || null,
-        OperadorLlamada: form.operadorLlamada || null,
 
         Celular01: form.celular1 || null,
         Celular02: form.celular2 || null,
@@ -185,7 +288,6 @@ export default function EditSiniestro() {
         FechaDenuncia: toDateOrNull(form.fechaDenuncia),
         ComisariaId: toNumberOrNull(form.comisariaId),
         NroDenuncia: form.nroDenuncia || null,
-        DistritoId: toNumberOrNull(form.distritoId),
         TallerId: toNumberOrNull(form.tallerId),
 
         AjustadorNombre: form.ajustadorNombre || null,
@@ -533,16 +635,6 @@ export default function EditSiniestro() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium text-slate-600">Operador de llamada</label>
-              <input
-                type="text"
-                name="operadorLlamada"
-                value={form?.operadorLlamada || ""}
-                onChange={handleChange}
-                className="form-input mt-1 w-full"
-              />
-            </div>
-            <div>
               <label className="text-sm font-medium text-slate-600">Teléfono</label>
               <input
                 type="text"
@@ -592,16 +684,6 @@ export default function EditSiniestro() {
                 className="form-input mt-1 w-full"
               />
             </div>
-            <div>
-              <label className="text-sm font-medium text-slate-600">Distrito</label>
-              <input
-                type="text"
-                name="distritoId"
-                value={form?.distritoId || ""}
-                onChange={handleChange}
-                className="form-input mt-1 w-full"
-              />
-            </div>
           </div>
         </section>
 
@@ -610,33 +692,51 @@ export default function EditSiniestro() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
               <label className="text-sm font-medium text-slate-600">Causal</label>
-              <input
-                type="text"
+              <select
                 name="causalId"
                 value={form?.causalId || ""}
                 onChange={handleChange}
                 className="form-input mt-1 w-full"
-              />
+              >
+                <option value="">Seleccione</option>
+                {causalOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">Situación</label>
-              <input
-                type="text"
+              <select
                 name="situacionEventoId"
                 value={form?.situacionEventoId || ""}
                 onChange={handleChange}
                 className="form-input mt-1 w-full"
-              />
+              >
+                <option value="">Seleccione</option>
+                {situacionOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">Comisaría</label>
-              <input
-                type="text"
+              <select
                 name="comisariaId"
                 value={form?.comisariaId || ""}
                 onChange={handleChange}
                 className="form-input mt-1 w-full"
-              />
+              >
+                <option value="">Seleccione</option>
+                {comisariaOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">Número denuncia</label>
@@ -660,13 +760,19 @@ export default function EditSiniestro() {
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">Alcoholemia</label>
-              <input
-                type="text"
+              <select
                 name="alcoholemiaId"
                 value={form?.alcoholemiaId || ""}
                 onChange={handleChange}
                 className="form-input mt-1 w-full"
-              />
+              >
+                <option value="">Seleccione</option>
+                {alcoholemiaOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">Cantidad alcohol</label>
