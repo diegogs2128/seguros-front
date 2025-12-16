@@ -274,7 +274,7 @@ export default function SiniestroList() {
     setMovementError("");
     try {
       await ApiService.post(
-        `/SiniestroSeguimiento/${movementTarget.siniestroId}`,
+        `/Siniestro/${movementTarget.siniestroId}/Seguimientos`,
         {
           siniestroId: movementTarget.siniestroId,
           fecha: movementForm.fecha,
@@ -284,6 +284,8 @@ export default function SiniestroList() {
           proximoPasoFecha: movementForm.proximoPasoFecha || null,
         }
       );
+
+
       setMovementOpen(false);
     } catch (err) {
       console.error("Error registrando movimiento", err);

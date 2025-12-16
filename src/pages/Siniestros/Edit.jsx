@@ -124,6 +124,12 @@ export default function EditSiniestro() {
     return current?.nombre || current?.descripcion || current?.label || "";
   }, [estadoOpciones, form?.estadoSiniestroId]);
 
+
+  const toDateOrNull = (value) =>
+  value && value.trim() !== "" ? toDateOnly(value) : null;
+
+
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!form) return;
@@ -131,58 +137,71 @@ export default function EditSiniestro() {
     setError("");
     try {
       const payload = {
+        SiniestroId: Number(id),
+
         PolizaId: toNumberOrNull(form.polizaId),
         NroSec: form.nroSec || null,
-        Emision: toDateOnly(form.emision),
+
+        Emision: toDateOrNull(form.emision),
+
         EjecutivoId: toNumberOrNull(form.ejecutivoId),
         NroSiniestroCompania: form.nroSiniestroCompania || null,
         NumeroDeclaracion: form.numeroDeclaracion || null,
         ContratanteNombre: form.contratanteNombre || null,
-        DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
-        FechaAvisoCorredor: toDateOnly(form.fechaAvisoCorredor),
-        FechaAvisoAseguradora: toDateOnly(form.fechaAvisoAseguradora),
-        FechaDocCompletaSinAjustador: toDateOnly(
-          form.fechaDocCompletaSinAjustador
-        ),
-        FechaDocCompletaConAjustador: toDateOnly(
-          form.fechaDocCompletaConAjustador
-        ),
-        FechaConsentimientoAseguradora: toDateOnly(
-          form.fechaConsentimientoAseguradora
-        ),
-        FechaPagoSiniestro: toDateOnly(form.fechaPagoSiniestro),
+
+        DeclaraBrokerFecha: toDateOrNull(form.declaraBrokerFecha),
+        FechaAvisoCorredor: toDateOrNull(form.fechaAvisoCorredor),
+        FechaAvisoAseguradora: toDateOrNull(form.fechaAvisoAseguradora),
+
+        FechaDocCompletaSinAjustador: toDateOrNull(form.fechaDocCompletaSinAjustador),
+        FechaDocCompletaConAjustador: toDateOrNull(form.fechaDocCompletaConAjustador),
+        FechaConsentimientoAseguradora: toDateOrNull(form.fechaConsentimientoAseguradora),
+        FechaPagoSiniestro: toDateOrNull(form.fechaPagoSiniestro),
+
         EmailContacto: form.emailContacto || null,
         OperadorLlamada: form.operadorLlamada || null,
-        Celular1: form.celular1 || null,
-        Celular2: form.celular2 || null,
+
+        Celular01: form.celular1 || null,
+        Celular02: form.celular2 || null,
         Telefono: form.telefono || null,
-        FechaReporte: toDateOnly(form.fechaReporte),
+
+        FechaReporte: toDateOrNull(form.fechaReporte),
         HoraReporte: form.horaReporte ? `${form.horaReporte}:00` : null,
-        FechaSiniestro: toDateOnly(form.fechaSiniestro),
+
+        FechaSiniestro: toDateOrNull(form.fechaSiniestro),
         HoraSiniestro: form.horaSiniestro ? `${form.horaSiniestro}:00` : null,
+
         Localidad: form.localidad || null,
         LugarSiniestro: form.lugarSiniestro || null,
         VehiculoPlaca: form.placa || null,
+
         Ramo: form.ramo || null,
         EjecutivoCia: form.ejecutivoCia || null,
+
         CausalId: toNumberOrNull(form.causalId),
         AlcoholemiaId: toNumberOrNull(form.alcoholemiaId),
         Cantidadalcoholemia: toDecimalOrNull(form.cantidadAlcohol),
-        FechaDenuncia: toDateOnly(form.fechaDenuncia),
+
+        FechaDenuncia: toDateOrNull(form.fechaDenuncia),
         ComisariaId: toNumberOrNull(form.comisariaId),
         NroDenuncia: form.nroDenuncia || null,
         DistritoId: toNumberOrNull(form.distritoId),
         TallerId: toNumberOrNull(form.tallerId),
+
         AjustadorNombre: form.ajustadorNombre || null,
         AjustadorEmail: form.ajustadorEmail || null,
         AjustadorTelefono: form.ajustadorTelefono || null,
+
         ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
         DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
         DeducibleDescripcion: form.deducibleDescripcion || null,
+
         EstadoSiniestroId: toNumberOrNull(form.estadoSiniestroId),
         SituacionEventoId: toNumberOrNull(form.situacionEventoId),
+
         Observaciones: form.observaciones || null,
       };
+
 
       await ApiService.put(`/Siniestro/Actualizar/${id}`, payload);
       navigate("/siniestro/lista");

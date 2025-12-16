@@ -1256,6 +1256,7 @@ export default function CreateSiniestroWizard({
         Seguimientos: movimientosPayload,
         PersonasInvolucradas: participantesPayload,
       };
+      debugger;
       const formData = new FormData();
       formData.append("Registro", JSON.stringify(payload));
       documentos.forEach((doc) => {
