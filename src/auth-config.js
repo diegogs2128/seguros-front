@@ -10,8 +10,8 @@ export const msalConfig = {
     auth: {
         clientId: '6cfc8bee-0282-42a9-a238-82e6e660aa01', // This is the ONLY mandatory field that you need to supply.
         authority: 'https://login.microsoftonline.com/050d3670-dc01-4bba-9797-105f8c5baad5/v2.0', // Replace the placeholder with your tenant subdomain 
-        redirectUri: '/', // Points to window.location.origin. You must register this URI on Azure Portal/App Registration.
-        postLogoutRedirectUri: '/', // Indicates the page to navigate after logout.
+        redirectUri: window.location.origin, // Points to window.location.origin. You must register this URI on Azure Portal/App Registration.
+        postLogoutRedirectUri: window.location.origin, // Indicates the page to navigate after logout.
         navigateToLoginRequestUrl: false, // If "true", will navigate back to the original request location before processing the auth code response.
     },
     cache: {
