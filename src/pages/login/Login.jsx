@@ -136,8 +136,8 @@ export default function Login() {
             whileTap={{ scale: 0.97 }}
             whileHover={{ scale: 1.02 }}>
             {authenticating
-              ? "Abriendo ventana de Microsoft..."
-              : "Iniciar sesión con Microsoft"}
+              ? "Procesando solicitud..."
+              : "Iniciar sesión"}
           </motion.button>
         </form>
       </motion.div>
