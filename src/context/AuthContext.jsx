@@ -78,22 +78,22 @@ export function AuthProvider({ children }) {
     [instance, loginUser]
   );
 
-  const redirectHandled = useRef(false);
+  const initRan = useRef(false);
 
   useEffect(() => {
+    if (initRan.current) return;
+    initRan.current = true;
+
     let cancelled = false;
 
     const initAuth = async () => {
       setLoading(true);
       try {
-        if (!redirectHandled.current) {
-          redirectHandled.current = true;
-          const redirectResult = await instance.handleRedirectPromise();
+        const redirectResult = await instance.handleRedirectPromise();
 
-          if (redirectResult?.account && !cancelled) {
-            await resolveAccount(redirectResult.account);
-            return;
-          }
+        if (redirectResult?.account && !cancelled) {
+          await resolveAccount(redirectResult.account);
+          return;
         }
 
         const activeAccount = instance.getActiveAccount();
