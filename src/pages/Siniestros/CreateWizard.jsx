@@ -74,10 +74,10 @@ const SummaryItem = ({ label, value }) => (
 );
 
 const personaTabs = [
-  { key: "conductor", label: "Conductor" },
-  { key: "copiloto", label: "Copiloto" },
-  { key: "lesionado", label: "Lesionado" },
-  { key: "terceros", label: "Terceros" },
+  { key: "conductor", label: "Conductor", multiple: false, rolId: 1 },
+  { key: "copiloto", label: "Copiloto", multiple: false, rolId: 2 },
+  { key: "lesionados", label: "Lesionados", multiple: true, rolId: 3 },
+  { key: "terceros", label: "Terceros", multiple: true, rolId: 4 },
 ];
 
 const buildEmptyPersona = () => ({
@@ -93,9 +93,36 @@ const buildEmptyPersona = () => ({
 const buildInitialPersonas = () => ({
   conductor: buildEmptyPersona(),
   copiloto: buildEmptyPersona(),
-  lesionado: buildEmptyPersona(),
-  terceros: buildEmptyPersona(),
+  lesionados: [buildEmptyPersona()],
+  terceros: [buildEmptyPersona()],
 });
+
+const normalizePersona = (persona) => ({
+  ...buildEmptyPersona(),
+  ...(persona || {}),
+});
+
+const normalizePersonaArray = (value) => {
+  if (Array.isArray(value) && value.length > 0) {
+    return value.map((item) => normalizePersona(item));
+  }
+  if (value && typeof value === "object") {
+    return [normalizePersona(value)];
+  }
+  return [buildEmptyPersona()];
+};
+
+const normalizePersonas = (value) => {
+  if (!value || typeof value !== "object") return buildInitialPersonas();
+  return {
+    conductor: normalizePersona(value.conductor || value.Conductor),
+    copiloto: normalizePersona(value.copiloto || value.Copiloto),
+    lesionados: normalizePersonaArray(
+      value.lesionados || value.Lesionados || value.lesionado
+    ),
+    terceros: normalizePersonaArray(value.terceros || value.Terceros),
+  };
+};
 
 const formatFileSize = (bytes) => {
   if (!bytes && bytes !== 0) return "-";
@@ -104,20 +131,33 @@ const formatFileSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const PersonaTabs = ({ personas, onPersonaChange }) => {
+const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove }) => {
   const [activeTab, setActiveTab] = useState(personaTabs[0].key);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (!personas[activeTab]) {
       setActiveTab(personaTabs[0].key);
     }
-  }, [personas, activeTab]);
+    if (Array.isArray(personas[activeTab]) && activeIndex >= personas[activeTab].length) {
+      setActiveIndex(0);
+    }
+  }, [personas, activeTab, activeIndex]);
 
-  const current = personas[activeTab] || buildEmptyPersona();
+  const activeTabConfig = personaTabs.find((tab) => tab.key === activeTab);
+  const personasList = activeTabConfig?.multiple
+    ? personas[activeTab] || []
+    : [personas[activeTab] || buildEmptyPersona()];
+
+  const current = personasList[activeIndex] || buildEmptyPersona();
+  const multipleLabel = activeTabConfig?.label || "Persona";
+  const singularLabel = multipleLabel.endsWith("s")
+    ? multipleLabel.slice(0, -1)
+    : multipleLabel;
 
   const handleFieldChange = (field, value) => {
     const updated = { ...current, [field]: value };
-    onPersonaChange(activeTab, updated);
+    onPersonaChange(activeTab, updated, activeIndex);
   };
 
   return (
@@ -141,6 +181,51 @@ const PersonaTabs = ({ personas, onPersonaChange }) => {
           );
         })}
       </div>
+      {activeTabConfig?.multiple && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap gap-2">
+            {personasList.map((_, index) => (
+              <button
+                key={`${activeTab}-${index}`}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className={`rounded-lg border px-3 py-1 text-sm font-semibold transition ${
+                  activeIndex === index
+                  ? "border-[#1e8b9c] bg-[#1e8b9c]/10 text-[#1e8b9c]"
+                    : "border-slate-200 text-slate-600 hover:border-[#1e8b9c]/50"
+                }`}
+              >
+                {`${singularLabel} ${index + 1}`}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveIndex(personasList.length);
+                onPersonaAdd(activeTab);
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#1e8b9c] px-3 py-1 text-sm font-semibold text-[#1e8b9c] transition hover:bg-[#1e8b9c] hover:text-white"
+            >
+              <PlusIcon className="h-4 w-4" /> Agregar
+            </button>
+            {personasList.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextIndex = Math.max(0, activeIndex - 1);
+                  setActiveIndex(nextIndex);
+                  onPersonaRemove(activeTab, activeIndex);
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1 text-sm font-semibold text-red-500 transition hover:bg-red-50"
+              >
+                <TrashIcon className="h-4 w-4" /> Eliminar
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="block text-sm font-medium text-slate-600">
@@ -510,7 +595,7 @@ export default function CreateSiniestroWizard({
     if (!initialData) return;
     setForm((prev) => ({ ...prev, ...initialData }));
     if (initialData.personasInvolucradas) {
-      setPersonas(initialData.personasInvolucradas);
+      setPersonas(normalizePersonas(initialData.personasInvolucradas));
     }
     if (Array.isArray(initialData.documentos)) {
       setDocumentos(initialData.documentos);
@@ -1041,11 +1126,34 @@ export default function CreateSiniestroWizard({
     }));
   };
 
-  const handlePersonaChange = (rol, updatedPersona) => {
-    setPersonas((prev) => ({
-      ...prev,
-      [rol]: { ...buildEmptyPersona(), ...updatedPersona },
-    }));
+  const handlePersonaChange = (rol, updatedPersona, index = 0) => {
+    setPersonas((prev) => {
+      if (Array.isArray(prev[rol])) {
+        const nextList = [...prev[rol]];
+        nextList[index] = { ...buildEmptyPersona(), ...updatedPersona };
+        return { ...prev, [rol]: nextList };
+      }
+      return {
+        ...prev,
+        [rol]: { ...buildEmptyPersona(), ...updatedPersona },
+      };
+    });
+  };
+
+  const handlePersonaAdd = (rol) => {
+    setPersonas((prev) => {
+      if (!Array.isArray(prev[rol])) return prev;
+      return { ...prev, [rol]: [...prev[rol], buildEmptyPersona()] };
+    });
+  };
+
+  const handlePersonaRemove = (rol, index) => {
+    setPersonas((prev) => {
+      if (!Array.isArray(prev[rol])) return prev;
+      if (prev[rol].length <= 1) return prev;
+      const nextList = prev[rol].filter((_, idx) => idx !== index);
+      return { ...prev, [rol]: nextList.length ? nextList : [buildEmptyPersona()] };
+    });
   };
 
   const handleDocumentAdd = (files) => {
@@ -1146,12 +1254,6 @@ export default function CreateSiniestroWizard({
     setError("");
     setCurrentStep((prev) => Math.max(1, prev - 1));
   };
-  const rolMap = {
-    CONDUCTOR: 1,
-    COPILOTO: 2,
-    LESIONADO: 3,
-    TERCERO: 4
-  };
   const handleSave = async (e) => {
     e.preventDefault();
     setError("");
@@ -1164,31 +1266,35 @@ export default function CreateSiniestroWizard({
     setLoading(true);
     try {
       const participantesPayload = personaTabs
-      .map((tab) => {
-        const persona = personas[tab.key] || buildEmptyPersona();
+        .flatMap((tab) => {
+          const personasList = tab.multiple
+            ? personas[tab.key] || []
+            : [personas[tab.key] || buildEmptyPersona()];
 
-        const hasData = Object.values(persona).some((value) => {
-          if (typeof value === "string") {
-            return value.trim() !== "";
-          }
-          return value != null && value !== "";
-        });
+          return personasList.map((persona) => {
+            const hasData = Object.values(persona || {}).some((value) => {
+              if (typeof value === "string") {
+                return value.trim() !== "";
+              }
+              return value != null && value !== "";
+            });
 
-        if (!hasData) return null;
+            if (!hasData) return null;
 
-        return {
-          Rol: rolMap[tab.key.toUpperCase()],            // ← ahora envía 1,2,3 o 4
-          RolDescripcion: tab.label,
-          NombreCompleto: persona.nombreCompleto || null,
-          DocumentoIdentidad: persona.documentoIdentidad || null,
-          FechaNacimiento: persona.fechaNacimiento || null,
-          LicenciaConducir: persona.licenciaConducir || null,
-          Categoria: persona.categoria || null,
-          Celular1: persona.celular1 || null,
-          Celular2: persona.celular2 || null,
-        };
-      })
-      .filter(Boolean);
+            return {
+              Rol: tab.rolId,
+              RolDescripcion: tab.label,
+              NombreCompleto: persona.nombreCompleto || null,
+              DocumentoIdentidad: persona.documentoIdentidad || null,
+              FechaNacimiento: persona.fechaNacimiento || null,
+              LicenciaConducir: persona.licenciaConducir || null,
+              Categoria: persona.categoria || null,
+              Celular1: persona.celular1 || null,
+              Celular2: persona.celular2 || null,
+            };
+          });
+        })
+        .filter(Boolean);
 
 
       const documentosPayload = documentos.map((doc) => ({
@@ -1997,6 +2103,8 @@ export default function CreateSiniestroWizard({
               <PersonaTabs
                 personas={personas}
                 onPersonaChange={handlePersonaChange}
+                onPersonaAdd={handlePersonaAdd}
+                onPersonaRemove={handlePersonaRemove}
               />
             </section>
 
