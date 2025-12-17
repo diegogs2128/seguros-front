@@ -32,7 +32,6 @@ export const fetchUserMessages = async (
   const token = await acquireGraphToken(instance, account);
   const params = new URLSearchParams({
     $top: String(top),
-    $orderby: "receivedDateTime desc",
     $select: "id,subject,from,receivedDateTime,isRead,bodyPreview",
     $count: "true",
   });
@@ -45,6 +44,12 @@ export const fetchUserMessages = async (
     params.set("$search", `"${search}"`);
   } else if (lastSync) {
     params.set("$filter", `receivedDateTime gt ${lastSync}`);
+  }
+
+  // $orderby no es compatible con $search en Microsoft Graph
+  // https://learn.microsoft.com/graph/query-parameters#orderby-parameter
+  if (!search) {
+    params.set("$orderby", "receivedDateTime desc");
   }
 
   const headers = {
