@@ -619,6 +619,10 @@ export default function CreateSiniestroWizard({
       "emision",
       "Emision",
     ]);
+    const siguienteNroSec = getPolizaDisplayValue(poliza, [
+      "siguienteNroSec",
+      "SiguienteNroSec",
+    ]);
     const ejecutivoId = getPolizaDisplayValue(poliza, [
       "trabajadorId",
       "TrabajadorId",
@@ -632,6 +636,7 @@ export default function CreateSiniestroWizard({
       polizaNumero: numeroPoliza,
       contratanteNombre: contratante,
       ramo: polizaRamo || "",
+      nroSec: siguienteNroSec || "",
       emision: emision ? String(emision).substring(0, 10) : "",
       ejecutivoId: ejecutivoId ? String(ejecutivoId) : "",
     });
