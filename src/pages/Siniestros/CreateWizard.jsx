@@ -1208,7 +1208,7 @@ export default function CreateSiniestroWizard({
         EjecutivoId: toNumberOrNull(form.ejecutivoId),
         NroSiniestroCompania: form.nroSiniestroCompania || null,
         ContratanteNombre: form.contratanteNombre || null,
-        NumeroDeclaracion: toNumberOrNull(form.numeroDeclaracion),
+        PersonaDeclarante: toNumberOrNull(form.personaDeclarante),
         DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
         FechaAvisoCorredor: toDateOnly(form.fechaAvisoCorredor),
         FechaAvisoAseguradora: toDateOnly(form.fechaAvisoAseguradora),
@@ -1408,15 +1408,15 @@ export default function CreateSiniestroWizard({
                 </div>                
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Número de declaración
+                    Persona declarante / Contacto
                   </label>
                   <input
-                    type="number"
-                    name="numeroDeclaracion"
-                    value={form.numeroDeclaracion}
+                    type="text"
+                    name="personaDeclarante"
+                    value={form.personaDeclarante}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
-                    placeholder="Ingrese el número de declaración"
+                    placeholder="Ingrese el número del declarante"
                   />
                 </div>
                 <div>
