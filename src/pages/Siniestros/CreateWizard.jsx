@@ -1405,6 +1405,7 @@ export default function CreateSiniestroWizard({
                   <input
                     type="text"
                     name="nroSec"
+                    readOnly
                     value={form.nroSec}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
