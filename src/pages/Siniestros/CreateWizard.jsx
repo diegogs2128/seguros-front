@@ -446,6 +446,19 @@ const MovementLogEditor = ({
             ))}
           </select>
         </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Próximo paso
+          </label>
+          <input
+            type="date"
+            className="form-input mt-1 w-full"
+            value={draft.proximoPaso}
+            onChange={(e) =>
+              onDraftChange({ ...draft, proximoPaso: e.target.value })
+            }
+          />
+        </div>
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-slate-600">
             Descripción
@@ -486,6 +499,9 @@ const MovementLogEditor = ({
               Comercial
             </th>
             <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Próximo paso
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
               Descripción
             </th>
             <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -496,7 +512,7 @@ const MovementLogEditor = ({
         <tbody className="divide-y divide-slate-200 bg-white">
           {movimientos.length === 0 ? (
             <tr>
-              <td colSpan={5} className="px-4 py-6 text-center text-sm text-slate-500">
+              <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-500">
                 No se han agregado seguimientos.
               </td>
             </tr>
@@ -511,6 +527,9 @@ const MovementLogEditor = ({
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.comercialSiniestroNombre || "-"}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.proximoPaso || "-"}
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.descripcion || "-"}
@@ -586,6 +605,7 @@ export default function CreateSiniestroWizard({
     gestion: "",
     descripcion: "",
     comercialSiniestroId: "",
+    proximoPaso: "",
   });
   const [movimientoError, setMovimientoError] = useState("");
   const [vehiculos, setVehiculos] = useState([]);
@@ -637,7 +657,20 @@ export default function CreateSiniestroWizard({
       setDocumentos(initialData.documentos);
     }
     if (Array.isArray(initialData.seguimientos)) {
-      setMovimientos(initialData.seguimientos);
+      setMovimientos(
+        initialData.seguimientos.map((mov) => ({
+          ...mov,
+          proximoPaso:
+            toDateOnly(
+              mov.proximoPaso ||
+                mov.ProximoPaso ||
+                mov.proximoPasoFecha ||
+                mov.ProximoPasoFecha ||
+                mov.fechaProximoPaso ||
+                mov.FechaProximoPaso
+            ) || "",
+        }))
+      );
     }
   }, [initialData]);
 
@@ -1305,6 +1338,9 @@ export default function CreateSiniestroWizard({
       minute: "2-digit",
     });
 
+    const proximoPasoValue =
+      toDateOnly(movimientoDraft.proximoPaso) || movimientoDraft.proximoPaso || "";
+
     setMovimientos((prev) => [
       ...prev,
       {
@@ -1316,15 +1352,17 @@ export default function CreateSiniestroWizard({
         comercialSiniestroId: movimientoDraft.comercialSiniestroId
           ? String(movimientoDraft.comercialSiniestroId)
           : "",
-        comercialSiniestroNombre: comercialSiniestrosOptions.find(
+        comercialSiniestroNombre: comercialesSiniestrosOptions.find(
           (option) => option.id === movimientoDraft.comercialSiniestroId
         )?.nombre,
+        proximoPaso: proximoPasoValue,
       },
     ]);
     setMovimientoDraft({
       gestion: "",
       descripcion: "",
       comercialSiniestroId: "",
+      proximoPaso: "",
     });
     setMovimientoError("");
   };
@@ -1417,6 +1455,7 @@ export default function CreateSiniestroWizard({
         FechaMostrar: mov.fecha,
         Gestion: mov.gestion,
         Descripcion: mov.descripcion || null,
+        ProximoPaso: toDateOnly(mov.proximoPaso),
         ComercialSiniestroId: toNumberOrNull(mov.comercialSiniestroId),
       }));
 
