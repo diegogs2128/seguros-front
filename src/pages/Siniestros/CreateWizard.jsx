@@ -402,6 +402,8 @@ const MovementLogEditor = ({
   onAddMovimiento,
   onRemoveMovimiento,
   error,
+  comercialesOptions = [],
+  comercialesLoading = false,
 }) => (
   <div className="rounded-xl border border-slate-200 p-4">
     <div className="mb-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -418,6 +420,43 @@ const MovementLogEditor = ({
             }
             className="form-input mt-1 w-full"
             placeholder="Resumen de la gestión"
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Comercial de siniestros
+          </label>
+          <select
+            className="form-select mt-1 w-full"
+            value={draft.comercialSiniestroId}
+            onChange={(e) =>
+              onDraftChange({ ...draft, comercialSiniestroId: e.target.value })
+            }
+            disabled={comercialesLoading}
+          >
+            <option value="">
+              {comercialesLoading
+                ? "Cargando comerciales..."
+                : "Seleccione un comercial"}
+            </option>
+            {comercialesOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.nombre}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Próximo paso
+          </label>
+          <input
+            type="date"
+            className="form-input mt-1 w-full"
+            value={draft.proximoPaso}
+            onChange={(e) =>
+              onDraftChange({ ...draft, proximoPaso: e.target.value })
+            }
           />
         </div>
         <div className="md:col-span-2">
@@ -457,6 +496,12 @@ const MovementLogEditor = ({
               Gestión
             </th>
             <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Comercial
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Próximo paso
+            </th>
+            <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
               Descripción
             </th>
             <th className="px-4 py-2 text-right text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -467,7 +512,7 @@ const MovementLogEditor = ({
         <tbody className="divide-y divide-slate-200 bg-white">
           {movimientos.length === 0 ? (
             <tr>
-              <td colSpan={4} className="px-4 py-6 text-center text-sm text-slate-500">
+              <td colSpan={6} className="px-4 py-6 text-center text-sm text-slate-500">
                 No se han agregado seguimientos.
               </td>
             </tr>
@@ -479,6 +524,12 @@ const MovementLogEditor = ({
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.gestion}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.comercialSiniestroNombre || "-"}
+                </td>
+                <td className="px-4 py-3 text-sm text-slate-600">
+                  {movimiento.proximoPaso || "-"}
                 </td>
                 <td className="px-4 py-3 text-sm text-slate-600">
                   {movimiento.descripcion || "-"}
@@ -553,6 +604,8 @@ export default function CreateSiniestroWizard({
   const [movimientoDraft, setMovimientoDraft] = useState({
     gestion: "",
     descripcion: "",
+    comercialSiniestroId: "",
+    proximoPaso: "",
   });
   const [movimientoError, setMovimientoError] = useState("");
   const [vehiculos, setVehiculos] = useState([]);
@@ -573,6 +626,9 @@ export default function CreateSiniestroWizard({
   const [situacionesLoading, setSituacionesLoading] = useState(false);
   const [alcoholemias, setAlcoholemias] = useState([]);
   const [alcoholemiasLoading, setAlcoholemiasLoading] = useState(false);
+  const [comercialesSiniestros, setComercialesSiniestros] = useState([]);
+  const [comercialesSiniestrosLoading, setComercialesSiniestrosLoading] =
+    useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -601,7 +657,20 @@ export default function CreateSiniestroWizard({
       setDocumentos(initialData.documentos);
     }
     if (Array.isArray(initialData.seguimientos)) {
-      setMovimientos(initialData.seguimientos);
+      setMovimientos(
+        initialData.seguimientos.map((mov) => ({
+          ...mov,
+          proximoPaso:
+            toDateOnly(
+              mov.proximoPaso ||
+                mov.ProximoPaso ||
+                mov.proximoPasoFecha ||
+                mov.ProximoPasoFecha ||
+                mov.fechaProximoPaso ||
+                mov.FechaProximoPaso
+            ) || "",
+        }))
+      );
     }
   }, [initialData]);
 
@@ -626,6 +695,33 @@ export default function CreateSiniestroWizard({
     };
 
     loadEjecutivos();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadComercialesSiniestros = async () => {
+      setComercialesSiniestrosLoading(true);
+      try {
+        const { data } = await ApiService.get(
+          "/Trabajador/ObtenerComercialesSiniestros"
+        );
+        if (!isMounted) return;
+        setComercialesSiniestros(Array.isArray(data) ? data : []);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando comerciales de siniestros", err);
+        setComercialesSiniestros([]);
+      }
+      if (isMounted) {
+        setComercialesSiniestrosLoading(false);
+      }
+    };
+
+    loadComercialesSiniestros();
 
     return () => {
       isMounted = false;
@@ -732,7 +828,11 @@ export default function CreateSiniestroWizard({
     setPersonas(buildInitialPersonas());
     setDocumentos([]);
     setMovimientos([]);
-    setMovimientoDraft({ gestion: "", descripcion: "" });
+    setMovimientoDraft({
+      gestion: "",
+      descripcion: "",
+      comercialSiniestroId: "",
+    });
     setMovimientoError("");
   }, [poliza, polizaRamo]);
 
@@ -874,6 +974,38 @@ export default function CreateSiniestroWizard({
 
     return normalized.sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [comisarias, selectedComisariaId]);
+
+  const comercialesSiniestrosOptions = useMemo(() => {
+    return (Array.isArray(comercialesSiniestros) ? comercialesSiniestros : [])
+      .map((item) => {
+        const id =
+          item?.id ??
+          item?.trabajadorId ??
+          item?.idTrabajador ??
+          item?.Id ??
+          item?.value ??
+          item?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          item?.nombre ??
+          item?.nombreCompleto ??
+          item?.descripcion ??
+          item?.ejecutivo ??
+          item?.label ??
+          item?.razonSocial ??
+          item?.razon_social ??
+          item?.fullName ??
+          item?.full_name ??
+          item?.nombreTrabajador ??
+          item?.Nombre ??
+          item?.NombreCompleto ??
+          item?.texto ??
+          item?.NombreEjecutivo;
+        return { id: String(id), nombre: nombre || String(id) };
+      })
+      .filter(Boolean)
+      .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [comercialesSiniestros]);
 
   const alcoholemiaOptions = useMemo(() => {
     const normalized = (Array.isArray(alcoholemias) ? alcoholemias : [])
@@ -1206,6 +1338,9 @@ export default function CreateSiniestroWizard({
       minute: "2-digit",
     });
 
+    const proximoPasoValue =
+      toDateOnly(movimientoDraft.proximoPaso) || movimientoDraft.proximoPaso || "";
+
     setMovimientos((prev) => [
       ...prev,
       {
@@ -1214,9 +1349,21 @@ export default function CreateSiniestroWizard({
         timestamp: now.toISOString(),
         gestion: movimientoDraft.gestion.trim(),
         descripcion: movimientoDraft.descripcion.trim(),
+        comercialSiniestroId: movimientoDraft.comercialSiniestroId
+          ? String(movimientoDraft.comercialSiniestroId)
+          : "",
+        comercialSiniestroNombre: comercialesSiniestrosOptions.find(
+          (option) => option.id === movimientoDraft.comercialSiniestroId
+        )?.nombre,
+        proximoPaso: proximoPasoValue,
       },
     ]);
-    setMovimientoDraft({ gestion: "", descripcion: "" });
+    setMovimientoDraft({
+      gestion: "",
+      descripcion: "",
+      comercialSiniestroId: "",
+      proximoPaso: "",
+    });
     setMovimientoError("");
   };
 
@@ -1308,6 +1455,8 @@ export default function CreateSiniestroWizard({
         FechaMostrar: mov.fecha,
         Gestion: mov.gestion,
         Descripcion: mov.descripcion || null,
+        ProximoPaso: toDateOnly(mov.proximoPaso),
+        ComercialSiniestroId: toNumberOrNull(mov.comercialSiniestroId),
       }));
 
       const situacionSeleccionada = toNumberOrNull(form.situacionEventoId);
@@ -2144,6 +2293,8 @@ export default function CreateSiniestroWizard({
                 onAddMovimiento={handleAddMovimiento}
                 onRemoveMovimiento={handleRemoveMovimiento}
                 error={movimientoError}
+                comercialesOptions={comercialesSiniestrosOptions}
+                comercialesLoading={comercialesSiniestrosLoading}
               />
             </section>
           </div>
