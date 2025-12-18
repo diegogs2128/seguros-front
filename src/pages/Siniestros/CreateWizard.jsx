@@ -1486,6 +1486,7 @@ export default function CreateSiniestroWizard({
         Celular1: form.celular1 || null,
         Celular2: form.celular2 || null,
         Telefono: form.telefono || null,
+        PersonaDeclarante: form.personaDeclarante ||null,
         FechaReporte: toDateOnly(form.fechaReporte),
         HoraReporte: toTimeValue(form.horaReporte),
         FechaSiniestro: toDateOnly(form.fechaSiniestro),
