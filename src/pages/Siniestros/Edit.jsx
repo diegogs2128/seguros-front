@@ -45,7 +45,7 @@ const mapDetalleToForm = (detalle = {}) => ({
   emision: toDateOnly(detalle.emision),
   ejecutivoId: detalle.ejecutivoId ?? "",
   nroSiniestroCompania: detalle.nroSiniestroCompania ?? "",
-  numeroDeclaracion: detalle.numeroDeclaracion ?? "",
+  personaDeclarante: detalle.personaDeclarante ?? "",
   contratanteNombre: detalle.contratanteNombre ?? "",
   declaraBrokerFecha: toDateOnly(detalle.declaraBrokerFecha),
   fechaAvisoCorredor: toDateOnly(detalle.fechaAvisoCorredor),
@@ -250,7 +250,7 @@ export default function EditSiniestro() {
 
         EjecutivoId: toNumberOrNull(form.ejecutivoId),
         NroSiniestroCompania: form.nroSiniestroCompania || null,
-        NumeroDeclaracion: form.numeroDeclaracion || null,
+        PersonaDeclarante: form.personaDeclarante || null,
         ContratanteNombre: form.contratanteNombre || null,
 
         DeclaraBrokerFecha: toDateOrNull(form.declaraBrokerFecha),
@@ -405,8 +405,8 @@ export default function EditSiniestro() {
               <label className="text-sm font-medium text-slate-600">Número declaración</label>
               <input
                 type="text"
-                name="numeroDeclaracion"
-                value={form?.numeroDeclaracion || ""}
+                name="personaDeclarante"
+                value={form?.personaDeclarante || ""}
                 onChange={handleChange}
                 className="form-input mt-1 w-full"
               />
