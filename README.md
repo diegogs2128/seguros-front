@@ -57,6 +57,18 @@ npm run build
 #### Customize configuration
 See [Configuration Reference](https://vitejs.dev/guide/).
 
+### Variables de entorno
+
+Este proyecto usa la variable `VITE_AUTH_USE_MICROSOFT` para decidir si el login
+debe pasar por Microsoft o si debe autenticarse directamente contra el backend.
+
+1. Copia `.env.example` a `.env`.
+2. Define `VITE_AUTH_USE_MICROSOFT=true` para usar Microsoft.
+3. Define `VITE_AUTH_USE_MICROSOFT=false` para usar el endpoint `/auth/login`.
+
+> Nota: en Vite las variables de entorno llegan como texto. En la aplicación se
+> convierten explícitamente a booleano para evitar ambigüedades.
+
 ### Support notes
 We are shipping our templates with a very basic React configuration to let you quickly get into the development process, but we don't discourage you from using any other configuration or framework built on the top of React. So, please note that any request dealing with React (e.g. extra features, customisations, et cetera) is to be considered out of the support scope.
 
