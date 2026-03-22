@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import ApiService from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
 import { MenuContext } from "../../context/MenuContext";
+import { useMicrosoftAuth } from "../../config/auth";
 import logo from "./../../images/logo.png";
 
 export default function Login() {
