@@ -11,9 +11,10 @@ export default function Login() {
   const [authenticating, setAuthenticating] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const { loginWithMicrosoft, user } = useContext(AuthContext);
+  const { loginWithMicrosoft, loginUser, user } = useContext(AuthContext);
   const { setMenu } = useContext(MenuContext);
   const navigate = useNavigate();
+  const useMicrosoftAuth = import.meta.env.VITE_AUTH_USE_MICROSOFT === "true";
 
   useEffect(() => {
     const fetchMenuAndRedirect = async () => {
@@ -33,7 +34,7 @@ export default function Login() {
     }
   }, [navigate, setMenu, user]);
 
-  const handleMicrosoftLogin = async (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
     if (!email || !password) {
       setError("Debes ingresar tu correo corporativo y contraseña.");
@@ -43,18 +44,35 @@ export default function Login() {
     setError("");
     setAuthenticating(true);
     try {
-      sessionStorage.setItem(
-        "pending-login-credentials",
-        JSON.stringify({
+      if (useMicrosoftAuth) {
+        sessionStorage.setItem(
+          "pending-login-credentials",
+          JSON.stringify({
+            email: email.trim(),
+            password,
+          })
+        );
+        await loginWithMicrosoft({ email: email.trim() });
+      } else {
+        const backendData = await ApiService.post("/auth/login", {
           email: email.trim(),
-          password,
-        })
-      );
-      await loginWithMicrosoft({ email: email.trim() });
+          contrasenia: password,
+        });
+        const { user: backendUser, accessToken, refreshToken } =
+          backendData.data || {};
+
+        if (!backendUser || !accessToken) {
+          throw new Error("Respuesta inválida del servidor de autenticación.");
+        }
+
+        loginUser(backendUser, accessToken, refreshToken);
+      }
     } catch (err) {
       setError(
         err?.message ||
-          "Error al iniciar sesión con Microsoft. Intenta nuevamente."
+          (useMicrosoftAuth
+            ? "Error al iniciar sesión con Microsoft. Intenta nuevamente."
+            : "Error al iniciar sesión. Intenta nuevamente.")
       );
     } finally {
       setAuthenticating(false);
@@ -89,10 +107,11 @@ export default function Login() {
           Bienvenido de nuevo 👋
         </h1>
         <p className="text-slate-500 mb-7 text-center text-sm">
-          Ingresa tu correo corporativo y contraseña y abriremos la ventana de
-          inicio de sesión de Microsoft sin salir de la aplicación.
+          {useMicrosoftAuth
+            ? "Ingresa tu correo corporativo y contraseña y abriremos la ventana de inicio de sesión de Microsoft sin salir de la aplicación."
+            : "Ingresa tu correo corporativo y contraseña para acceder con tu cuenta."}
         </p>
-        <form onSubmit={handleMicrosoftLogin} className="space-y-5">
+        <form onSubmit={handleLogin} className="space-y-5">
           {error && (
             <motion.div
               className="text-red-600 text-sm text-center"
@@ -137,7 +156,9 @@ export default function Login() {
             whileHover={{ scale: 1.02 }}>
             {authenticating
               ? "Procesando solicitud..."
-              : "Iniciar sesión"}
+              : useMicrosoftAuth
+                ? "Iniciar sesión con Microsoft"
+                : "Iniciar sesión"}
           </motion.button>
         </form>
       </motion.div>
