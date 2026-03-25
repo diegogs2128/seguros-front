@@ -19,6 +19,7 @@ export default function TransportesDetailsSection({
   comisariaQuery,
   handleComisariaChange,
   estadoOptionsNormalized,
+  estadosLoading,
   situacionOptions,
   situacionesLoading,
 }) {
@@ -183,8 +184,16 @@ export default function TransportesDetailsSection({
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-slate-600">Estado</label>
-            <select name="estadoSiniestroId" value={form.estadoSiniestroId || ""} onChange={handleChange} className="form-select mt-1 w-full">
-              <option value="">Seleccione un estado</option>
+            <select
+              name="estadoSiniestroId"
+              value={form.estadoSiniestroId || ""}
+              onChange={handleChange}
+              className="form-select mt-1 w-full"
+              disabled={estadosLoading && !estadoOptionsNormalized.length}
+            >
+              <option value="">
+                {estadosLoading ? "Cargando estados..." : "Seleccione un estado"}
+              </option>
               {estadoOptionsNormalized.map((estado) => <option key={estado.id} value={estado.id}>{estado.nombre}</option>)}
             </select>
           </div>
