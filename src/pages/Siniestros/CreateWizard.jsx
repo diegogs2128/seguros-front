@@ -16,6 +16,7 @@ import {
   toNumberOrNull,
 } from "./utils";
 import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
+import TransportesDetailsSection from "./TransportesDetailsSection";
 
 const StepIndicator = ({ currentStep }) => {
   const steps = [
@@ -86,8 +87,10 @@ const buildEmptyPersona = () => ({
   fechaNacimiento: "",
   licenciaConducir: "",
   categoria: "",
-  celular1: "",
-  celular2: "",
+  celular: "",
+  diagnostico: "",
+  centroMedico: "",
+  placa: "",
 });
 
 const buildInitialPersonas = () => ({
@@ -241,7 +244,10 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
-            Doc. identidad <span className="text-red-500">*</span>
+            Doc. identidad
+            {activeTab !== "lesionados" && activeTab !== "terceros" && (
+              <span className="text-red-500"> *</span>
+            )}
           </label>
           <input
             type="text"
@@ -255,7 +261,10 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
-            F. nacimiento <span className="text-red-500">*</span>
+            F. nacimiento
+            {activeTab !== "lesionados" && activeTab !== "terceros" && (
+              <span className="text-red-500"> *</span>
+            )}
           </label>
           <input
             type="date"
@@ -297,28 +306,55 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
-            Celular 1 <span className="text-red-500">*</span>
+            Celular
           </label>
           <input
             type="text"
-            value={current.celular1}
-            onChange={(e) => handleFieldChange("celular1", e.target.value)}
+            value={current.celular}
+            onChange={(e) => handleFieldChange("celular", e.target.value)}
             className="form-input mt-1 w-full"
-            placeholder="Número principal"
+            placeholder="Número de contacto"
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-600">
-            Celular 2
-          </label>
-          <input
-            type="text"
-            value={current.celular2}
-            onChange={(e) => handleFieldChange("celular2", e.target.value)}
-            className="form-input mt-1 w-full"
-            placeholder="Número alternativo"
-          />
-        </div>
+        {activeTab === "lesionados" && (
+          <>
+            <div>
+              <label className="block text-sm font-medium text-slate-600">
+                Diagnóstico
+              </label>
+              <input
+                type="text"
+                value={current.diagnostico}
+                onChange={(e) => handleFieldChange("diagnostico", e.target.value)}
+                className="form-input mt-1 w-full"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-600">
+                Centro médico
+              </label>
+              <input
+                type="text"
+                value={current.centroMedico}
+                onChange={(e) => handleFieldChange("centroMedico", e.target.value)}
+                className="form-input mt-1 w-full"
+              />
+            </div>
+          </>
+        )}
+        {activeTab === "terceros" && (
+          <div>
+            <label className="block text-sm font-medium text-slate-600">
+              Placa
+            </label>
+            <input
+              type="text"
+              value={current.placa}
+              onChange={(e) => handleFieldChange("placa", e.target.value)}
+              className="form-input mt-1 w-full"
+            />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -391,6 +427,72 @@ const DocumentUploader = ({ documentos, onAdd, onRemove }) => (
           Tamaño máximo sugerido: 10 MB por archivo.
         </p>
       </div>
+    </div>
+  </div>
+);
+
+const DocumentListManager = ({ items, draft, onDraftChange, onAdd, onEdit }) => (
+  <div className="rounded-xl border border-slate-200 p-4">
+    <div className="mb-4 flex items-center justify-between">
+      <h4 className="text-base font-semibold text-slate-700">Lista de documentos</h4>
+      <button
+        type="button"
+        onClick={onAdd}
+        className="rounded-lg bg-[#1e8b9c] px-3 py-1 text-sm font-semibold text-white"
+      >
+        Agregar
+      </button>
+    </div>
+    <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+      <input
+        type="text"
+        className="form-input w-full"
+        placeholder="Documento"
+        value={draft.documento}
+        onChange={(e) => onDraftChange({ ...draft, documento: e.target.value })}
+      />
+      <input
+        type="date"
+        className="form-input w-full"
+        value={draft.fechaRecepcion}
+        onChange={(e) => onDraftChange({ ...draft, fechaRecepcion: e.target.value })}
+      />
+      <input
+        type="date"
+        className="form-input w-full"
+        value={draft.fechaEnvio}
+        onChange={(e) => onDraftChange({ ...draft, fechaEnvio: e.target.value })}
+      />
+    </div>
+    <div className="overflow-x-auto">
+      <table className="min-w-full divide-y divide-slate-200">
+        <thead className="bg-slate-50">
+          <tr>
+            <th className="px-3 py-2 text-left text-xs font-semibold uppercase">Documento</th>
+            <th className="px-3 py-2 text-left text-xs font-semibold uppercase">Fecha de recepción</th>
+            <th className="px-3 py-2 text-left text-xs font-semibold uppercase">Fecha de envío a la aseguradora</th>
+            <th className="px-3 py-2 text-left text-xs font-semibold uppercase">Acción</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 bg-white">
+          {items.length === 0 ? (
+            <tr><td colSpan={4} className="px-3 py-4 text-sm text-slate-500">Sin documentos registrados.</td></tr>
+          ) : (
+            items.map((item, index) => (
+              <tr key={`${item.documento}-${index}`}>
+                <td className="px-3 py-2 text-sm">{item.documento}</td>
+                <td className="px-3 py-2 text-sm">{item.fechaRecepcion || "-"}</td>
+                <td className="px-3 py-2 text-sm">{item.fechaEnvio || "-"}</td>
+                <td className="px-3 py-2 text-sm">
+                  <button type="button" className="text-[#1e8b9c] underline" onClick={() => onEdit(index)}>
+                    Editar
+                  </button>
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
     </div>
   </div>
 );
@@ -600,6 +702,13 @@ export default function CreateSiniestroWizard({
   const [error, setError] = useState("");
   const [personas, setPersonas] = useState(buildInitialPersonas);
   const [documentos, setDocumentos] = useState([]);
+  const [documentosLista, setDocumentosLista] = useState([]);
+  const [documentoListaDraft, setDocumentoListaDraft] = useState({
+    documento: "",
+    fechaRecepcion: "",
+    fechaEnvio: "",
+    editIndex: -1,
+  });
   const [movimientos, setMovimientos] = useState([]);
   const [movimientoDraft, setMovimientoDraft] = useState({
     gestion: "",
@@ -624,6 +733,8 @@ export default function CreateSiniestroWizard({
   const [talleresLoading, setTalleresLoading] = useState(false);
   const [situaciones, setSituaciones] = useState([]);
   const [situacionesLoading, setSituacionesLoading] = useState(false);
+  const [estadosCatalogo, setEstadosCatalogo] = useState([]);
+  const [estadosLoading, setEstadosLoading] = useState(false);
   const [alcoholemias, setAlcoholemias] = useState([]);
   const [alcoholemiasLoading, setAlcoholemiasLoading] = useState(false);
   const [comercialesSiniestros, setComercialesSiniestros] = useState([]);
@@ -642,6 +753,10 @@ export default function CreateSiniestroWizard({
       ]) || ""
     );
   }, [poliza]);
+  const isTransportes = useMemo(() => {
+    const ramo = String(form.ramo || polizaRamo || "").toUpperCase();
+    return ramo.includes("TRANSPORTE");
+  }, [form.ramo, polizaRamo]);
 
   useEffect(() => {
     setError("");
@@ -695,6 +810,38 @@ export default function CreateSiniestroWizard({
     };
 
     loadEjecutivos();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadEstados = async () => {
+      setEstadosLoading(true);
+      try {
+        const response = await ApiService.get("/SiniestroEstado/Obtener");
+        if (!isMounted) return;
+        const estadosResponse =
+          response?.data && Array.isArray(response.data?.data)
+            ? response.data.data
+            : Array.isArray(response?.data)
+            ? response.data
+            : [];
+        setEstadosCatalogo(estadosResponse);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando estados de siniestro", err);
+        setEstadosCatalogo([]);
+      }
+      if (isMounted) {
+        setEstadosLoading(false);
+      }
+    };
+
+    loadEstados();
 
     return () => {
       isMounted = false;
@@ -758,7 +905,6 @@ export default function CreateSiniestroWizard({
       setSituaciones,
       setSituacionesLoading
     );
-    debugger;
     loadCatalog(
       "/SiniestroAlcoholemia",
       setAlcoholemias,
@@ -1129,7 +1275,11 @@ export default function CreateSiniestroWizard({
   }, [selectedSituacionEventoId, situaciones]);
 
   const estadoOptionsNormalized = useMemo(() => {
-    return (Array.isArray(estadoOpciones) ? estadoOpciones : [])
+    const source = (Array.isArray(estadosCatalogo) && estadosCatalogo.length > 0)
+      ? estadosCatalogo
+      : (Array.isArray(estadoOpciones) ? estadoOpciones : []);
+
+    return source
       .map((estado) => {
         const id =
           estado?.estadoSiniestroId ?? estado?.id ?? estado?.Id ?? estado?.codigo;
@@ -1138,7 +1288,7 @@ export default function CreateSiniestroWizard({
         return { id: String(id), nombre };
       })
       .filter(Boolean);
-  }, [estadoOpciones]);
+  }, [estadoOpciones, estadosCatalogo]);
 
   useEffect(() => {
     if (!poliza) {
@@ -1371,6 +1521,40 @@ export default function CreateSiniestroWizard({
     setMovimientos((prev) => prev.filter((mov) => mov.id !== id));
   };
 
+  const handleAddDocumentoLista = () => {
+    if (!documentoListaDraft.documento.trim()) return;
+    const item = {
+      documento: documentoListaDraft.documento.trim(),
+      fechaRecepcion: documentoListaDraft.fechaRecepcion || "",
+      fechaEnvio: documentoListaDraft.fechaEnvio || "",
+    };
+    setDocumentosLista((prev) => {
+      if (documentoListaDraft.editIndex >= 0) {
+        return prev.map((doc, index) =>
+          index === documentoListaDraft.editIndex ? item : doc
+        );
+      }
+      return [...prev, item];
+    });
+    setDocumentoListaDraft({
+      documento: "",
+      fechaRecepcion: "",
+      fechaEnvio: "",
+      editIndex: -1,
+    });
+  };
+
+  const handleEditDocumentoLista = (index) => {
+    const target = documentosLista[index];
+    if (!target) return;
+    setDocumentoListaDraft({
+      documento: target.documento || "",
+      fechaRecepcion: target.fechaRecepcion || "",
+      fechaEnvio: target.fechaEnvio || "",
+      editIndex: index,
+    });
+  };
+
   const validateStepOne = () => {
     if (!form.polizaId) {
       return "Debe seleccionar una póliza válida";
@@ -1436,8 +1620,11 @@ export default function CreateSiniestroWizard({
               FechaNacimiento: persona.fechaNacimiento || null,
               LicenciaConducir: persona.licenciaConducir || null,
               Categoria: persona.categoria || null,
-              Celular1: persona.celular1 || null,
-              Celular2: persona.celular2 || null,
+              Celular1: persona.celular || null,
+              Celular2: null,
+              Diagnostico: persona.diagnostico || null,
+              CentroMedico: persona.centroMedico || null,
+              Placa: persona.placa || null,
             };
           });
         })
@@ -1468,8 +1655,7 @@ export default function CreateSiniestroWizard({
         EjecutivoId: toNumberOrNull(form.ejecutivoId),
         NroSiniestroCompania: form.nroSiniestroCompania || null,
         ContratanteNombre: form.contratanteNombre || null,
-        PersonaDeclarante: toNumberOrNull(form.personaDeclarante),
-        DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
+        ContactoDeclarante: form.contactoDeclarante || null,
         FechaAvisoCorredor: toDateOnly(form.fechaAvisoCorredor),
         FechaAvisoAseguradora: toDateOnly(form.fechaAvisoAseguradora),
         FechaDocCompletaSinAjustador: toDateOnly(
@@ -1484,8 +1670,8 @@ export default function CreateSiniestroWizard({
         FechaPagoSiniestro: toDateOnly(form.fechaPagoSiniestro),
         EmailContacto: form.emailContacto || null,
         Celular1: form.celular1 || null,
-        Celular2: form.celular2 || null,
-        Telefono: form.telefono || null,
+        Celular2: null,
+        Telefono: null,
         PersonaDeclarante: form.personaDeclarante ||null,
         FechaReporte: toDateOnly(form.fechaReporte),
         HoraReporte: toTimeValue(form.horaReporte),
@@ -1502,6 +1688,7 @@ export default function CreateSiniestroWizard({
         FechaDenuncia: toDateOnly(form.fechaDenuncia),
         ComisariaId: toNumberOrNull(form.comisariaId),
         NroDenuncia: form.nroDenuncia || null,
+        TipoDenuncia: form.tipoDenuncia || null,
         AjustadorNombre: form.ajustadorNombre || null,
         AjustadorEmail: form.ajustadorEmail || null,
         AjustadorTelefono: form.ajustadorTelefono || null,
@@ -1509,15 +1696,19 @@ export default function CreateSiniestroWizard({
         ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
         DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
         DeducibleDescripcion: form.deducibleDescripcion || null,
+        Beneficiario: form.beneficiario || null,
+        FechaPagoIndemnizacion: toDateOnly(form.fechaPagoIndemnizacion),
+        ComentarioAviso: form.comentarioAviso || null,
+        ComentarioDenuncia: form.comentarioDenuncia || null,
         EstadoSiniestroId: toNumberOrNull(form.estadoSiniestroId),
         SituacionId: situacionSeleccionada,
         SituacionEventoId: situacionSeleccionada,
         Observaciones: form.observaciones || null,
         Documentos: documentosPayload,
+        ListaDocumentos: documentosLista,
         Seguimientos: movimientosPayload,
         PersonasInvolucradas: participantesPayload,
       };
-      debugger;
       const formData = new FormData();
       formData.append("Registro", JSON.stringify(payload));
       documentos.forEach((doc) => {
@@ -1670,7 +1861,7 @@ export default function CreateSiniestroWizard({
                 </div>                
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Persona declarante / Contacto
+                    Persona declarante
                   </label>
                   <input
                     type="text"
@@ -1678,19 +1869,20 @@ export default function CreateSiniestroWizard({
                     value={form.personaDeclarante}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
-                    placeholder="Ingrese el número del declarante"
+                    placeholder="Ingrese el nombre de la persona declarante"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha declaración broker
+                    Contacto declarante
                   </label>
                   <input
-                    type="date"
-                    name="declaraBrokerFecha"
-                    value={form.declaraBrokerFecha}
+                    type="text"
+                    name="contactoDeclarante"
+                    value={form.contactoDeclarante}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
+                    placeholder="Teléfono o contacto de referencia"
                   />
                 </div>
                 <div>
@@ -1775,8 +1967,13 @@ export default function CreateSiniestroWizard({
                       value={form.estadoSiniestroId}
                       onChange={handleChange}
                       className="form-select mt-1 w-full"
+                      disabled={estadosLoading && !estadoOptionsNormalized.length}
                     >
-                      <option value="">Seleccione un estado</option>
+                      <option value="">
+                        {estadosLoading
+                          ? "Cargando estados..."
+                          : "Seleccione un estado"}
+                      </option>
                       {estadoOptionsNormalized.map((estado) => (
                         <option key={estado.id} value={estado.id}>
                           {estado.nombre}
@@ -1842,30 +2039,6 @@ export default function CreateSiniestroWizard({
                     placeholder="Ingrese el número de contacto"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Celular 2
-                  </label>
-                  <input
-                    type="text"
-                    name="celular2"
-                    value={form.celular2}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Teléfono
-                  </label>
-                  <input
-                    type="text"
-                    name="telefono"
-                    value={form.telefono}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
               </div>
             </section>
           </div>
@@ -1873,7 +2046,26 @@ export default function CreateSiniestroWizard({
 
         {currentStep === 2 && (
           <div className="space-y-8">
-            <section>
+            {isTransportes && (
+              <TransportesDetailsSection
+                form={form}
+                handleChange={handleChange}
+                causalOptions={causalOptions}
+                causalesLoading={causalesLoading}
+                alcoholemiaOptions={alcoholemiaOptions}
+                alcoholemiasLoading={alcoholemiasLoading}
+                requiresAlcoholQuantity={requiresAlcoholQuantity}
+                comisariaOptions={comisariaOptions}
+                comisariasLoading={comisariasLoading}
+                comisariaQuery={comisariaQuery}
+                handleComisariaChange={handleComisariaChange}
+                estadoOptionsNormalized={estadoOptionsNormalized}
+                estadosLoading={estadosLoading}
+                situacionOptions={situacionOptions}
+                situacionesLoading={situacionesLoading}
+              />
+            )}
+            {!isTransportes && <section>
               <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
                 Detalles del siniestro
               </h3>
@@ -2047,6 +2239,22 @@ export default function CreateSiniestroWizard({
                 )}
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Denuncia
+                  </label>
+                  <select
+                    name="tipoDenuncia"
+                    value={form.tipoDenuncia}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                  >
+                    <option value="">Seleccione una opción</option>
+                    <option value="corresponde">Corresponde</option>
+                    <option value="exoneracion">Exoneración</option>
+                    <option value="no_realizada">No se realizó</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Número de denuncia
                   </label>
                   <input
@@ -2071,64 +2279,18 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Ajustador
+                    Comentario
                   </label>
-                  <input
-                    type="text"
-                    name="ajustadorNombre"
-                    value={form.ajustadorNombre}
+                  <select
+                    name="comentarioDenuncia"
+                    value={form.comentarioDenuncia}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Nombre del ajustador asignado"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Email ajustador
-                  </label>
-                  <input
-                    type="email"
-                    name="ajustadorEmail"
-                    value={form.ajustadorEmail}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Teléfono ajustador
-                  </label>
-                  <input
-                    type="text"
-                    name="ajustadorTelefono"
-                    value={form.ajustadorTelefono}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha con doc. completa sin ajustador
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaDocCompletaSinAjustador"
-                    value={form.fechaDocCompletaSinAjustador}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha con doc. completa con ajustador
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaDocCompletaConAjustador"
-                    value={form.fechaDocCompletaConAjustador}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                  >
+                    <option value="">Seleccione una opción</option>
+                    <option value="dentro_4_horas">Dentro de las primeras 4 horas</option>
+                    <option value="posterior_4_horas">Posterior a las 4 horas</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
@@ -2239,7 +2401,7 @@ export default function CreateSiniestroWizard({
                   </select>
                 </div>
               </div>
-            </section>
+            </section>}
 
             <section>
               <div className="mb-4 flex flex-col gap-2">
@@ -2258,6 +2420,40 @@ export default function CreateSiniestroWizard({
               />
             </section>
 
+            {!isTransportes && (
+              <section>
+                <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                  Detalles de la reparación
+                </h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600">Taller</label>
+                    <select
+                      name="tallerId"
+                      value={form.tallerId}
+                      onChange={handleChange}
+                      className="form-select mt-1 w-full"
+                      disabled={talleresLoading && !tallerOptions.length}
+                    >
+                      <option value="">
+                        {talleresLoading ? "Cargando talleres..." : "Seleccione un taller"}
+                      </option>
+                      {tallerOptions.map((option) => (
+                        <option key={option.id} value={option.id}>{option.nombre}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div><label className="block text-sm font-medium text-slate-600">Asesor</label><input type="text" name="asesorReparacion" value={form.asesorReparacion || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  <div><label className="block text-sm font-medium text-slate-600">Contacto</label><input type="text" name="contactoReparacion" value={form.contactoReparacion || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  <div><label className="block text-sm font-medium text-slate-600">Monto aprobado</label><input type="number" step="0.01" name="montoAprobado" value={form.montoAprobado || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  <div><label className="block text-sm font-medium text-slate-600">Deducible aplicado</label><input type="text" name="deducibleDescripcion" value={form.deducibleDescripcion} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  <div><label className="block text-sm font-medium text-slate-600">Monto de deducible</label><input type="number" step="0.01" name="deducibleMonto" value={form.deducibleMonto} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  <div><label className="block text-sm font-medium text-slate-600">Fecha de salida de la unidad</label><input type="date" name="fechaSalidaUnidad" value={form.fechaSalidaUnidad || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  <div className="md:col-span-2"><label className="block text-sm font-medium text-slate-600">Observaciones</label><textarea rows={3} name="observacionesReparacion" value={form.observacionesReparacion || ""} onChange={handleChange} className="form-textarea mt-1 w-full" /></div>
+                </div>
+              </section>
+            )}
+
             <section>
               <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
                 Documentos del siniestro
@@ -2266,6 +2462,15 @@ export default function CreateSiniestroWizard({
                 documentos={documentos}
                 onAdd={handleDocumentAdd}
                 onRemove={handleDocumentRemove}
+              />
+            </section>
+            <section>
+              <DocumentListManager
+                items={documentosLista}
+                draft={documentoListaDraft}
+                onDraftChange={setDocumentoListaDraft}
+                onAdd={handleAddDocumentoLista}
+                onEdit={handleEditDocumentoLista}
               />
             </section>
 
