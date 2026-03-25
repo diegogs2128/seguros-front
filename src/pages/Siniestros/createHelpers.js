@@ -15,6 +15,8 @@ export const buildInitialForm = () => ({
   ejecutivoId: "",
   nroSiniestroCompania: "",
   numeroDeclaracion: "",
+  personaDeclarante: "",
+  contactoDeclarante: "",
   declaraBrokerFecha: "",
   fechaAvisoCorredor: "",
   fechaAvisoAseguradora: "",
@@ -36,6 +38,7 @@ export const buildInitialForm = () => ({
   ejecutivoCia: "",
   causalId: "",
   comisariaId: "",
+  tipoDenuncia: "",
   nroDenuncia: "",
   ajustadorNombre: "",
   ajustadorEmail: "",
@@ -49,6 +52,10 @@ export const buildInitialForm = () => ({
   deducibleDescripcion: "",
   situacionEventoId: "",
   estadoSiniestroId: "",
+  beneficiario: "",
+  fechaPagoIndemnizacion: "",
+  comentarioAviso: "",
+  comentarioDenuncia: "",
   observaciones: "",
 });
 
