@@ -752,7 +752,6 @@ export default function CreateSiniestroWizard({
     );
   }, [poliza]);
   const isTransportes = useMemo(() => {
-    debugger;
     const ramo = String(form.ramo || polizaRamo || "").toUpperCase();
     return ramo.includes("TRANSPORTES");
   }, [form.ramo, polizaRamo]);
@@ -2249,68 +2248,7 @@ export default function CreateSiniestroWizard({
                     <option value="posterior_4_horas">Posterior a las 4 horas</option>
                   </select>
                 </div>
-                {isTransportes && <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Ajustador
-                  </label>
-                  <input
-                    type="text"
-                    name="ajustadorNombre"
-                    value={form.ajustadorNombre}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Nombre del ajustador asignado"
-                  />
-                </div>}
-                {isTransportes && <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Email ajustador
-                  </label>
-                  <input
-                    type="email"
-                    name="ajustadorEmail"
-                    value={form.ajustadorEmail}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>}
-                {isTransportes && <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Teléfono ajustador
-                  </label>
-                  <input
-                    type="text"
-                    name="ajustadorTelefono"
-                    value={form.ajustadorTelefono}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>}
-                {isTransportes && <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha con doc. completa sin ajustador
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaDocCompletaSinAjustador"
-                    value={form.fechaDocCompletaSinAjustador}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>}
-                {isTransportes && <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha con doc. completa con ajustador
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaDocCompletaConAjustador"
-                    value={form.fechaDocCompletaConAjustador}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>}
-                {!isTransportes && <div>
+                <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Taller
                   </label>

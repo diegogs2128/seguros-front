@@ -123,6 +123,62 @@ export default function TransportesDetailsSection({
       </section>
 
       <section>
+        <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">Ajustador</h3>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label className="block text-sm font-medium text-slate-600">Nombre del ajustador</label>
+            <input
+              type="text"
+              name="ajustadorNombre"
+              value={form.ajustadorNombre || ""}
+              onChange={handleChange}
+              className="form-input mt-1 w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-600">Email ajustador</label>
+            <input
+              type="email"
+              name="ajustadorEmail"
+              value={form.ajustadorEmail || ""}
+              onChange={handleChange}
+              className="form-input mt-1 w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-600">Teléfono ajustador</label>
+            <input
+              type="text"
+              name="ajustadorTelefono"
+              value={form.ajustadorTelefono || ""}
+              onChange={handleChange}
+              className="form-input mt-1 w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-600">Fecha con doc. completa sin ajustador</label>
+            <input
+              type="date"
+              name="fechaDocCompletaSinAjustador"
+              value={form.fechaDocCompletaSinAjustador || ""}
+              onChange={handleChange}
+              className="form-input mt-1 w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-slate-600">Fecha con doc. completa con ajustador</label>
+            <input
+              type="date"
+              name="fechaDocCompletaConAjustador"
+              value={form.fechaDocCompletaConAjustador || ""}
+              onChange={handleChange}
+              className="form-input mt-1 w-full"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section>
         <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">Datos del trámite</h3>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
