@@ -2314,7 +2314,7 @@ export default function CreateSiniestroWizard({
                       </option>
                     ))}
                   </select>
-                </div>
+                </div>}
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Importe del siniestro
