@@ -733,6 +733,8 @@ export default function CreateSiniestroWizard({
   const [talleresLoading, setTalleresLoading] = useState(false);
   const [situaciones, setSituaciones] = useState([]);
   const [situacionesLoading, setSituacionesLoading] = useState(false);
+  const [estadosCatalogo, setEstadosCatalogo] = useState([]);
+  const [estadosLoading, setEstadosLoading] = useState(false);
   const [alcoholemias, setAlcoholemias] = useState([]);
   const [alcoholemiasLoading, setAlcoholemiasLoading] = useState(false);
   const [comercialesSiniestros, setComercialesSiniestros] = useState([]);
@@ -753,7 +755,7 @@ export default function CreateSiniestroWizard({
   }, [poliza]);
   const isTransportes = useMemo(() => {
     const ramo = String(form.ramo || polizaRamo || "").toUpperCase();
-    return ramo.includes("TRANSPORTES");
+    return ramo.includes("TRANSPORTE");
   }, [form.ramo, polizaRamo]);
 
   useEffect(() => {
@@ -808,6 +810,38 @@ export default function CreateSiniestroWizard({
     };
 
     loadEjecutivos();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadEstados = async () => {
+      setEstadosLoading(true);
+      try {
+        const response = await ApiService.get("/SiniestroEstado/Obtener");
+        if (!isMounted) return;
+        const estadosResponse =
+          response?.data && Array.isArray(response.data?.data)
+            ? response.data.data
+            : Array.isArray(response?.data)
+            ? response.data
+            : [];
+        setEstadosCatalogo(estadosResponse);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando estados de siniestro", err);
+        setEstadosCatalogo([]);
+      }
+      if (isMounted) {
+        setEstadosLoading(false);
+      }
+    };
+
+    loadEstados();
 
     return () => {
       isMounted = false;
@@ -1241,7 +1275,11 @@ export default function CreateSiniestroWizard({
   }, [selectedSituacionEventoId, situaciones]);
 
   const estadoOptionsNormalized = useMemo(() => {
-    return (Array.isArray(estadoOpciones) ? estadoOpciones : [])
+    const source = (Array.isArray(estadosCatalogo) && estadosCatalogo.length > 0)
+      ? estadosCatalogo
+      : (Array.isArray(estadoOpciones) ? estadoOpciones : []);
+
+    return source
       .map((estado) => {
         const id =
           estado?.estadoSiniestroId ?? estado?.id ?? estado?.Id ?? estado?.codigo;
@@ -1250,7 +1288,7 @@ export default function CreateSiniestroWizard({
         return { id: String(id), nombre };
       })
       .filter(Boolean);
-  }, [estadoOpciones]);
+  }, [estadoOpciones, estadosCatalogo]);
 
   useEffect(() => {
     if (!poliza) {
@@ -1929,8 +1967,13 @@ export default function CreateSiniestroWizard({
                       value={form.estadoSiniestroId}
                       onChange={handleChange}
                       className="form-select mt-1 w-full"
+                      disabled={estadosLoading && !estadoOptionsNormalized.length}
                     >
-                      <option value="">Seleccione un estado</option>
+                      <option value="">
+                        {estadosLoading
+                          ? "Cargando estados..."
+                          : "Seleccione un estado"}
+                      </option>
                       {estadoOptionsNormalized.map((estado) => (
                         <option key={estado.id} value={estado.id}>
                           {estado.nombre}
@@ -2017,6 +2060,7 @@ export default function CreateSiniestroWizard({
                 comisariaQuery={comisariaQuery}
                 handleComisariaChange={handleComisariaChange}
                 estadoOptionsNormalized={estadoOptionsNormalized}
+                estadosLoading={estadosLoading}
                 situacionOptions={situacionOptions}
                 situacionesLoading={situacionesLoading}
               />
