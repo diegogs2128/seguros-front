@@ -752,8 +752,9 @@ export default function CreateSiniestroWizard({
     );
   }, [poliza]);
   const isTransportes = useMemo(() => {
+    debugger;
     const ramo = String(form.ramo || polizaRamo || "").toUpperCase();
-    return ramo.includes("TRANSPORTE");
+    return ramo.includes("TRANSPORTES");
   }, [form.ramo, polizaRamo]);
 
   useEffect(() => {
