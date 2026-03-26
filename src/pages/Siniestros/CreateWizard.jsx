@@ -705,8 +705,8 @@ export default function CreateSiniestroWizard({
   const [documentosLista, setDocumentosLista] = useState([]);
   const [documentoListaDraft, setDocumentoListaDraft] = useState({
     documento: "",
-    fechaRecepcion: "",
-    fechaEnvio: "",
+    fechaRecepcion: null,
+    fechaEnvio: null,
     editIndex: -1,
   });
   const [movimientos, setMovimientos] = useState([]);
@@ -1525,8 +1525,8 @@ export default function CreateSiniestroWizard({
     if (!documentoListaDraft.documento.trim()) return;
     const item = {
       documento: documentoListaDraft.documento.trim(),
-      fechaRecepcion: documentoListaDraft.fechaRecepcion || "",
-      fechaEnvio: documentoListaDraft.fechaEnvio || "",
+      fechaRecepcion: documentoListaDraft.fechaRecepcion || null,
+      fechaEnvio: documentoListaDraft.fechaEnvio || null,
     };
     setDocumentosLista((prev) => {
       if (documentoListaDraft.editIndex >= 0) {
@@ -1538,8 +1538,8 @@ export default function CreateSiniestroWizard({
     });
     setDocumentoListaDraft({
       documento: "",
-      fechaRecepcion: "",
-      fechaEnvio: "",
+      fechaRecepcion: null,
+      fechaEnvio: null,
       editIndex: -1,
     });
   };
@@ -1549,8 +1549,8 @@ export default function CreateSiniestroWizard({
     if (!target) return;
     setDocumentoListaDraft({
       documento: target.documento || "",
-      fechaRecepcion: target.fechaRecepcion || "",
-      fechaEnvio: target.fechaEnvio || "",
+      fechaRecepcion: target.fechaRecepcion || null,
+      fechaEnvio: target.fechaEnvio || null,
       editIndex: index,
     });
   };
