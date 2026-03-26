@@ -22,6 +22,17 @@ const toTimeValue = (value) => {
   return trimmed;
 };
 
+const extractData = (response) => {
+  if (response?.data?.data) return response.data.data;
+  if (response?.data) return response.data;
+  return response;
+};
+
+const extractArray = (response) => {
+  const data = extractData(response);
+  return Array.isArray(data) ? data : [];
+};
+
 const buildOptions = (items, idKeys = [], labelKeys = []) => {
   return (Array.isArray(items) ? items : [])
     .map((item) => {
@@ -75,10 +86,11 @@ const mapDetalleToForm = (detalle = {}) => ({
   causalId: detalle.causalId ?? "",
   comisariaId: detalle.comisariaId ?? "",
   nroDenuncia: detalle.nroDenuncia ?? "",
+  tipoDenuncia: detalle.tipoDenuncia ?? "",
   alcoholemiaId: detalle.alcoholemiaId ?? "",
-  cantidadAlcohol: detalle.cantidadAlcohol ?? "",
+  cantidadAlcohol: detalle.cantidadAlcohol ?? detalle.cantidadAlcoholemia ?? "",
   fechaDenuncia: toDateOnly(detalle.fechaDenuncia),
-  placa: detalle.placa ?? "",
+  placa: detalle.vehiculoPlaca ?? detalle.placa ?? "",
   tallerId: detalle.tallerId ?? "",
   ajustadorNombre: detalle.ajustadorNombre ?? "",
   ajustadorEmail: detalle.ajustadorEmail ?? "",
@@ -86,8 +98,12 @@ const mapDetalleToForm = (detalle = {}) => ({
   importeSiniestro: detalle.importeSiniestro ?? "",
   deducibleMonto: detalle.deducibleMonto ?? "",
   deducibleDescripcion: detalle.deducibleDescripcion ?? "",
+  beneficiario: detalle.beneficiario ?? "",
+  fechaPagoIndemnizacion: toDateOnly(detalle.fechaPagoIndemnizacion),
+  comentarioAviso: detalle.comentarioAviso ?? "",
+  comentarioDenuncia: detalle.comentarioDenuncia ?? "",
   estadoSiniestroId: detalle.estadoSiniestroId ?? "",
-  situacionEventoId: detalle.situacionEventoId ?? "",
+  situacionEventoId: detalle.situacionEventoId ?? detalle.situacionId ?? "",
   observaciones: detalle.observaciones ?? "",
 });
 
@@ -123,16 +139,14 @@ export default function EditSiniestro() {
           ApiService.get("/SiniestroSituacion"),
           ApiService.get("/SiniestroAlcoholemia"),
         ]);
-        const detalleData = detalleResponse?.data || detalleResponse;
+        const detalleData = extractData(detalleResponse);
         setDetalle(detalleData);
         setForm(mapDetalleToForm(detalleData));
-        setEstadoOpciones(estadosResponse?.data || estadosResponse || []);
-        setCausalOpciones(causalesResponse?.data || causalesResponse || []);
-        setComisariaOpciones(comisariasResponse?.data || comisariasResponse || []);
-        setSituacionOpciones(situacionesResponse?.data || situacionesResponse || []);
-        setAlcoholemiaOpciones(
-          alcoholemiasResponse?.data || alcoholemiasResponse || []
-        );
+        setEstadoOpciones(extractArray(estadosResponse));
+        setCausalOpciones(extractArray(causalesResponse));
+        setComisariaOpciones(extractArray(comisariasResponse));
+        setSituacionOpciones(extractArray(situacionesResponse));
+        setAlcoholemiaOpciones(extractArray(alcoholemiasResponse));
       } catch (err) {
         console.error("Error cargando detalle de siniestro", err);
         setError(
@@ -288,6 +302,7 @@ export default function EditSiniestro() {
         FechaDenuncia: toDateOrNull(form.fechaDenuncia),
         ComisariaId: toNumberOrNull(form.comisariaId),
         NroDenuncia: form.nroDenuncia || null,
+        TipoDenuncia: form.tipoDenuncia || null,
         TallerId: toNumberOrNull(form.tallerId),
 
         AjustadorNombre: form.ajustadorNombre || null,
@@ -297,6 +312,10 @@ export default function EditSiniestro() {
         ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
         DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
         DeducibleDescripcion: form.deducibleDescripcion || null,
+        Beneficiario: form.beneficiario || null,
+        FechaPagoIndemnizacion: toDateOrNull(form.fechaPagoIndemnizacion),
+        ComentarioAviso: form.comentarioAviso || null,
+        ComentarioDenuncia: form.comentarioDenuncia || null,
 
         EstadoSiniestroId: toNumberOrNull(form.estadoSiniestroId),
         SituacionEventoId: toNumberOrNull(form.situacionEventoId),
@@ -749,6 +768,16 @@ export default function EditSiniestro() {
               />
             </div>
             <div>
+              <label className="text-sm font-medium text-slate-600">Tipo denuncia</label>
+              <input
+                type="text"
+                name="tipoDenuncia"
+                value={form?.tipoDenuncia || ""}
+                onChange={handleChange}
+                className="form-input mt-1 w-full"
+              />
+            </div>
+            <div>
               <label className="text-sm font-medium text-slate-600">F. denuncia</label>
               <input
                 type="date"
@@ -860,6 +889,46 @@ export default function EditSiniestro() {
                 className="form-input mt-1 w-full"
               />
             </div>
+            <div>
+              <label className="text-sm font-medium text-slate-600">Beneficiario</label>
+              <input
+                type="text"
+                name="beneficiario"
+                value={form?.beneficiario || ""}
+                onChange={handleChange}
+                className="form-input mt-1 w-full"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-600">Fecha pago indemnización</label>
+              <input
+                type="date"
+                name="fechaPagoIndemnizacion"
+                value={form?.fechaPagoIndemnizacion || ""}
+                onChange={handleChange}
+                className="form-input mt-1 w-full"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-600">Comentario aviso</label>
+              <input
+                type="text"
+                name="comentarioAviso"
+                value={form?.comentarioAviso || ""}
+                onChange={handleChange}
+                className="form-input mt-1 w-full"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-slate-600">Comentario denuncia</label>
+              <input
+                type="text"
+                name="comentarioDenuncia"
+                value={form?.comentarioDenuncia || ""}
+                onChange={handleChange}
+                className="form-input mt-1 w-full"
+              />
+            </div>
           </div>
         </section>
 
@@ -873,6 +942,130 @@ export default function EditSiniestro() {
             className="form-input w-full resize-none"
             placeholder="Notas adicionales del siniestro"
           />
+        </section>
+
+        <section className="rounded-xl border border-slate-200 p-4">
+          <h3 className="mb-4 text-lg font-semibold text-slate-800">Documentos adjuntos</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Archivo</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Extensión</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Peso (bytes)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {(detalle?.documentos || []).length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-3 py-3 text-sm text-slate-500">Sin documentos.</td>
+                  </tr>
+                ) : (
+                  (detalle?.documentos || []).map((doc) => (
+                    <tr key={doc.siniestroDocumentoId}>
+                      <td className="px-3 py-2 text-sm text-slate-700">{doc.nombreArchivo}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{doc.extension || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{doc.pesoBytes ?? "-"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 p-4">
+          <h3 className="mb-4 text-lg font-semibold text-slate-800">Lista de documentos</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Documento</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Recepción</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Envío</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {(detalle?.listaDocumentos || []).length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-3 py-3 text-sm text-slate-500">Sin documentos listados.</td>
+                  </tr>
+                ) : (
+                  (detalle?.listaDocumentos || []).map((item) => (
+                    <tr key={item.siniestroListaDocumentoId}>
+                      <td className="px-3 py-2 text-sm text-slate-700">{item.documento || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{toDateOnly(item.fechaRecepcion) || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{toDateOnly(item.fechaEnvio) || "-"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 p-4">
+          <h3 className="mb-4 text-lg font-semibold text-slate-800">Seguimientos</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Fecha</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Gestión</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Responsable</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Próximo paso</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {(detalle?.seguimientos || []).length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-3 py-3 text-sm text-slate-500">Sin seguimientos registrados.</td>
+                  </tr>
+                ) : (
+                  (detalle?.seguimientos || []).map((item) => (
+                    <tr key={item.siniestroSeguimientoId}>
+                      <td className="px-3 py-2 text-sm text-slate-700">{toDateTimeValue(item.fecha) || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{item.gestion || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{item.responsable || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{toDateOnly(item.proximoPasoFecha) || "-"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-slate-200 p-4">
+          <h3 className="mb-4 text-lg font-semibold text-slate-800">Personas involucradas</h3>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-slate-200">
+              <thead className="bg-slate-50">
+                <tr>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Rol</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Nombres</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Documento</th>
+                  <th className="px-3 py-2 text-left text-xs font-semibold uppercase text-slate-600">Placa</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 bg-white">
+                {(detalle?.personasInvolucradas || []).length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-3 py-3 text-sm text-slate-500">Sin personas involucradas.</td>
+                  </tr>
+                ) : (
+                  (detalle?.personasInvolucradas || []).map((item) => (
+                    <tr key={item.siniestroPersonaId}>
+                      <td className="px-3 py-2 text-sm text-slate-700">{item.rolPersonaNombre || item.rolPersonaId || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{item.nombresCompletos || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{item.documentoIdentidad || "-"}</td>
+                      <td className="px-3 py-2 text-sm text-slate-700">{item.placa || "-"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </section>
       </form>
     </div>

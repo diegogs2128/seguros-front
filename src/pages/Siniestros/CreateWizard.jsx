@@ -771,6 +771,9 @@ export default function CreateSiniestroWizard({
     if (Array.isArray(initialData.documentos)) {
       setDocumentos(initialData.documentos);
     }
+    if (Array.isArray(initialData.listaDocumentos)) {
+      setDocumentosLista(initialData.listaDocumentos);
+    }
     if (Array.isArray(initialData.seguimientos)) {
       setMovimientos(
         initialData.seguimientos.map((mov) => ({
