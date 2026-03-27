@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon,ArrowPathIcon } from "@heroicons/react/24/outline";
 import { useNavigate, useParams } from "react-router-dom";
 import ApiService from "../../services/api";
 import CreateSiniestroWizard from "./CreateWizard";
@@ -42,6 +42,12 @@ const buildOptions = (items, idKeys = [], labelKeys = []) => {
           .map((key) => item?.[key])
           .find((val) => val !== undefined && val !== null) ?? id;
 
+      if (id === undefined || id === null) return null;
+      return { id: id.toString(), label: label?.toString() ?? "" };
+    })
+    .filter(Boolean);
+};
+
 const mapPersonasForWizard = (personas) => {
   const basePersona = {
     nombreCompleto: "",
@@ -83,7 +89,7 @@ const mapPersonasForWizard = (personas) => {
   };
 };
 
-const mapDetalleToWizardInitialData = (detalle = {}) => ({
+const mapDetalleToWizardInitialData = (detalle) => ({
   siniestroId: detalle.siniestroId,
   polizaId: detalle.polizaId ? String(detalle.polizaId) : "",
   polizaNumero: detalle.numeroPoliza ?? "",
@@ -169,12 +175,22 @@ const mapDetalleToWizardInitialData = (detalle = {}) => ({
   personasInvolucradas: mapPersonasForWizard(detalle.personasInvolucradas),
 });
 
+
+
 export default function EditSiniestro() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [detalle, setDetalle] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [form, setForm] = useState(null);
+  const [estadoOpciones, setEstadoOpciones] = useState([]);
+  const [causalOptions , setCausalOpciones] = useState([]);
+  const [comisariaOptions, setComisariaOpciones] = useState([]);
+  const [situacionOptions, setSituacionOpciones] = useState([]);
+  const [alcoholemiaOptions, setAlcoholemiaOpciones] = useState([]);
+  const [saving, setSaving] = useState(false);
+
 
   useEffect(() => {
     let mounted = true;
@@ -198,9 +214,10 @@ export default function EditSiniestro() {
           ApiService.get("/SiniestroSituacion"),
           ApiService.get("/SiniestroAlcoholemia"),
         ]);
+        debugger;
         const detalleData = extractData(detalleResponse);
         setDetalle(detalleData);
-        setForm(mapDetalleToForm(detalleData));
+        setForm(mapDetalleToWizardInitialData(detalleData));
         setEstadoOpciones(extractArray(estadosResponse));
         setCausalOpciones(extractArray(causalesResponse));
         setComisariaOpciones(extractArray(comisariasResponse));
@@ -225,6 +242,21 @@ export default function EditSiniestro() {
       mounted = false;
     };
   }, [id]);
+
+
+const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const estadoLabel = useMemo(() => {
+    const current = estadoOpciones.find(
+      (estado) =>
+        (estado.estadoSiniestroId ?? estado.id ?? estado.Id ?? estado.codigo ?? "")
+          .toString() === (form?.estadoSiniestroId ?? "").toString()
+    );
+    return current?.nombre || current?.descripcion || current?.label || "";
+  });
 
   const polizaFromDetalle = useMemo(() => {
     if (!detalle) return null;
