@@ -773,8 +773,8 @@ const handleChange = (event) => {
               >
                 <option value="">Seleccione</option>
                 {causalOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
+                  <option key={option.causalId} value={option.causalId}>
+                    {option.nombre}
                   </option>
                 ))}
               </select>
@@ -789,8 +789,8 @@ const handleChange = (event) => {
               >
                 <option value="">Seleccione</option>
                 {situacionOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
+                  <option key={option.situacionEventoId} value={option.situacionEventoId}>
+                    {option.nombre}
                   </option>
                 ))}
               </select>
@@ -805,8 +805,8 @@ const handleChange = (event) => {
               >
                 <option value="">Seleccione</option>
                 {comisariaOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
+                  <option key={option.comisariaId} value={option.comisariaId}>
+                    {option.nombre}
                   </option>
                 ))}
               </select>
@@ -851,8 +851,8 @@ const handleChange = (event) => {
               >
                 <option value="">Seleccione</option>
                 {alcoholemiaOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label}
+                  <option key={option.alcoholemiaId} value={option.alcoholemiaId}>
+                    {option.nombre}
                   </option>
                 ))}
               </select>
