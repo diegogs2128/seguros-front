@@ -823,13 +823,17 @@ const handleChange = (event) => {
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">Tipo denuncia</label>
-              <input
-                type="text"
+              <select
                 name="tipoDenuncia"
                 value={form?.tipoDenuncia || ""}
                 onChange={handleChange}
-                className="form-input mt-1 w-full"
-              />
+                className="form-select mt-1 w-full"
+              >
+                <option value="">Seleccione una opción</option>
+                <option value="corresponde">Corresponde</option>
+                <option value="exoneracion">Exoneración</option>
+                <option value="no_realizada">No se realizó</option>
+              </select>
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">F. denuncia</label>
@@ -975,13 +979,16 @@ const handleChange = (event) => {
             </div>
             <div>
               <label className="text-sm font-medium text-slate-600">Comentario denuncia</label>
-              <input
-                type="text"
+              <select
                 name="comentarioDenuncia"
                 value={form?.comentarioDenuncia || ""}
                 onChange={handleChange}
-                className="form-input mt-1 w-full"
-              />
+                className="form-select mt-1 w-full"
+              >
+                <option value="">Seleccione una opción</option>
+                <option value="dentro_4_horas">Dentro de las primeras 4 horas</option>
+                <option value="posterior_4_horas">Posterior a las 4 horas</option>
+              </select>
             </div>
           </div>
         </section>
