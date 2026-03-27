@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowLeftIcon, ArrowPathIcon } from "@heroicons/react/24/outline";
+import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import { useNavigate, useParams } from "react-router-dom";
 import ApiService from "../../services/api";
-import { toDateTimeValue, toDecimalOrNull, toNumberOrNull } from "./utils";
+import CreateSiniestroWizard from "./CreateWizard";
+import { toDateTimeValue } from "./utils";
 
 const toDateOnly = (value) => {
   const iso = toDateTimeValue(value);
@@ -11,13 +12,10 @@ const toDateOnly = (value) => {
 
 const toTimeValue = (value) => {
   if (!value) return "";
-  const trimmed = value.trim();
+  const trimmed = String(value).trim();
   if (!trimmed) return "";
   if (/^\d{2}:\d{2}:\d{2}$/.test(trimmed)) {
-    return trimmed.substring(0, 5);
-  }
-  if (/^\d{2}:\d{2}$/.test(trimmed)) {
-    return trimmed;
+    return trimmed.slice(0, 5);
   }
   return trimmed;
 };
@@ -44,32 +42,64 @@ const buildOptions = (items, idKeys = [], labelKeys = []) => {
           .map((key) => item?.[key])
           .find((val) => val !== undefined && val !== null) ?? id;
 
-      if (id === undefined || id === null) return null;
-      return { id: id.toString(), label: label?.toString() ?? "" };
-    })
-    .filter(Boolean);
+const mapPersonasForWizard = (personas) => {
+  const basePersona = {
+    nombreCompleto: "",
+    documentoIdentidad: "",
+    fechaNacimiento: "",
+    licenciaConducir: "",
+    categoria: "",
+    celular: "",
+    diagnostico: "",
+    centroMedico: "",
+    placa: "",
+  };
+
+  const normalizePersona = (persona) => ({
+    ...basePersona,
+    nombreCompleto: persona?.nombresCompletos ?? persona?.nombreCompleto ?? "",
+    documentoIdentidad: persona?.documentoIdentidad ?? "",
+    fechaNacimiento: toDateOnly(persona?.fechaNacimiento),
+    licenciaConducir: persona?.licenciaConducir ?? "",
+    categoria: persona?.categoriaLicencia ?? persona?.categoria ?? "",
+    celular: persona?.celular01 ?? persona?.celular1 ?? "",
+    diagnostico: persona?.diagnostico ?? "",
+    centroMedico: persona?.centroMedico ?? "",
+    placa: persona?.placa ?? "",
+  });
+
+  const list = Array.isArray(personas) ? personas : [];
+  const firstByRole = (rol) => list.find((item) => Number(item?.rolPersonaId) === rol);
+  const allByRole = (rol) =>
+    list
+      .filter((item) => Number(item?.rolPersonaId) === rol)
+      .map(normalizePersona);
+
+  return {
+    conductor: normalizePersona(firstByRole(1)),
+    copiloto: normalizePersona(firstByRole(2)),
+    lesionados: allByRole(3).length > 0 ? allByRole(3) : [basePersona],
+    terceros: allByRole(4).length > 0 ? allByRole(4) : [basePersona],
+  };
 };
 
-const mapDetalleToForm = (detalle = {}) => ({
-  polizaId: detalle.polizaId ?? "",
+const mapDetalleToWizardInitialData = (detalle = {}) => ({
+  siniestroId: detalle.siniestroId,
+  polizaId: detalle.polizaId ? String(detalle.polizaId) : "",
+  polizaNumero: detalle.numeroPoliza ?? "",
   nroSec: detalle.nroSec ?? "",
   emision: toDateOnly(detalle.emision),
-  ejecutivoId: detalle.ejecutivoId ?? "",
+  ejecutivoId: detalle.ejecutivoId ? String(detalle.ejecutivoId) : "",
   nroSiniestroCompania: detalle.nroSiniestroCompania ?? "",
   personaDeclarante: detalle.personaDeclarante ?? "",
   contratanteNombre: detalle.contratanteNombre ?? "",
+  contactoDeclarante: detalle.contactoDeclarante ?? "",
   declaraBrokerFecha: toDateOnly(detalle.declaraBrokerFecha),
   fechaAvisoCorredor: toDateOnly(detalle.fechaAvisoCorredor),
   fechaAvisoAseguradora: toDateOnly(detalle.fechaAvisoAseguradora),
-  fechaDocCompletaSinAjustador: toDateOnly(
-    detalle.fechaDocCompletaSinAjustador
-  ),
-  fechaDocCompletaConAjustador: toDateOnly(
-    detalle.fechaDocCompletaConAjustador
-  ),
-  fechaConsentimientoAseguradora: toDateOnly(
-    detalle.fechaConsentimientoAseguradora
-  ),
+  fechaDocCompletaSinAjustador: toDateOnly(detalle.fechaDocCompletaSinAjustador),
+  fechaDocCompletaConAjustador: toDateOnly(detalle.fechaDocCompletaConAjustador),
+  fechaConsentimientoAseguradora: toDateOnly(detalle.fechaConsentimientoAseguradora),
   fechaPagoSiniestro: toDateOnly(detalle.fechaPagoSiniestro),
   emailContacto: detalle.emailContacto ?? "",
   celular1: detalle.celular01 ?? detalle.celular1 ?? "",
@@ -79,12 +109,14 @@ const mapDetalleToForm = (detalle = {}) => ({
   horaReporte: toTimeValue(detalle.horaReporte),
   fechaSiniestro: toDateOnly(detalle.fechaSiniestro),
   horaSiniestro: toTimeValue(detalle.horaSiniestro),
+  vehiculoPlaca: detalle.vehiculoPlaca ?? detalle.placa ?? "",
   localidad: detalle.localidad ?? "",
   lugarSiniestro: detalle.lugarSiniestro ?? "",
   ramo: detalle.ramo ?? "",
   ejecutivoCia: detalle.ejecutivoCia ?? "",
-  causalId: detalle.causalId ?? "",
-  comisariaId: detalle.comisariaId ?? "",
+  causalId: detalle.causalId ? String(detalle.causalId) : "",
+  comisariaId: detalle.comisariaId ? String(detalle.comisariaId) : "",
+  tipoDenuncia: detalle.tipoDenuncia ?? "",
   nroDenuncia: detalle.nroDenuncia ?? "",
   tipoDenuncia: detalle.tipoDenuncia ?? "",
   alcoholemiaId: detalle.alcoholemiaId ?? "",
@@ -95,6 +127,9 @@ const mapDetalleToForm = (detalle = {}) => ({
   ajustadorNombre: detalle.ajustadorNombre ?? "",
   ajustadorEmail: detalle.ajustadorEmail ?? "",
   ajustadorTelefono: detalle.ajustadorTelefono ?? "",
+  alcoholemiaId: detalle.alcoholemiaId ? String(detalle.alcoholemiaId) : "",
+  cantidadAlcoholemia: detalle.cantidadAlcoholemia ?? detalle.cantidadAlcohol ?? "",
+  fechaDenuncia: toDateOnly(detalle.fechaDenuncia),
   importeSiniestro: detalle.importeSiniestro ?? "",
   deducibleMonto: detalle.deducibleMonto ?? "",
   deducibleDescripcion: detalle.deducibleDescripcion ?? "",
@@ -105,24 +140,48 @@ const mapDetalleToForm = (detalle = {}) => ({
   estadoSiniestroId: detalle.estadoSiniestroId ?? "",
   situacionEventoId: detalle.situacionEventoId ?? detalle.situacionId ?? "",
   observaciones: detalle.observaciones ?? "",
+  documentos: (Array.isArray(detalle.documentos) ? detalle.documentos : []).map((doc) => ({
+    id: `existing-${doc.siniestroDocumentoId ?? doc.nombreArchivo}`,
+    name: doc.nombreArchivo ?? "Documento",
+    size: doc.pesoBytes ?? 0,
+    type: doc.extension ?? "",
+    url: doc.rutaStorage ?? null,
+    siniestroDocumentoId: doc.siniestroDocumentoId,
+  })),
+  listaDocumentos: (Array.isArray(detalle.listaDocumentos) ? detalle.listaDocumentos : []).map(
+    (item) => ({
+      documento: item.documento ?? "",
+      fechaRecepcion: toDateOnly(item.fechaRecepcion),
+      fechaEnvio: toDateOnly(item.fechaEnvio),
+      siniestroListaDocumentoId: item.siniestroListaDocumentoId,
+    })
+  ),
+  seguimientos: (Array.isArray(detalle.seguimientos) ? detalle.seguimientos : []).map((item) => ({
+    id: item.siniestroSeguimientoId,
+    fecha: item.fecha,
+    timestamp: item.fecha,
+    gestion: item.gestion ?? "",
+    descripcion: item.acciones ?? item.descripcion ?? "",
+    responsable: item.responsable ?? "",
+    proximoPaso: toDateOnly(item.proximoPasoFecha),
+    proximoPasoFecha: item.proximoPasoFecha,
+  })),
+  personasInvolucradas: mapPersonasForWizard(detalle.personasInvolucradas),
 });
 
 export default function EditSiniestro() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [detalle, setDetalle] = useState(null);
-  const [form, setForm] = useState(null);
-  const [estadoOpciones, setEstadoOpciones] = useState([]);
-  const [causalOpciones, setCausalOpciones] = useState([]);
-  const [comisariaOpciones, setComisariaOpciones] = useState([]);
-  const [situacionOpciones, setSituacionOpciones] = useState([]);
-  const [alcoholemiaOpciones, setAlcoholemiaOpciones] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let mounted = true;
+
     const loadData = async () => {
+      setLoading(true);
+      setError("");
       try {
         const [
           detalleResponse,
@@ -148,98 +207,46 @@ export default function EditSiniestro() {
         setSituacionOpciones(extractArray(situacionesResponse));
         setAlcoholemiaOpciones(extractArray(alcoholemiasResponse));
       } catch (err) {
+        if (!mounted) return;
         console.error("Error cargando detalle de siniestro", err);
         setError(
           err?.response?.data?.message ||
             "No se pudo cargar la información del siniestro."
         );
       }
-      setLoading(false);
+      if (mounted) {
+        setLoading(false);
+      }
     };
 
     loadData();
+
+    return () => {
+      mounted = false;
+    };
   }, [id]);
 
-  const handleChange = (event) => {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+  const polizaFromDetalle = useMemo(() => {
+    if (!detalle) return null;
+    return {
+      polizaId: detalle.polizaId,
+      id: detalle.polizaId,
+      numeroPoliza: detalle.numeroPoliza,
+      numero: detalle.numeroPoliza,
+      contratante: detalle.contratanteNombre,
+      cliente: detalle.contratanteNombre,
+      ramo: detalle.ramo,
+      ramoNombre: detalle.ramo,
+      siguienteNroSec: detalle.nroSec,
+      emision: detalle.emision,
+      ejecutivoId: detalle.ejecutivoId,
+      trabajadorId: detalle.ejecutivoId,
+    };
+  }, [detalle]);
 
-  const estadoLabel = useMemo(() => {
-    const current = estadoOpciones.find(
-      (estado) =>
-        (estado.estadoSiniestroId ?? estado.id ?? estado.Id ?? estado.codigo ?? "")
-          .toString() === (form?.estadoSiniestroId ?? "").toString()
-    );
-    return current?.nombre || current?.descripcion || current?.label || "";
-  }, [estadoOpciones, form?.estadoSiniestroId]);
-
-  const causalOptions = useMemo(
-    () =>
-      buildOptions(
-        causalOpciones,
-        ["causalId", "id", "Id", "value", "codigo"],
-        [
-          "nombre",
-          "descripcion",
-          "detalle",
-          "Nombre",
-          "Descripcion",
-          "label",
-        ]
-      ),
-    [causalOpciones]
-  );
-
-  const comisariaOptions = useMemo(
-    () =>
-      buildOptions(
-        comisariaOpciones,
-        ["comisariaId", "id", "Id", "value", "codigo"],
-        [
-          "nombre",
-          "descripcion",
-          "direccion",
-          "Nombre",
-          "Descripcion",
-          "label",
-        ]
-      ),
-    [comisariaOpciones]
-  );
-
-  const situacionOptions = useMemo(
-    () =>
-      buildOptions(
-        situacionOpciones,
-        ["situacionEventoId", "situacionId", "id", "Id", "codigo"],
-        [
-          "nombre",
-          "descripcion",
-          "detalle",
-          "Nombre",
-          "Descripcion",
-          "label",
-        ]
-      ),
-    [situacionOpciones]
-  );
-
-  const alcoholemiaOptions = useMemo(
-    () =>
-      buildOptions(
-        alcoholemiaOpciones,
-        ["alcoholemiaId", "id", "Id", "value", "codigo"],
-        [
-          "nombre",
-          "descripcion",
-          "detalle",
-          "Nombre",
-          "Descripcion",
-          "label",
-        ]
-      ),
-    [alcoholemiaOpciones]
+  const initialData = useMemo(
+    () => mapDetalleToWizardInitialData(detalle || {}),
+    [detalle]
   );
 
 
@@ -361,14 +368,14 @@ export default function EditSiniestro() {
     );
   }
 
-  if (error && !form) {
+  if (error || !detalle) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-4 rounded-2xl bg-white p-6 text-center shadow-lg dark:bg-gray-900">
-        <p className="text-sm text-rose-600">{error}</p>
+        <p className="text-sm text-rose-600">{error || "No se encontró el siniestro."}</p>
         <button
           type="button"
           className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
-          onClick={handleCancel}
+          onClick={() => navigate(-1)}
         >
           <ArrowLeftIcon className="h-5 w-5" /> Volver
         </button>
