@@ -30,7 +30,7 @@ export default function Avisos() {
           search,
         }
       );
-      debugger;
+      
       setAvisos(data || []);
       setTotal(totalItems || 0);
     } catch {

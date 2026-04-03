@@ -38,7 +38,7 @@ export default function Cupones() {
           search,
         }
       );
-      debugger;
+      
       setCupones(data ?? []);
       setTotal(total ?? 0);
     } catch {

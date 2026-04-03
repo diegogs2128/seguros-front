@@ -120,7 +120,7 @@ export default function DetalleAvisos() {
         headers: { "Content-Type": "multipart/form-data" },
       }
     );
-    debugger;
+    
      const api = resp.data; 
     await loadDetalles();
     const payload = api;

@@ -30,7 +30,7 @@ export default function SoatMasivo() {
         pageSize,
         search,
       });
-      debugger;
+      
       setSoats(data);
       setTotal(totalItems);
     } catch {
@@ -80,7 +80,7 @@ export default function SoatMasivo() {
       const result = await ApiService.post("/Soat/Importar", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      debugger;
+      
       if(result.status ==200){
         Swal.fire("Importado", result.data, "success");
       }else{

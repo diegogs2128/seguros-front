@@ -214,7 +214,7 @@ export default function EditSiniestro() {
           ApiService.get("/SiniestroSituacion"),
           ApiService.get("/SiniestroAlcoholemia"),
         ]);
-        debugger;
+        
         const detalleData = extractData(detalleResponse);
         setDetalle(detalleData);
         setForm(mapDetalleToWizardInitialData(detalleData));
