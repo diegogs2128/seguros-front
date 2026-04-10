@@ -738,6 +738,9 @@ export default function CreateSiniestroWizard({
   const [comercialesSiniestros, setComercialesSiniestros] = useState([]);
   const [comercialesSiniestrosLoading, setComercialesSiniestrosLoading] =
     useState(false);
+  const [ejecutivosComerciales, setEjecutivosComerciales] = useState([]);
+  const [ejecutivosComercialesLoading, setEjecutivosComercialesLoading] =
+    useState(false);
 
   const polizaRamo = useMemo(() => {
     if (!poliza) return "";
@@ -844,6 +847,38 @@ export default function CreateSiniestroWizard({
     };
 
     loadComercialesSiniestros();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadEjecutivosComerciales = async () => {
+      setEjecutivosComercialesLoading(true);
+      try {
+        const response = await ApiService.get("/Trabajador/ObtenerComerciales");
+        if (!isMounted) return;
+        const comercialesResponse =
+          response?.data && Array.isArray(response.data?.data)
+            ? response.data.data
+            : Array.isArray(response?.data)
+            ? response.data
+            : [];
+        setEjecutivosComerciales(comercialesResponse);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando ejecutivos comerciales", err);
+        setEjecutivosComerciales([]);
+      }
+      if (isMounted) {
+        setEjecutivosComercialesLoading(false);
+      }
+    };
+
+    loadEjecutivosComerciales();
 
     return () => {
       isMounted = false;
@@ -1061,6 +1096,43 @@ export default function CreateSiniestroWizard({
       .filter(Boolean)
       .sort((a, b) => a.nombre.localeCompare(b.nombre));
   }, [comercialesSiniestros]);
+
+  const ejecutivosComercialesOptions = useMemo(() => {
+    const normalized = (Array.isArray(ejecutivosComerciales)
+      ? ejecutivosComerciales
+      : []
+    )
+      .map((item) => {
+        const id =
+          item?.id ??
+          item?.trabajadorId ??
+          item?.idTrabajador ??
+          item?.Id ??
+          item?.value ??
+          item?.codigo;
+        if (id == null || id === "") return null;
+        const nombre =
+          item?.nombre ??
+          item?.nombreCompleto ??
+          item?.descripcion ??
+          item?.ejecutivo ??
+          item?.label ??
+          item?.razonSocial ??
+          item?.fullName ??
+          item?.nombreTrabajador ??
+          item?.Nombre ??
+          item?.NombreCompleto ??
+          item?.texto;
+        return { id: String(id), nombre: nombre || String(id) };
+      })
+      .filter(Boolean);
+
+    const deduped = Array.from(
+      new Map(normalized.map((option) => [option.id, option])).values()
+    );
+
+    return deduped.sort((a, b) => a.nombre.localeCompare(b.nombre));
+  }, [ejecutivosComerciales]);
 
   const alcoholemiaOptions = useMemo(() => {
     const normalized = (Array.isArray(alcoholemias) ? alcoholemias : [])
@@ -1756,46 +1828,6 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Persona declarante
-                  </label>
-                  <input
-                    type="text"
-                    name="personaDeclarante"
-                    value={form.personaDeclarante}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese el nombre de la persona declarante"
-                  />
-                </div>                
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Contacto declarante
-                  </label>
-                  <input
-                    type="text"
-                    name="contactoDeclarante"
-                    value={form.contactoDeclarante}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Teléfono o contacto de referencia"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Correo
-                  </label>
-                  <input
-                    type="email"
-                    name="emailContacto"
-                    value={form.emailContacto}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="correo@dominio.com"
-                  />
-                </div>
-                <input type="hidden" name="ejecutivoId" value={form.ejecutivoId} />
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
                     Fecha aviso al corredor de seguros
                   </label>
                   <input
@@ -1899,6 +1931,71 @@ export default function CreateSiniestroWizard({
                 Responsables y contacto
               </h3>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Asegurado
+                  </label>
+                  <input
+                    type="text"
+                    name="personaDeclarante"
+                    value={form.personaDeclarante}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el nombre del asegurado"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Contacto asegurado
+                  </label>
+                  <input
+                    type="text"
+                    name="contactoDeclarante"
+                    value={form.contactoDeclarante}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el número de contacto del asegurado"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    name="emailContacto"
+                    value={form.emailContacto}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="correo@dominio.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Ejecutivo comercial
+                  </label>
+                  <select
+                    name="ejecutivoId"
+                    value={form.ejecutivoId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={
+                      ejecutivosComercialesLoading &&
+                      !ejecutivosComercialesOptions.length
+                    }
+                  >
+                    <option value="">
+                      {ejecutivosComercialesLoading
+                        ? "Cargando ejecutivos..."
+                        : "Seleccione un ejecutivo comercial"}
+                    </option>
+                    {ejecutivosComercialesOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Celular 1
