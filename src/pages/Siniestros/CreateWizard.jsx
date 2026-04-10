@@ -1660,6 +1660,7 @@ export default function CreateSiniestroWizard({
         HoraSiniestro: toTimeValue(form.horaSiniestro),
         Localidad: form.localidad || null,
         LugarSiniestro: form.lugarSiniestro || null,
+        Gravedad: form.gravedad || null,
         VehiculoPlaca: form.vehiculoPlaca || null,
         Ramo: form.ramo || null,
         EjecutivoCia: form.ejecutivoCia || null,
@@ -2069,6 +2070,29 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Causal
+                  </label>
+                  <select
+                    name="causalId"
+                    value={form.causalId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={causalesLoading && !causalOptions.length}
+                  >
+                    <option value="">
+                      {causalesLoading
+                        ? "Cargando causales..."
+                        : "Seleccione una causal"}
+                    </option>
+                    {causalOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Placa del vehículo
                   </label>
                   <input
@@ -2106,6 +2130,23 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Gravedad
+                  </label>
+                  <select
+                    name="gravedad"
+                    value={form.gravedad}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                  >
+                    <option value="">Seleccione una gravedad</option>
+                    <option value="leve">Leve</option>
+                    <option value="moderado">Moderado</option>
+                    <option value="grave">Grave</option>
+                    <option value="con subsecuente muerte">Con subsecuente muerte</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Ejecutivo compañía
                   </label>
                   <input
@@ -2115,29 +2156,6 @@ export default function CreateSiniestroWizard({
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Causal
-                  </label>
-                  <select
-                    name="causalId"
-                    value={form.causalId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={causalesLoading && !causalOptions.length}
-                  >
-                    <option value="">
-                      {causalesLoading
-                        ? "Cargando causales..."
-                        : "Seleccione una causal"}
-                    </option>
-                    {causalOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.nombre}
-                      </option>
-                    ))}
-                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
