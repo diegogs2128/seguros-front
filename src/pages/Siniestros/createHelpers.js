@@ -35,6 +35,7 @@ export const buildInitialForm = () => ({
   vehiculoPlaca: "",
   localidad: "",
   lugarSiniestro: "",
+  gravedad: "",
   ejecutivoCia: "",
   causalId: "",
   comisariaId: "",
