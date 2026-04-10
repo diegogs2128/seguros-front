@@ -2241,22 +2241,20 @@ export default function CreateSiniestroWizard({
                     ))}
                   </select>
                 </div>
-                {requiresAlcoholQuantity && (
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">
-                      Cantidad de alcohol
-                    </label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      name="cantidadAlcoholemia"
-                      value={form.cantidadAlcoholemia}
-                      onChange={handleChange}
-                      className="form-input mt-1 w-full"
-                      placeholder="Ingrese la cantidad"
-                    />
-                  </div>
-                )}
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Cantidad de alcohol
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    name="cantidadAlcoholemia"
+                    value={form.cantidadAlcoholemia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese la cantidad"
+                  />
+                </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Comentario
