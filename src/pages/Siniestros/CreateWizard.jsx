@@ -1912,19 +1912,7 @@ export default function CreateSiniestroWizard({
                     className="form-input mt-1 w-full"
                     placeholder="Ingrese el número de contacto del asegurado"
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha aviso a la empresa de seguros
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaAvisoAseguradora"
-                    value={form.fechaAvisoAseguradora}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
+                </div>                
                 {mode === "edit" && (
                   <div>
                     <label className="block text-sm font-medium text-slate-600">
