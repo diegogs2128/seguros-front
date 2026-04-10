@@ -1828,26 +1828,15 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha aviso al corredor de seguros
+                    Ejecutivo asignado
                   </label>
                   <input
-                    type="date"
-                    name="fechaAvisoCorredor"
-                    value={form.fechaAvisoCorredor}
+                    type="text"
+                    name="ejecutivoCia"
+                    value={form.ejecutivoCia}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha aviso a la empresa de seguros
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaAvisoAseguradora"
-                    value={form.fechaAvisoAseguradora}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el ejecutivo asignado"
                   />
                 </div>
                 <div>
@@ -1898,6 +1887,44 @@ export default function CreateSiniestroWizard({
                     className="form-input mt-1 w-full"
                   />
                 </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Correo
+                  </label>
+                  <input
+                    type="email"
+                    name="emailContacto"
+                    value={form.emailContacto}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="correo@dominio.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Contacto declarante
+                  </label>
+                  <input
+                    type="text"
+                    name="contactoDeclarante"
+                    value={form.contactoDeclarante}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese el número de contacto del asegurado"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha aviso a la empresa de seguros
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaAvisoAseguradora"
+                    value={form.fechaAvisoAseguradora}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
                 {mode === "edit" && (
                   <div>
                     <label className="block text-sm font-medium text-slate-600">
@@ -1942,32 +1969,6 @@ export default function CreateSiniestroWizard({
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                     placeholder="Ingrese el nombre del asegurado"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Contacto asegurado
-                  </label>
-                  <input
-                    type="text"
-                    name="contactoDeclarante"
-                    value={form.contactoDeclarante}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese el número de contacto del asegurado"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    name="emailContacto"
-                    value={form.emailContacto}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="correo@dominio.com"
                   />
                 </div>
                 <div>
