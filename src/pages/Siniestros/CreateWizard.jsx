@@ -2135,15 +2135,19 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Ejecutivo compañía
+                    Denuncia
                   </label>
-                  <input
-                    type="text"
-                    name="ejecutivoCia"
-                    value={form.ejecutivoCia}
+                  <select
+                    name="tipoDenuncia"
+                    value={form.tipoDenuncia}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                  >
+                    <option value="">Seleccione una opción</option>
+                    <option value="corresponde">Corresponde</option>
+                    <option value="exoneracion">Exoneración</option>
+                    <option value="no_realizada">No se realizó</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
@@ -2174,6 +2178,45 @@ export default function CreateSiniestroWizard({
                       </option>
                     ))}
                   </datalist>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Número de denuncia
+                  </label>
+                  <input
+                    type="text"
+                    name="nroDenuncia"
+                    value={form.nroDenuncia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha de denuncia
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaDenuncia"
+                    value={form.fechaDenuncia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Comentario
+                  </label>
+                  <select
+                    name="comentarioDenuncia"
+                    value={form.comentarioDenuncia}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                  >
+                    <option value="">Seleccione una opción</option>
+                    <option value="dentro_4_horas">Dentro de las primeras 4 horas</option>
+                    <option value="posterior_4_horas">Posterior a las 4 horas</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
@@ -2216,58 +2259,28 @@ export default function CreateSiniestroWizard({
                 )}
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Denuncia
-                  </label>
-                  <select
-                    name="tipoDenuncia"
-                    value={form.tipoDenuncia}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                  >
-                    <option value="">Seleccione una opción</option>
-                    <option value="corresponde">Corresponde</option>
-                    <option value="exoneracion">Exoneración</option>
-                    <option value="no_realizada">No se realizó</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Número de denuncia
+                    Comentario
                   </label>
                   <input
                     type="text"
-                    name="nroDenuncia"
-                    value={form.nroDenuncia}
+                    name="comentarioAviso"
+                    value={form.comentarioAviso}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
+                    placeholder="Ingrese un comentario"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha de denuncia
+                    Ejecutivo compañía
                   </label>
                   <input
-                    type="date"
-                    name="fechaDenuncia"
-                    value={form.fechaDenuncia}
+                    type="text"
+                    name="ejecutivoCia"
+                    value={form.ejecutivoCia}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Comentario
-                  </label>
-                  <select
-                    name="comentarioDenuncia"
-                    value={form.comentarioDenuncia}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                  >
-                    <option value="">Seleccione una opción</option>
-                    <option value="dentro_4_horas">Dentro de las primeras 4 horas</option>
-                    <option value="posterior_4_horas">Posterior a las 4 horas</option>
-                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
