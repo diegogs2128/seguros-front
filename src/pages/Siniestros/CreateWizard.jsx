@@ -1660,6 +1660,7 @@ export default function CreateSiniestroWizard({
         HoraSiniestro: toTimeValue(form.horaSiniestro),
         Localidad: form.localidad || null,
         LugarSiniestro: form.lugarSiniestro || null,
+        Gravedad: form.gravedad || null,
         VehiculoPlaca: form.vehiculoPlaca || null,
         Ramo: form.ramo || null,
         EjecutivoCia: form.ejecutivoCia || null,
@@ -2069,6 +2070,29 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Causal
+                  </label>
+                  <select
+                    name="causalId"
+                    value={form.causalId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={causalesLoading && !causalOptions.length}
+                  >
+                    <option value="">
+                      {causalesLoading
+                        ? "Cargando causales..."
+                        : "Seleccione una causal"}
+                    </option>
+                    {causalOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Placa del vehículo
                   </label>
                   <input
@@ -2106,37 +2130,35 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Ejecutivo compañía
+                    Gravedad
                   </label>
-                  <input
-                    type="text"
-                    name="ejecutivoCia"
-                    value={form.ejecutivoCia}
+                  <select
+                    name="gravedad"
+                    value={form.gravedad}
                     onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
+                    className="form-select mt-1 w-full"
+                  >
+                    <option value="">Seleccione una gravedad</option>
+                    <option value="leve">Leve</option>
+                    <option value="moderado">Moderado</option>
+                    <option value="grave">Grave</option>
+                    <option value="con subsecuente muerte">Con subsecuente muerte</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Causal
+                    Denuncia
                   </label>
                   <select
-                    name="causalId"
-                    value={form.causalId}
+                    name="tipoDenuncia"
+                    value={form.tipoDenuncia}
                     onChange={handleChange}
                     className="form-select mt-1 w-full"
-                    disabled={causalesLoading && !causalOptions.length}
                   >
-                    <option value="">
-                      {causalesLoading
-                        ? "Cargando causales..."
-                        : "Seleccione una causal"}
-                    </option>
-                    {causalOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.nombre}
-                      </option>
-                    ))}
+                    <option value="">Seleccione una opción</option>
+                    <option value="corresponde">Corresponde</option>
+                    <option value="exoneracion">Exoneración</option>
+                    <option value="no_realizada">No se realizó</option>
                   </select>
                 </div>
                 <div>
@@ -2168,6 +2190,45 @@ export default function CreateSiniestroWizard({
                       </option>
                     ))}
                   </datalist>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Número de denuncia
+                  </label>
+                  <input
+                    type="text"
+                    name="nroDenuncia"
+                    value={form.nroDenuncia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Fecha de denuncia
+                  </label>
+                  <input
+                    type="date"
+                    name="fechaDenuncia"
+                    value={form.fechaDenuncia}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Comentario
+                  </label>
+                  <select
+                    name="comentarioDenuncia"
+                    value={form.comentarioDenuncia}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                  >
+                    <option value="">Seleccione una opción</option>
+                    <option value="dentro_4_horas">Dentro de las primeras 4 horas</option>
+                    <option value="posterior_4_horas">Posterior a las 4 horas</option>
+                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
@@ -2210,58 +2271,28 @@ export default function CreateSiniestroWizard({
                 )}
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Denuncia
-                  </label>
-                  <select
-                    name="tipoDenuncia"
-                    value={form.tipoDenuncia}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                  >
-                    <option value="">Seleccione una opción</option>
-                    <option value="corresponde">Corresponde</option>
-                    <option value="exoneracion">Exoneración</option>
-                    <option value="no_realizada">No se realizó</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Número de denuncia
+                    Comentario
                   </label>
                   <input
                     type="text"
-                    name="nroDenuncia"
-                    value={form.nroDenuncia}
+                    name="comentarioAviso"
+                    value={form.comentarioAviso}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
+                    placeholder="Ingrese un comentario"
                   />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Fecha de denuncia
+                    Ejecutivo compañía
                   </label>
                   <input
-                    type="date"
-                    name="fechaDenuncia"
-                    value={form.fechaDenuncia}
+                    type="text"
+                    name="ejecutivoCia"
+                    value={form.ejecutivoCia}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Comentario
-                  </label>
-                  <select
-                    name="comentarioDenuncia"
-                    value={form.comentarioDenuncia}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                  >
-                    <option value="">Seleccione una opción</option>
-                    <option value="dentro_4_horas">Dentro de las primeras 4 horas</option>
-                    <option value="posterior_4_horas">Posterior a las 4 horas</option>
-                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">

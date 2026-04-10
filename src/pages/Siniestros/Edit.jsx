@@ -118,6 +118,7 @@ const mapDetalleToWizardInitialData = (detalle) => ({
   vehiculoPlaca: detalle.vehiculoPlaca ?? detalle.placa ?? "",
   localidad: detalle.localidad ?? "",
   lugarSiniestro: detalle.lugarSiniestro ?? "",
+  gravedad: detalle.gravedad ?? detalle.Gravedad ?? "",
   ramo: detalle.ramo ?? "",
   ejecutivoCia: detalle.ejecutivoCia ?? "",
   causalId: detalle.causalId ? String(detalle.causalId) : "",
