@@ -1828,6 +1828,58 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
+                    Ejecutivo asignado
+                  </label>
+                  <select
+                    name="ejecutivoId"
+                    value={form.ejecutivoId}
+                    onChange={handleChange}
+                    className="form-select mt-1 w-full"
+                    disabled={
+                      ejecutivosComercialesLoading &&
+                      !ejecutivosComercialesOptions.length
+                    }
+                  >
+                    <option value="">
+                      {ejecutivosComercialesLoading
+                        ? "Cargando ejecutivos..."
+                        : "Seleccione un ejecutivo asignado"}
+                    </option>
+                    {ejecutivosComercialesOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Contacto declarante
+                  </label>
+                  <input
+                    type="text"
+                    name="contactoDeclarante"
+                    value={form.contactoDeclarante}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Teléfono o contacto de referencia"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Correo
+                  </label>
+                  <input
+                    type="email"
+                    name="emailContacto"
+                    value={form.emailContacto}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="correo@dominio.com"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
                     Fecha aviso al corredor de seguros
                   </label>
                   <input
@@ -1943,58 +1995,6 @@ export default function CreateSiniestroWizard({
                     className="form-input mt-1 w-full"
                     placeholder="Ingrese el nombre del asegurado"
                   />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Contacto asegurado
-                  </label>
-                  <input
-                    type="text"
-                    name="contactoDeclarante"
-                    value={form.contactoDeclarante}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese el número de contacto del asegurado"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    name="emailContacto"
-                    value={form.emailContacto}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="correo@dominio.com"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Ejecutivo comercial
-                  </label>
-                  <select
-                    name="ejecutivoId"
-                    value={form.ejecutivoId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={
-                      ejecutivosComercialesLoading &&
-                      !ejecutivosComercialesOptions.length
-                    }
-                  >
-                    <option value="">
-                      {ejecutivosComercialesLoading
-                        ? "Cargando ejecutivos..."
-                        : "Seleccione un ejecutivo comercial"}
-                    </option>
-                    {ejecutivosComercialesOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.nombre}
-                      </option>
-                    ))}
-                  </select>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
