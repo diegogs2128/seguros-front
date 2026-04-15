@@ -232,7 +232,8 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="block text-sm font-medium text-slate-600">
-            Nombres completos <span className="text-red-500">*</span>
+             Nombres completos 
+             {/* <span className="text-red-500">*</span> */}
           </label>
           <input
             type="text"
@@ -245,9 +246,9 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
         <div>
           <label className="block text-sm font-medium text-slate-600">
             Doc. identidad
-            {activeTab !== "lesionados" && activeTab !== "terceros" && (
+            {/* {activeTab !== "lesionados" && activeTab !== "terceros" && (
               <span className="text-red-500"> *</span>
-            )}
+            )} */}
           </label>
           <input
             type="text"
@@ -262,9 +263,9 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
         <div>
           <label className="block text-sm font-medium text-slate-600">
             F. nacimiento
-            {activeTab !== "lesionados" && activeTab !== "terceros" && (
+            {/* {activeTab !== "lesionados" && activeTab !== "terceros" && (
               <span className="text-red-500"> *</span>
-            )}
+            )} */}
           </label>
           <input
             type="date"
@@ -278,9 +279,9 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
         <div>
           <label className="block text-sm font-medium text-slate-600">
             Lic. de conducir
-            {activeTab === "conductor" && (
+            {/* {activeTab === "conductor" && (
               <span className="text-red-500"> *</span>
-            )}
+            )} */}
           </label>
           <input
             type="text"
@@ -1651,6 +1652,8 @@ export default function CreateSiniestroWizard({
         FechaPagoSiniestro: toDateOnly(form.fechaPagoSiniestro),
         EmailContacto: form.emailContacto || null,
         Celular1: form.celular1 || null,
+        emailRyC: form.emailRyC || null,
+        ContactoAseguradoRyC: form.ContactoAseguradoRyC || null,
         Celular2: null,
         Telefono: null,
         PersonaDeclarante: form.personaDeclarante ||null,
@@ -1988,15 +1991,28 @@ export default function CreateSiniestroWizard({
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-slate-600">
-                    Celular 1
+                    Contacto Asegurado
                   </label>
                   <input
                     type="text"
                     name="celular1"
-                    value={form.celular1}
+                    value={form.ContactoAseguradoRyC}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"
                     placeholder="Ingrese el número de contacto"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-600">
+                    Email
+                  </label>
+                  <input
+                    type="text"
+                    name="emailRyC"
+                    value={form.emailRyC}
+                    onChange={handleChange}
+                    className="form-input mt-1 w-full"
+                    placeholder="Ingrese email"
                   />
                 </div>
               </div>
@@ -2280,7 +2296,7 @@ export default function CreateSiniestroWizard({
                     className="form-input mt-1 w-full"
                   />
                 </div>
-                <div>
+                {/* <div>
                   <label className="block text-sm font-medium text-slate-600">
                     Taller
                   </label>
@@ -2387,7 +2403,7 @@ export default function CreateSiniestroWizard({
                       </option>
                     ))}
                   </select>
-                </div>
+                </div> */}
               </div>
             </section>}
 
@@ -2433,8 +2449,47 @@ export default function CreateSiniestroWizard({
                   </div>
                   <div><label className="block text-sm font-medium text-slate-600">Asesor</label><input type="text" name="asesorReparacion" value={form.asesorReparacion || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
                   <div><label className="block text-sm font-medium text-slate-600">Contacto</label><input type="text" name="contactoReparacion" value={form.contactoReparacion || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
-                  <div><label className="block text-sm font-medium text-slate-600">Monto aprobado</label><input type="number" step="0.01" name="montoAprobado" value={form.montoAprobado || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
-                  <div><label className="block text-sm font-medium text-slate-600">Deducible aplicado</label><input type="text" name="deducibleDescripcion" value={form.deducibleDescripcion} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  <div><label className="block text-sm font-medium text-slate-600">Email Asesor</label><input type="text" name="emailAsesorReparacion" value={form.emailAsesorReparacion || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
+                  {/* <div>
+                    <label className="block text-sm font-medium text-slate-600">Monto aprobado</label>
+                    <input type="number" step="0.01" name="montoAprobado" value={form.montoAprobado || ""} onChange={handleChange} className="form-input mt-1 w-full" />
+                  </div> */}
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600">Monto aprobado</label>
+                    <div className="mt-1 flex rounded-md shadow-sm">
+                      {/* Selector de Moneda */}
+                      <select name="monedaMontoAprobado" value={form.monedaMontoAprobado || "S/."} onChange={handleChange}
+                        className="rounded-l-md border-none bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-600 focus:ring-0 focus:outline-none cursor-pointer font-medium appearance-none">
+                        <option value="S/.">S/.</option>
+                        <option value="$">$</option>
+                      </select>
+
+                      {/* Input de Monto */}
+                      <input type="number" step="0.01" name="montoAprobado" value={form.montoAprobado || ""} onChange={handleChange} 
+                        className="block w-full min-w-0 flex-1 rounded-none rounded-r-md border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                        placeholder="0.00"/>
+                    </div>
+                  </div>
+                  {/* <div>
+                    <label className="block text-sm font-medium text-slate-600">Deducible aplicado</label>
+                    <input type="text" name="deducibleDescripcion" value={form.deducibleDescripcion} onChange={handleChange} className="form-input mt-1 w-full" />
+                  </div> */}
+                  <div>
+                    <label className="block text-sm font-medium text-slate-600 mb-1">Deducible aplicado</label>
+                    <div className="flex rounded-md border border-slate-300 shadow-sm transition-all focus-within:ring-1 focus-within:ring-indigo-500 focus-within:border-indigo-500">
+                      {/* Selector de Moneda */}
+                      <select name="monedaDeducibleAplicado" value={form.monedaDeducibleAplicado || "S/."} onChange={handleChange}
+                        className="rounded-l-md border-none bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-600 focus:ring-0 focus:outline-none cursor-pointer font-medium appearance-none">
+                        <option value="S/.">S/.</option>
+                        <option value="$">$</option>
+                      </select>
+
+                      {/* Input de Descripción / Monto */}
+                      <input type="text" name="deducibleDescripcion" value={form.deducibleDescripcion || ""} onChange={handleChange}
+                        className="block w-full border-none rounded-r-md py-2 px-3 text-sm text-slate-700 placeholder:text-slate-400 focus:ring-0 focus:outline-none"
+                        placeholder="0.00 o descripción"/>
+                    </div>
+                  </div>
                   <div><label className="block text-sm font-medium text-slate-600">Monto de deducible</label><input type="number" step="0.01" name="deducibleMonto" value={form.deducibleMonto} onChange={handleChange} className="form-input mt-1 w-full" /></div>
                   <div><label className="block text-sm font-medium text-slate-600">Fecha de salida de la unidad</label><input type="date" name="fechaSalidaUnidad" value={form.fechaSalidaUnidad || ""} onChange={handleChange} className="form-input mt-1 w-full" /></div>
                   <div className="md:col-span-2"><label className="block text-sm font-medium text-slate-600">Observaciones</label><textarea rows={3} name="observacionesReparacion" value={form.observacionesReparacion || ""} onChange={handleChange} className="form-textarea mt-1 w-full" /></div>
@@ -2449,7 +2504,7 @@ export default function CreateSiniestroWizard({
                 </h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-medium text-slate-600">Estado</label>
+                    <label className="block text-sm font-medium text-slate-600">Estado del Siniestro</label>
                     <select
                       name="estadoSiniestroId"
                       value={form.estadoSiniestroId}
@@ -2468,6 +2523,16 @@ export default function CreateSiniestroWizard({
                     </select>
                   </div>
                   <div>
+                    <label className="block text-sm font-medium text-slate-600">Fecha</label>
+                    <input
+                      type="date"
+                      name="fechaDatosTramite"
+                      value={form.fechaDatosTramite || ""}
+                      onChange={handleChange}
+                      className="form-input mt-1 w-full"
+                    />
+                  </div>
+                  {/* <div>
                     <label className="block text-sm font-medium text-slate-600">Situación</label>
                     <select
                       name="situacionEventoId"
@@ -2485,7 +2550,7 @@ export default function CreateSiniestroWizard({
                         </option>
                       ))}
                     </select>
-                  </div>
+                  </div> */}
                   <div>
                     <label className="block text-sm font-medium text-slate-600">Importe del siniestro</label>
                     <input

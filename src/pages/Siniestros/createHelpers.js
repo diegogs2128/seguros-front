@@ -58,6 +58,8 @@ export const buildInitialForm = () => ({
   comentarioAviso: "",
   comentarioDenuncia: "",
   observaciones: "",
+  emailRyC: "",
+  ContactoAseguradoRyC: "",
 });
 
 export const getPolizaDisplayValue = (poliza, keyCandidates) => {
