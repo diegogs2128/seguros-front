@@ -91,6 +91,7 @@ const buildEmptyPersona = () => ({
   licenciaConducir: "",
   categoria: "",
   celular: "",
+  companiaId: "",
   diagnostico: "",
   centroMedico: "",
   placa: "",
@@ -137,7 +138,14 @@ const formatFileSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
-const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove }) => {
+const PersonaTabs = ({
+  personas,
+  onPersonaChange,
+  onPersonaAdd,
+  onPersonaRemove,
+  companiasOptions = [],
+  companiasLoading = false,
+}) => {
   const [activeTab, setActiveTab] = useState(personaTabs[0].key);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -319,6 +327,28 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
             className="form-input mt-1 w-full"
             placeholder="Número de contacto"
           />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Compañía
+          </label>
+          <select
+            value={current.companiaId || ""}
+            onChange={(e) => handleFieldChange("companiaId", e.target.value)}
+            className="form-select mt-1 w-full"
+            disabled={companiasLoading}
+          >
+            <option value="">
+              {companiasLoading
+                ? "Cargando compañías..."
+                : "Seleccione una compañía"}
+            </option>
+            {companiasOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.razonSocial}
+              </option>
+            ))}
+          </select>
         </div>
         {activeTab === "lesionados" && (
           <>
@@ -746,6 +776,8 @@ export default function CreateSiniestroWizard({
   const [comercialesSiniestros, setComercialesSiniestros] = useState([]);
   const [comercialesSiniestrosLoading, setComercialesSiniestrosLoading] =
     useState(false);
+  const [companias, setCompanias] = useState([]);
+  const [companiasLoading, setCompaniasLoading] = useState(false);
   const [ejecutivosComerciales, setEjecutivosComerciales] = useState([]);
   const [ejecutivosComercialesLoading, setEjecutivosComercialesLoading] =
     useState(false);
@@ -919,6 +951,38 @@ export default function CreateSiniestroWizard({
     };
 
     loadComercialesSiniestros();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadCompanias = async () => {
+      setCompaniasLoading(true);
+      try {
+        const response = await ApiService.get("/Compania/Obtener");
+        if (!isMounted) return;
+        const companiasResponse =
+          response?.data && Array.isArray(response.data?.data)
+            ? response.data.data
+            : Array.isArray(response?.data)
+            ? response.data
+            : [];
+        setCompanias(companiasResponse);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando compañías", err);
+        setCompanias([]);
+      }
+      if (isMounted) {
+        setCompaniasLoading(false);
+      }
+    };
+
+    loadCompanias();
 
     return () => {
       isMounted = false;
@@ -1672,6 +1736,7 @@ export default function CreateSiniestroWizard({
               LicenciaConducir: persona.licenciaConducir || null,
               Categoria: persona.categoria || null,
               Celular1: persona.celular || null,
+              CompaniaId: toNumberOrNull(persona.companiaId),
               Celular2: null,
               Diagnostico: persona.diagnostico || null,
               CentroMedico: persona.centroMedico || null,
@@ -2517,6 +2582,8 @@ export default function CreateSiniestroWizard({
                 onPersonaChange={handlePersonaChange}
                 onPersonaAdd={handlePersonaAdd}
                 onPersonaRemove={handlePersonaRemove}
+                companiasOptions={companias}
+                companiasLoading={companiasLoading}
               />
             </section>
 
