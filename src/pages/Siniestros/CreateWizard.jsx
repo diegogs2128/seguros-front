@@ -2599,7 +2599,7 @@ export default function CreateSiniestroWizard({
                       <button
                         type="button"
                         onClick={() => setCreateTallerModalOpen(true)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#1e8b9c] px-2 py-1 text-xs font-semibold text-[#1e8b9c] transition hover:bg-[#1e8b9c] hover:text-white"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e8b9c] transition hover:text-[#176d7a]"
                       >
                         <PlusIcon className="h-4 w-4" />
                         Nuevo taller
