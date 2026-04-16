@@ -18,6 +18,7 @@ import {
 import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
 import TransportesDetailsSection from "./TransportesDetailsSection";
 import { VehicularUnidadCreateModal } from "../Polizas/Extractos/VehicularUnidades";
+import CreateCausalModal from "./Causales/Create";
 
 const StepIndicator = ({ currentStep }) => {
   const steps = [
@@ -725,6 +726,7 @@ export default function CreateSiniestroWizard({
   const [placaQuery, setPlacaQuery] = useState("");
   const [placaLoading, setPlacaLoading] = useState(false);
   const [vehicularUnidadesModalOpen, setVehicularUnidadesModalOpen] = useState(false);
+  const [createCausalModalOpen, setCreateCausalModalOpen] = useState(false);
   const [causales, setCausales] = useState([]);
   const [causalesLoading, setCausalesLoading] = useState(false);
   const [comisarias, setComisarias] = useState([]);
@@ -834,6 +836,22 @@ export default function CreateSiniestroWizard({
     return () => {
       isMounted = false;
     };
+  }, []);
+
+  const loadCausalesCatalog = useCallback(async () => {
+    setCausalesLoading(true);
+    try {
+      const response = await ApiService.get("/SiniestroCausal", {
+        page: 1,
+        pageSize: 200,
+      });
+      setCausales(Array.isArray(response?.data) ? response.data : []);
+    } catch (err) {
+      console.error("Error cargando catálogo /SiniestroCausal", err);
+      setCausales([]);
+    } finally {
+      setCausalesLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -2080,9 +2098,19 @@ export default function CreateSiniestroWizard({
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Causal
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-sm font-medium text-slate-600">
+                      Causal
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setCreateCausalModalOpen(true)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e8b9c] transition hover:text-[#176d7a]"
+                    >
+                      <PlusIcon className="h-4 w-4" />
+                      Nueva causal
+                    </button>
+                  </div>
                   <select
                     name="causalId"
                     value={form.causalId}
@@ -2715,6 +2743,14 @@ export default function CreateSiniestroWizard({
         polizaId={polizaIdNumber}
         onClose={handleVehicularUnidadesClose}
         onSaved={handleVehicularUnidadSaved}
+      />
+      <CreateCausalModal
+        open={createCausalModalOpen}
+        onClose={() => setCreateCausalModalOpen(false)}
+        onSaved={async () => {
+          setCreateCausalModalOpen(false);
+          await loadCausalesCatalog();
+        }}
       />
     </div>
   );
