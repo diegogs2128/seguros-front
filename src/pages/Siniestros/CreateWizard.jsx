@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowLeftIcon,
   ArrowUpTrayIcon,
@@ -17,6 +17,7 @@ import {
 } from "./utils";
 import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
 import TransportesDetailsSection from "./TransportesDetailsSection";
+import VehicularUnidades from "../Polizas/Extractos/VehicularUnidades";
 
 const StepIndicator = ({ currentStep }) => {
   const steps = [
@@ -723,6 +724,7 @@ export default function CreateSiniestroWizard({
   const [placaOptions, setPlacaOptions] = useState([]);
   const [placaQuery, setPlacaQuery] = useState("");
   const [placaLoading, setPlacaLoading] = useState(false);
+  const [vehicularUnidadesModalOpen, setVehicularUnidadesModalOpen] = useState(false);
   const [causales, setCausales] = useState([]);
   const [causalesLoading, setCausalesLoading] = useState(false);
   const [comisarias, setComisarias] = useState([]);
@@ -759,6 +761,13 @@ export default function CreateSiniestroWizard({
     const ramo = String(form.ramo || polizaRamo || "").toUpperCase();
     return ramo.includes("TRANSPORTE");
   }, [form.ramo, polizaRamo]);
+  const polizaIdNumber = useMemo(
+    () =>
+      Number(
+        getPolizaDisplayValue(poliza, ["id", "Id", "polizaId", "PolizaId"])
+      ) || 0,
+    [poliza]
+  );
 
   useEffect(() => {
     setError("");
@@ -1272,48 +1281,35 @@ export default function CreateSiniestroWizard({
       .filter(Boolean);
   }, [estadoOpciones, estadosCatalogo]);
 
-  useEffect(() => {
-    if (!poliza) {
-      setVehiculos([]);
-      setPlacaOptions([]);
-      return;
-    }
-    const polizaIdNumber = Number(
-      getPolizaDisplayValue(poliza, ["id", "Id", "polizaId", "PolizaId"])
-    );
+  const loadVehiculos = useCallback(async () => {
     if (!polizaIdNumber) {
       setVehiculos([]);
       setPlacaOptions([]);
       return;
     }
-
-    const loadVehiculos = async () => {
-      setVehiculosLoading(true);
-      try {
-        const res = await ApiService.get("/ExtractoVehiculoItem", {
-          polizaId: polizaIdNumber,
-          page: 1,
-          pageSize: 200,
-        });
-        const items = extractItems(res);
-        setVehiculos(items);
-        setPlacaOptions(items);
-      } catch (err) {
-        console.error("Error cargando vehículos", err);
-        setVehiculos([]);
-        setPlacaOptions([]);
-      }
-      setVehiculosLoading(false);
-    };
-
-    loadVehiculos();
-  }, [poliza]);
+    setVehiculosLoading(true);
+    try {
+      const res = await ApiService.get("/ExtractoVehiculoItem", {
+        polizaId: polizaIdNumber,
+        page: 1,
+        pageSize: 200,
+      });
+      const items = extractItems(res);
+      setVehiculos(items);
+      setPlacaOptions(items);
+    } catch (err) {
+      console.error("Error cargando vehículos", err);
+      setVehiculos([]);
+      setPlacaOptions([]);
+    }
+    setVehiculosLoading(false);
+  }, [polizaIdNumber]);
 
   useEffect(() => {
-    if (!poliza) return;
-    const polizaIdNumber = Number(
-      getPolizaDisplayValue(poliza, ["id", "Id", "polizaId", "PolizaId"])
-    );
+    loadVehiculos();
+  }, [loadVehiculos]);
+
+  useEffect(() => {
     if (!polizaIdNumber) return;
     const query = placaQuery.trim();
     if (!query) {
@@ -1350,7 +1346,7 @@ export default function CreateSiniestroWizard({
       clearTimeout(timeout);
       setPlacaLoading(false);
     };
-  }, [placaQuery, poliza, vehiculos]);
+  }, [placaQuery, polizaIdNumber, vehiculos]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -1366,6 +1362,11 @@ export default function CreateSiniestroWizard({
       vehiculoPlaca: value,
     }));
     setPlacaQuery(value);
+  };
+
+  const handleVehicularUnidadesClose = async () => {
+    setVehicularUnidadesModalOpen(false);
+    await loadVehiculos();
   };
 
   const handleComisariaChange = (value) => {
@@ -2096,9 +2097,21 @@ export default function CreateSiniestroWizard({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Placa del vehículo
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-sm font-medium text-slate-600">
+                      Placa del vehículo
+                    </label>
+                    {polizaIdNumber > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setVehicularUnidadesModalOpen(true)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e8b9c] transition hover:text-[#176d7a]"
+                      >
+                        <PlusIcon className="h-4 w-4" />
+                        Registrar nueva unidad
+                      </button>
+                    )}
+                  </div>
                   <input
                     type="text"
                     name="vehiculoPlaca"
@@ -2129,6 +2142,11 @@ export default function CreateSiniestroWizard({
                   {(vehiculosLoading || placaLoading) && (
                     <p className="mt-1 text-xs text-slate-400">
                       {placaLoading ? "Buscando placas..." : "Cargando vehículos..."}
+                    </p>
+                  )}
+                  {polizaIdNumber <= 0 && (
+                    <p className="mt-1 text-xs text-amber-500">
+                      Debe seleccionar una póliza válida para registrar nuevas unidades.
                     </p>
                   )}
                 </div>
@@ -2686,6 +2704,21 @@ export default function CreateSiniestroWizard({
           </div>
         </div>
       </form>
+      {vehicularUnidadesModalOpen && polizaIdNumber > 0 && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 p-4">
+          <div className="relative max-h-[92vh] w-full max-w-6xl overflow-auto rounded-2xl bg-white p-4 shadow-2xl">
+            <button
+              type="button"
+              onClick={handleVehicularUnidadesClose}
+              className="absolute right-4 top-4 rounded-full p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              aria-label="Cerrar registro de unidades"
+            >
+              <XMarkIcon className="h-5 w-5" />
+            </button>
+            <VehicularUnidades polizaId={polizaIdNumber} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
