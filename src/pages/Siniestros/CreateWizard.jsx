@@ -17,7 +17,6 @@ import {
 } from "./utils";
 import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
 import TransportesDetailsSection from "./TransportesDetailsSection";
-import { VehicularUnidadCreateModal } from "../Polizas/Extractos/VehicularUnidades";
 
 const StepIndicator = ({ currentStep }) => {
   const steps = [
@@ -357,6 +356,111 @@ const PersonaTabs = ({ personas, onPersonaChange, onPersonaAdd, onPersonaRemove 
             />
           </div>
         )}
+      </div>
+    </div>
+  );
+};
+
+const NewVehicularUnidadModal = ({
+  open,
+  polizaId,
+  initialPlaca = "",
+  onClose,
+  onSaved,
+}) => {
+  const [placa, setPlaca] = useState(initialPlaca || "");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    setPlaca(initialPlaca || "");
+    setError("");
+  }, [open, initialPlaca]);
+
+  const handleClose = () => {
+    if (loading) return;
+    setError("");
+    onClose?.();
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const placaValue = placa.trim();
+    if (!placaValue) {
+      setError("La placa es obligatoria");
+      return;
+    }
+    if (!polizaId || Number(polizaId) <= 0) {
+      setError("Debe seleccionar una póliza válida");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    try {
+      await ApiService.post("/ExtractoVehiculoItem/Crear", {
+        IdPoliza: Number(polizaId),
+        Placa: placaValue,
+      });
+      await onSaved?.(placaValue);
+      onClose?.();
+    } catch (err) {
+      setError(err?.response?.data?.message || "Error al crear la unidad");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+      <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-lg dark:bg-gray-900">
+        <button
+          type="button"
+          className="absolute right-3 top-3"
+          onClick={handleClose}
+          aria-label="Cerrar"
+        >
+          <XMarkIcon className="h-6 w-6 text-gray-400 transition hover:text-gray-600" />
+        </button>
+        <h2 className="mb-4 text-xl font-bold text-slate-800 dark:text-slate-100">
+          Nueva unidad
+        </h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-600">
+              Placa
+            </label>
+            <input
+              type="text"
+              className="form-input w-full"
+              value={placa}
+              onChange={(e) => setPlaca(e.target.value)}
+              autoFocus
+              placeholder="Ingrese la placa"
+            />
+          </div>
+          {error && <div className="text-sm text-red-600">{error}</div>}
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded bg-gray-200 px-4 py-2 hover:bg-gray-300"
+              disabled={loading}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+              disabled={loading}
+            >
+              {loading ? "Guardando..." : "Guardar"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -2710,9 +2814,10 @@ export default function CreateSiniestroWizard({
           </div>
         </div>
       </form>
-      <VehicularUnidadCreateModal
+      <NewVehicularUnidadModal
         open={vehicularUnidadesModalOpen && polizaIdNumber > 0}
         polizaId={polizaIdNumber}
+        initialPlaca={form.vehiculoPlaca}
         onClose={handleVehicularUnidadesClose}
         onSaved={handleVehicularUnidadSaved}
       />
