@@ -111,6 +111,13 @@ const mapDetalleToWizardInitialData = (detalle) => ({
   celular1: detalle.celular01 ?? detalle.celular1 ?? "",
   celular2: detalle.celular02 ?? detalle.celular2 ?? "",
   telefono: detalle.telefono ?? "",
+  ContactoAseguradoRyC:
+    detalle.contactoAseguradoRyC ??
+    detalle.ContactoAseguradoRyC ??
+    detalle.celular01 ??
+    detalle.celular1 ??
+    "",
+  emailRyC: detalle.emailRyC ?? detalle.EmailRyC ?? "",
   fechaReporte: toDateOnly(detalle.fechaReporte),
   horaReporte: toTimeValue(detalle.horaReporte),
   fechaSiniestro: toDateOnly(detalle.fechaSiniestro),
@@ -131,6 +138,22 @@ const mapDetalleToWizardInitialData = (detalle) => ({
   fechaDenuncia: toDateOnly(detalle.fechaDenuncia),
   placa: detalle.vehiculoPlaca ?? detalle.placa ?? "",
   tallerId: detalle.tallerId ?? "",
+  asesorReparacion: detalle.asesorReparacion ?? detalle.AsesorReparacion ?? "",
+  contactoReparacion:
+    detalle.contactoReparacion ?? detalle.ContactoReparacion ?? "",
+  emailAsesorReparacion:
+    detalle.emailAsesorReparacion ?? detalle.EmailAsesorReparacion ?? "",
+  montoAprobado: detalle.montoAprobado ?? detalle.MontoAprobado ?? "",
+  monedaMontoAprobado:
+    detalle.monedaMontoAprobado ?? detalle.MonedaMontoAprobado ?? "S/.",
+  monedaDeducibleAplicado:
+    detalle.monedaDeducibleAplicado ??
+    detalle.MonedaDeducibleAplicado ??
+    "S/.",
+  fechaSalidaUnidad: toDateOnly(detalle.fechaSalidaUnidad),
+  observacionesReparacion:
+    detalle.observacionesReparacion ?? detalle.ObservacionesReparacion ?? "",
+  fechaDatosTramite: toDateOnly(detalle.fechaDatosTramite),
   ajustadorNombre: detalle.ajustadorNombre ?? "",
   ajustadorEmail: detalle.ajustadorEmail ?? "",
   ajustadorTelefono: detalle.ajustadorTelefono ?? "",
