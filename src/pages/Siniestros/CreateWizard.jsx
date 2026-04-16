@@ -1735,9 +1735,12 @@ export default function CreateSiniestroWizard({
               FechaNacimiento: persona.fechaNacimiento || null,
               LicenciaConducir: persona.licenciaConducir || null,
               Categoria: persona.categoria || null,
+              CategoriaLicencia: persona.categoria || null,
               Celular1: persona.celular || null,
+              Celular01: persona.celular || null,
               CompaniaId: toNumberOrNull(persona.companiaId),
               Celular2: null,
+              Celular02: null,
               Diagnostico: persona.diagnostico || null,
               CentroMedico: persona.centroMedico || null,
               Placa: persona.placa || null,
@@ -1771,6 +1774,8 @@ export default function CreateSiniestroWizard({
         EjecutivoId: toNumberOrNull(form.ejecutivoId),
         NroSiniestroCompania: form.nroSiniestroCompania || null,
         ContratanteNombre: form.contratanteNombre || null,
+        NumeroDeclaracion: form.numeroDeclaracion || null,
+        DeclaraBrokerFecha: toDateOnly(form.declaraBrokerFecha),
         ContactoDeclarante: form.contactoDeclarante || null,
         FechaAvisoCorredor: toDateOnly(form.fechaAvisoCorredor),
         FechaAvisoAseguradora: toDateOnly(form.fechaAvisoAseguradora),
@@ -1785,12 +1790,14 @@ export default function CreateSiniestroWizard({
         ),
         FechaPagoSiniestro: toDateOnly(form.fechaPagoSiniestro),
         EmailContacto: form.emailContacto || null,
-        Celular1: form.celular1 || null,
+        Celular1: form.celular1 || form.ContactoAseguradoRyC || null,
+        Celular01: form.celular1 || form.ContactoAseguradoRyC || null,
+        Celular2: form.celular2 || null,
+        Celular02: form.celular2 || null,
+        Telefono: form.telefono || null,
         emailRyC: form.emailRyC || null,
         ContactoAseguradoRyC: form.ContactoAseguradoRyC || null,
-        Celular2: null,
-        Telefono: null,
-        PersonaDeclarante: form.personaDeclarante ||null,
+        PersonaDeclarante: form.personaDeclarante || null,
         FechaReporte: toDateOnly(form.fechaReporte),
         HoraReporte: toTimeValue(form.horaReporte),
         FechaSiniestro: toDateOnly(form.fechaSiniestro),
@@ -1812,6 +1819,14 @@ export default function CreateSiniestroWizard({
         AjustadorEmail: form.ajustadorEmail || null,
         AjustadorTelefono: form.ajustadorTelefono || null,
         TallerId: toNumberOrNull(form.tallerId),
+        AsesorReparacion: form.asesorReparacion || null,
+        ContactoReparacion: form.contactoReparacion || null,
+        EmailAsesorReparacion: form.emailAsesorReparacion || null,
+        MontoAprobado: toDecimalOrNull(form.montoAprobado),
+        MonedaMontoAprobado: form.monedaMontoAprobado || null,
+        MonedaDeducibleAplicado: form.monedaDeducibleAplicado || null,
+        FechaSalidaUnidad: toDateOnly(form.fechaSalidaUnidad),
+        ObservacionesReparacion: form.observacionesReparacion || null,
         ImporteSiniestro: toDecimalOrNull(form.importeSiniestro),
         DeducibleMonto: toDecimalOrNull(form.deducibleMonto),
         DeducibleDescripcion: form.deducibleDescripcion || null,
@@ -1820,6 +1835,7 @@ export default function CreateSiniestroWizard({
         ComentarioAviso: form.comentarioAviso || null,
         ComentarioDenuncia: form.comentarioDenuncia || null,
         EstadoSiniestroId: toNumberOrNull(form.estadoSiniestroId),
+        FechaDatosTramite: toDateOnly(form.fechaDatosTramite),
         SituacionId: situacionSeleccionada,
         SituacionEventoId: situacionSeleccionada,
         Observaciones: form.observaciones || null,
@@ -2129,7 +2145,7 @@ export default function CreateSiniestroWizard({
                   </label>
                   <input
                     type="text"
-                    name="celular1"
+                    name="ContactoAseguradoRyC"
                     value={form.ContactoAseguradoRyC}
                     onChange={handleChange}
                     className="form-input mt-1 w-full"

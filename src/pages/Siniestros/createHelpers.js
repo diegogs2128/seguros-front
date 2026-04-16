@@ -60,6 +60,15 @@ export const buildInitialForm = () => ({
   observaciones: "",
   emailRyC: "",
   ContactoAseguradoRyC: "",
+  asesorReparacion: "",
+  contactoReparacion: "",
+  emailAsesorReparacion: "",
+  montoAprobado: "",
+  monedaMontoAprobado: "S/.",
+  monedaDeducibleAplicado: "S/.",
+  fechaSalidaUnidad: "",
+  observacionesReparacion: "",
+  fechaDatosTramite: "",
 });
 
 export const getPolizaDisplayValue = (poliza, keyCandidates) => {
