@@ -19,6 +19,7 @@ import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
 import TransportesDetailsSection from "./TransportesDetailsSection";
 import { VehicularUnidadCreateModal } from "../Polizas/Extractos/VehicularUnidades";
 import CreateCausalModal from "./Causales/Create";
+import CreateTallerModal from "./Talleres/Create";
 
 const StepIndicator = ({ currentStep }) => {
   const steps = [
@@ -734,6 +735,8 @@ export default function CreateSiniestroWizard({
   const [comisariaQuery, setComisariaQuery] = useState("");
   const [talleres, setTalleres] = useState([]);
   const [talleresLoading, setTalleresLoading] = useState(false);
+  const [distritos, setDistritos] = useState([]);
+  const [createTallerModalOpen, setCreateTallerModalOpen] = useState(false);
   const [situaciones, setSituaciones] = useState([]);
   const [situacionesLoading, setSituacionesLoading] = useState(false);
   const [estadosCatalogo, setEstadosCatalogo] = useState([]);
@@ -838,6 +841,31 @@ export default function CreateSiniestroWizard({
     };
   }, []);
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadDistritos = async () => {
+      try {
+        const response = await ApiService.get("/Distrito", {
+          page: 1,
+          pageSize: 9999,
+        });
+        if (!isMounted) return;
+        setDistritos(Array.isArray(response?.data) ? response.data : []);
+      } catch (err) {
+        if (!isMounted) return;
+        console.error("Error cargando distritos", err);
+        setDistritos([]);
+      }
+    };
+
+    loadDistritos();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   const loadCausalesCatalog = useCallback(async () => {
     setCausalesLoading(true);
     try {
@@ -851,6 +879,22 @@ export default function CreateSiniestroWizard({
       setCausales([]);
     } finally {
       setCausalesLoading(false);
+    }
+  }, []);
+
+  const loadTalleresCatalog = useCallback(async () => {
+    setTalleresLoading(true);
+    try {
+      const response = await ApiService.get("/SiniestroTaller", {
+        page: 1,
+        pageSize: 200,
+      });
+      setTalleres(Array.isArray(response?.data) ? response.data : []);
+    } catch (err) {
+      console.error("Error cargando catálogo /SiniestroTaller", err);
+      setTalleres([]);
+    } finally {
+      setTalleresLoading(false);
     }
   }, []);
 
@@ -2483,7 +2527,17 @@ export default function CreateSiniestroWizard({
                 </h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <label className="block text-sm font-medium text-slate-600">Taller</label>
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="block text-sm font-medium text-slate-600">Taller</label>
+                      <button
+                        type="button"
+                        onClick={() => setCreateTallerModalOpen(true)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#1e8b9c] px-2 py-1 text-xs font-semibold text-[#1e8b9c] transition hover:bg-[#1e8b9c] hover:text-white"
+                      >
+                        <PlusIcon className="h-4 w-4" />
+                        Nuevo taller
+                      </button>
+                    </div>
                     <select
                       name="tallerId"
                       value={form.tallerId}
@@ -2750,6 +2804,15 @@ export default function CreateSiniestroWizard({
         onSaved={async () => {
           setCreateCausalModalOpen(false);
           await loadCausalesCatalog();
+        }}
+      />
+      <CreateTallerModal
+        open={createTallerModalOpen}
+        distritos={distritos}
+        onClose={() => setCreateTallerModalOpen(false)}
+        onSaved={async () => {
+          setCreateTallerModalOpen(false);
+          await loadTalleresCatalog();
         }}
       />
     </div>
