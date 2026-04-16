@@ -17,7 +17,7 @@ import {
 } from "./utils";
 import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
 import TransportesDetailsSection from "./TransportesDetailsSection";
-import { VehicularUnidadCreateModal } from "../Polizas/Extractos/VehicularUnidades";
+import VehicularUnidadCreateModal from "../Polizas/Extractos/VehicularUnidadCreateModal";
 import CreateCausalModal from "./Causales/Create";
 
 const StepIndicator = ({ currentStep }) => {
