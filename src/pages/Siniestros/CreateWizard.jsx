@@ -2686,10 +2686,61 @@ export default function CreateSiniestroWizard({
               </section>
             )}
 
+            <section>
+              <DocumentListManager
+                items={documentosLista}
+                draft={documentoListaDraft}
+                onDraftChange={setDocumentoListaDraft}
+                onAdd={handleAddDocumentoLista}
+                onEdit={handleEditDocumentoLista}
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Observaciones
+              </h3>
+              <textarea
+                name="observaciones"
+                value={form.observaciones}
+                onChange={handleChange}
+                rows={4}
+                className="form-textarea mt-1 w-full"
+                placeholder="Registre comentarios adicionales sobre el siniestro"
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Documentos del siniestro
+              </h3>
+              <DocumentUploader
+                documentos={documentos}
+                onAdd={handleDocumentAdd}
+                onRemove={handleDocumentRemove}
+              />
+            </section>
+
+            <section>
+              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
+                Bitácora de movimientos
+              </h3>
+              <MovementLogEditor
+                movimientos={movimientos}
+                draft={movimientoDraft}
+                onDraftChange={handleMovimientoDraftChange}
+                onAddMovimiento={handleAddMovimiento}
+                onRemoveMovimiento={handleRemoveMovimiento}
+                error={movimientoError}
+                comercialesOptions={comercialesSiniestrosOptions}
+                comercialesLoading={comercialesSiniestrosLoading}
+              />
+            </section>
+
             {!isTransportes && (
               <section>
                 <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                  Datos del trámite
+                  Estado del siniestro
                 </h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
@@ -2784,56 +2835,6 @@ export default function CreateSiniestroWizard({
                 </div>
               </section>
             )}
-
-            <section>
-              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Documentos del siniestro
-              </h3>
-              <DocumentUploader
-                documentos={documentos}
-                onAdd={handleDocumentAdd}
-                onRemove={handleDocumentRemove}
-              />
-            </section>
-            <section>
-              <DocumentListManager
-                items={documentosLista}
-                draft={documentoListaDraft}
-                onDraftChange={setDocumentoListaDraft}
-                onAdd={handleAddDocumentoLista}
-                onEdit={handleEditDocumentoLista}
-              />
-            </section>
-
-            <section>
-              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Observaciones
-              </h3>
-              <textarea
-                name="observaciones"
-                value={form.observaciones}
-                onChange={handleChange}
-                rows={4}
-                className="form-textarea mt-1 w-full"
-                placeholder="Registre comentarios adicionales sobre el siniestro"
-              />
-            </section>
-
-            <section>
-              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Bitácora de movimientos
-              </h3>
-              <MovementLogEditor
-                movimientos={movimientos}
-                draft={movimientoDraft}
-                onDraftChange={handleMovimientoDraftChange}
-                onAddMovimiento={handleAddMovimiento}
-                onRemoveMovimiento={handleRemoveMovimiento}
-                error={movimientoError}
-                comercialesOptions={comercialesSiniestrosOptions}
-                comercialesLoading={comercialesSiniestrosLoading}
-              />
-            </section>
           </div>
         )}
 
