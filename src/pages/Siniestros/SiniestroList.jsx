@@ -14,6 +14,7 @@ import ApiService from "../../services/api";
 import CreateSiniestroModal from "./Create";
 import CreateSiniestroWizard from "./CreateWizard";
 import { useNavigate } from "react-router-dom";
+import { getPolizaDisplayValue } from "./createHelpers";
 
 const formatDate = (value) => {
   if (!value) return "-";
@@ -24,6 +25,17 @@ const formatDate = (value) => {
     month: "2-digit",
     year: "numeric",
   });
+};
+
+const getIsTransportesPoliza = (poliza) => {
+  const ramo = getPolizaDisplayValue(poliza, [
+    "ramoNombre",
+    "ramo",
+    "RamoNombre",
+    "ramoDescripcion",
+    "ramoPoliza",
+  ]);
+  return String(ramo || "").toUpperCase().includes("TRANSPORTE");
 };
 
 const MovementModal = ({
@@ -159,7 +171,7 @@ export default function SiniestroList() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [wizardPoliza, setWizardPoliza] = useState(null);
+  const [wizardContext, setWizardContext] = useState(null);
   const [movementOpen, setMovementOpen] = useState(false);
   const [movementTarget, setMovementTarget] = useState(null);
   const [movementForm, setMovementForm] = useState({
@@ -250,7 +262,7 @@ export default function SiniestroList() {
   };
 
   const handleWizardSaved = useCallback(() => {
-    setWizardPoliza(null);
+    setWizardContext(null);
     fetchSiniestros();
   }, [fetchSiniestros]);
 
@@ -340,11 +352,12 @@ export default function SiniestroList() {
     navigate(`/siniestro/editar/${siniestroId}`);
   };
 
-  if (wizardPoliza) {
+  if (wizardContext?.poliza) {
     return (
       <CreateSiniestroWizard
-        poliza={wizardPoliza}
-        onCancel={() => setWizardPoliza(null)}
+        poliza={wizardContext.poliza}
+        isTransportes={wizardContext.isTransportes}
+        onCancel={() => setWizardContext(null)}
         onSaved={handleWizardSaved}
       />
     );
@@ -663,7 +676,10 @@ export default function SiniestroList() {
         onClose={() => setModalOpen(false)}
         onLookupSuccess={(poliza) => {
           setModalOpen(false);
-          setWizardPoliza(poliza);
+          setWizardContext({
+            poliza,
+            isTransportes: getIsTransportesPoliza(poliza),
+          });
         }}
       />
       <MovementModal

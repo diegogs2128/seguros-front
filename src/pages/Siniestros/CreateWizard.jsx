@@ -17,6 +17,7 @@ import {
 } from "./utils";
 import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
 import TransportesDetailsSection from "./TransportesDetailsSection";
+import SiniestroCoreDetailsSection from "./SiniestroCoreDetailsSection";
 import { VehicularUnidadCreateModal } from "../Polizas/Extractos/VehicularUnidades";
 import CreateCausalModal from "./Causales/Create";
 import CreateTallerModal from "./Talleres/Create";
@@ -729,6 +730,7 @@ export default function CreateSiniestroWizard({
   initialData,
   estadoOpciones = [],
   siniestroId,
+  isTransportes = false,
 }) {
   const [form, setForm] = useState(buildInitialForm);
   const [currentStep, setCurrentStep] = useState(1);
@@ -794,10 +796,6 @@ export default function CreateSiniestroWizard({
       ]) || ""
     );
   }, [poliza]);
-  const isTransportes = useMemo(() => {
-    const ramo = String(form.ramo || polizaRamo || "").toUpperCase();
-    return ramo.includes("TRANSPORTE");
-  }, [form.ramo, polizaRamo]);
   const polizaIdNumber = useMemo(
     () =>
       Number(
@@ -2191,398 +2189,23 @@ export default function CreateSiniestroWizard({
                 situacionesLoading={situacionesLoading}
               />
             )}
-            {!isTransportes && <section>
-              <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                Detalles del siniestro
-              </h3>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Localidad <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="localidad"
-                    value={form.localidad}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese la localidad"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Lugar del siniestro <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    name="lugarSiniestro"
-                    value={form.lugarSiniestro}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Dirección o punto de referencia"
-                  />
-                </div>
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="block text-sm font-medium text-slate-600">
-                      Causal
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => setCreateCausalModalOpen(true)}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e8b9c] transition hover:text-[#176d7a]"
-                    >
-                      <PlusIcon className="h-4 w-4" />
-                      Nueva causal
-                    </button>
-                  </div>
-                  <select
-                    name="causalId"
-                    value={form.causalId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={causalesLoading && !causalOptions.length}
-                  >
-                    <option value="">
-                      {causalesLoading
-                        ? "Cargando causales..."
-                        : "Seleccione una causal"}
-                    </option>
-                    {causalOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="block text-sm font-medium text-slate-600">
-                      Placa del vehículo
-                    </label>
-                    {polizaIdNumber > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setVehicularUnidadesModalOpen(true)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e8b9c] transition hover:text-[#176d7a]"
-                      >
-                        <PlusIcon className="h-4 w-4" />
-                        Registrar nueva unidad
-                      </button>
-                    )}
-                  </div>
-                  <input
-                    type="text"
-                    name="vehiculoPlaca"
-                    value={form.vehiculoPlaca}
-                    onChange={(e) => handlePlacaChange(e.target.value)}
-                    list="placa-suggestions"
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese la placa"
-                    autoComplete="off"
-                  />
-                  <datalist id="placa-suggestions">
-                    {placaOptions.map((vehiculo) => {
-                      const placa = getPolizaDisplayValue(vehiculo, [
-                        "placa",
-                        "Placa",
-                      ]);
-                      const label = buildVehiculoLabel(vehiculo);
-                      if (!placa && !label) {
-                        return null;
-                      }
-                      return (
-                        <option key={`${placa || label}`} value={placa || label}>
-                          {label}
-                        </option>
-                      );
-                    })}
-                  </datalist>
-                  {(vehiculosLoading || placaLoading) && (
-                    <p className="mt-1 text-xs text-slate-400">
-                      {placaLoading ? "Buscando placas..." : "Cargando vehículos..."}
-                    </p>
-                  )}
-                  {polizaIdNumber <= 0 && (
-                    <p className="mt-1 text-xs text-amber-500">
-                      Debe seleccionar una póliza válida para registrar nuevas unidades.
-                    </p>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Gravedad
-                  </label>
-                  <select
-                    name="gravedad"
-                    value={form.gravedad}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                  >
-                    <option value="">Seleccione una gravedad</option>
-                    <option value="leve">Leve</option>
-                    <option value="moderado">Moderado</option>
-                    <option value="grave">Grave</option>
-                    <option value="con subsecuente muerte">Con subsecuente muerte</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Denuncia
-                  </label>
-                  <select
-                    name="tipoDenuncia"
-                    value={form.tipoDenuncia}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                  >
-                    <option value="">Seleccione una opción</option>
-                    <option value="corresponde">Corresponde</option>
-                    <option value="exoneracion">Exoneración</option>
-                    <option value="no_realizada">No se realizó</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Comisaría
-                  </label>
-                  <input
-                    type="text"
-                    name="comisariaBusqueda"
-                    value={comisariaQuery}
-                    onChange={(e) => handleComisariaChange(e.target.value)}
-                    list="comisaria-suggestions"
-                    className="form-input mt-1 w-full"
-                    placeholder={
-                      comisariasLoading
-                        ? "Buscando comisarías..."
-                        : "Escriba para buscar la comisaría"
-                    }
-                    autoComplete="off"
-                    disabled={comisariasLoading && !comisariaOptions.length}
-                  />
-                  <datalist id="comisaria-suggestions">
-                    {comisariaOptions.map((option) => (
-                      <option
-                        key={option.id}
-                        value={`${option.nombre} (${option.id})`}
-                      >
-                        {option.nombre}
-                      </option>
-                    ))}
-                  </datalist>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Número de denuncia
-                  </label>
-                  <input
-                    type="text"
-                    name="nroDenuncia"
-                    value={form.nroDenuncia}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha de denuncia
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaDenuncia"
-                    value={form.fechaDenuncia}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Comentario
-                  </label>
-                  <select
-                    name="comentarioDenuncia"
-                    value={form.comentarioDenuncia}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                  >
-                    <option value="">Seleccione una opción</option>
-                    <option value="dentro_4_horas">Dentro de las primeras 4 horas</option>
-                    <option value="posterior_4_horas">Posterior a las 4 horas</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Alcoholemia
-                  </label>
-                  <select
-                    name="alcoholemiaId"
-                    value={form.alcoholemiaId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={alcoholemiasLoading && !alcoholemiaOptions.length}
-                  >
-                    <option value="">
-                      {alcoholemiasLoading
-                        ? "Cargando alcoholemias..."
-                        : "Seleccione una opción"}
-                    </option>
-                    {alcoholemiaOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Cantidad de alcohol
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    name="cantidadAlcoholemia"
-                    value={form.cantidadAlcoholemia}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese la cantidad"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Comentario
-                  </label>
-                  <input
-                    type="text"
-                    name="comentarioAviso"
-                    value={form.comentarioAviso}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                    placeholder="Ingrese un comentario"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Ejecutivo compañía
-                  </label>
-                  <input
-                    type="text"
-                    name="ejecutivoCia"
-                    value={form.ejecutivoCia}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                {/* <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Taller
-                  </label>
-                  <select
-                    name="tallerId"
-                    value={form.tallerId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={talleresLoading && !tallerOptions.length}
-                  >
-                    <option value="">
-                      {talleresLoading
-                        ? "Cargando talleres..."
-                        : "Seleccione un taller"}
-                    </option>
-                    {tallerOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Importe del siniestro
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    name="importeSiniestro"
-                    value={form.importeSiniestro}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Deducible (monto)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    name="deducibleMonto"
-                    value={form.deducibleMonto}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Deducible (descripción)
-                  </label>
-                  <input
-                    type="text"
-                    name="deducibleDescripcion"
-                    value={form.deducibleDescripcion}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Consentimiento de aseguradora
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaConsentimientoAseguradora"
-                    value={form.fechaConsentimientoAseguradora}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Fecha de pago del siniestro
-                  </label>
-                  <input
-                    type="date"
-                    name="fechaPagoSiniestro"
-                    value={form.fechaPagoSiniestro}
-                    onChange={handleChange}
-                    className="form-input mt-1 w-full"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-600">
-                    Situación
-                  </label>
-                  <select
-                    name="situacionEventoId"
-                    value={form.situacionEventoId}
-                    onChange={handleChange}
-                    className="form-select mt-1 w-full"
-                    disabled={situacionesLoading && !situacionOptions.length}
-                  >
-                    <option value="">
-                      {situacionesLoading
-                        ? "Cargando situaciones..."
-                        : "Seleccione una situación"}
-                    </option>
-                    {situacionOptions.map((option) => (
-                      <option key={option.id} value={option.id}>
-                        {option.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div> */}
-              </div>
-            </section>}
+            {!isTransportes && (
+              <SiniestroCoreDetailsSection
+                form={form}
+                handleChange={handleChange}
+                causalOptions={causalOptions}
+                causalesLoading={causalesLoading}
+                alcoholemiaOptions={alcoholemiaOptions}
+                alcoholemiasLoading={alcoholemiasLoading}
+                requiresAlcoholQuantity={requiresAlcoholQuantity}
+                comisariaOptions={comisariaOptions}
+                comisariasLoading={comisariasLoading}
+                comisariaQuery={comisariaQuery}
+                handleComisariaChange={handleComisariaChange}
+                allowCreateCausal
+                onCreateCausal={() => setCreateCausalModalOpen(true)}
+              />
+            )}
 
             <section>
               <div className="mb-4 flex flex-col gap-2">
