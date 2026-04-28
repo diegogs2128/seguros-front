@@ -16,8 +16,8 @@ import {
   toNumberOrNull,
 } from "./utils";
 import { buildInitialForm, getPolizaDisplayValue } from "./createHelpers";
-import TransportesDetailsSection from "./TransportesDetailsSection";
-import SiniestroCoreDetailsSection from "./SiniestroCoreDetailsSection";
+import TransportesDetailsSection from "./components/forms/TransportesDetailsSection";
+import SiniestroCoreDetailsSection from "./components/forms/SiniestroDetalles";
 import { VehicularUnidadCreateModal } from "../Polizas/Extractos/VehicularUnidades";
 import CreateCausalModal from "./Causales/Create";
 import CreateTallerModal from "./Talleres/Create";
@@ -1859,9 +1859,10 @@ export default function CreateSiniestroWizard({
           }
         );
       } else {
-        await ApiService.post("/Siniestro/Crear", formData, {
-          headers: { "Content-Type": "multipart/form-data" },
-        });
+        console.log(formData);
+        // await ApiService.post("/Siniestro/Crear", formData, {
+        //   headers: { "Content-Type": "multipart/form-data" },
+        // });
       }
       onSaved?.();
     } catch (err) {

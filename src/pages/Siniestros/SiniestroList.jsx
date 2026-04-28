@@ -12,7 +12,7 @@ import {
 } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 import CreateSiniestroModal from "./Create";
-import CreateSiniestroWizard from "./CreateWizard";
+import CreateSiniestroWizard from "./CreateWizard_1";
 import { useNavigate } from "react-router-dom";
 import { getPolizaDisplayValue } from "./createHelpers";
 

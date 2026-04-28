@@ -7,7 +7,7 @@ const comentarioOptions = [
   { value: "posterior_4_horas", label: "Posterior a las 4 horas" },
 ];
 
-export default function SiniestroCoreDetailsSection({
+export default function SiniestroDetalles({
   form,
   handleChange,
   causalOptions,
@@ -18,10 +18,11 @@ export default function SiniestroCoreDetailsSection({
   comisariaOptions,
   comisariasLoading,
   comisariaQuery,
-  handleComisariaChange,
-  showPlaca = false,
+  handleComisariaChange,  
   allowCreateCausal = false,
   onCreateCausal,
+  onCreatePlaca,
+  polizaId, 
 }) {
   return (
     <section>
@@ -52,19 +53,7 @@ export default function SiniestroCoreDetailsSection({
             onChange={handleChange}
             className="form-input mt-1 w-full"
           />
-        </div>
-        {showPlaca && (
-          <div>
-            <label className="block text-sm font-medium text-slate-600">Placa</label>
-            <input
-              type="text"
-              name="vehiculoPlaca"
-              value={form.vehiculoPlaca || ""}
-              onChange={handleChange}
-              className="form-input mt-1 w-full"
-            />
-          </div>
-        )}
+        </div>        
         <div>
           <div className="flex items-center justify-between gap-2">
             <label className="block text-sm font-medium text-slate-600">Causal</label>
@@ -96,6 +85,22 @@ export default function SiniestroCoreDetailsSection({
             ))}
           </select>
         </div>
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <label className="block text-sm font-medium text-slate-600">Placa</label>
+            <button type="button" onClick={onCreatePlaca} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1e8b9c] transition hover:text-[#176d7a]" >
+              <PlusIcon className="h-4 w-4" />Nueva Placa
+            </button>
+          </div>
+            
+            <input
+              type="text"
+              name="vehiculoPlacaDetalleSiniestro"
+              value={form.vehiculoPlacaDetalleSiniestro || ""}
+              onChange={handleChange}
+              className="form-input mt-1 w-full"
+            />
+        </div>
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-slate-600">
             Detalle de la pérdida
@@ -112,8 +117,21 @@ export default function SiniestroCoreDetailsSection({
           <label className="block text-sm font-medium text-slate-600">Terceros</label>
           <input
             type="text"
-            name="tercerosDetalle"
-            value={form.tercerosDetalle || ""}
+            name="tercerosDetalleSiniestro"
+            value={form.tercerosDetalleSiniestro || ""}
+            onChange={handleChange}
+            className="form-input mt-1 w-full"
+          />
+        </div>
+
+        {/* Después de "gravedad", deben ir "denuncia", "comisaría", "número de denuncia", "fecha de denuncia", "comentario", "alcoholemia", "cantidad de alcohol" y "comentario". */}
+
+        <div>
+          <label className="block text-sm font-medium text-slate-600">Gravedad</label>
+          <input
+            type="text"
+            name="gravedadDetalleSiniestro"
+            value={form.gravedadDetalleSiniestro || ""}
             onChange={handleChange}
             className="form-input mt-1 w-full"
           />
@@ -179,7 +197,7 @@ export default function SiniestroCoreDetailsSection({
             onChange={handleChange}
             className="form-input mt-1 w-full"
           />
-        </div>
+        </div>        
         <div>
           <label className="block text-sm font-medium text-slate-600">Alcoholemia</label>
           <select
@@ -199,21 +217,19 @@ export default function SiniestroCoreDetailsSection({
             ))}
           </select>
         </div>
-        {requiresAlcoholQuantity && (
-          <div>
-            <label className="block text-sm font-medium text-slate-600">
-              Cantidad de alcohol
-            </label>
-            <input
-              type="number"
-              step="0.01"
-              name="cantidadAlcoholemia"
-              value={form.cantidadAlcoholemia || ""}
-              onChange={handleChange}
-              className="form-input mt-1 w-full"
-            />
-          </div>
-        )}
+        <div>
+          <label className="block text-sm font-medium text-slate-600">
+            Cantidad de alcohol
+          </label>
+          <input
+            type="number"
+            step="0.01"
+            name="cantidadAlcoholemia"
+            value={form.cantidadAlcoholemia || ""}
+            onChange={handleChange}
+            className="form-input mt-1 w-full"
+          />
+        </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">Comentario</label>
           <select
@@ -229,6 +245,7 @@ export default function SiniestroCoreDetailsSection({
             ))}
           </select>
         </div>
+        
       </div>
     </section>
   );

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeftIcon,ArrowPathIcon } from "@heroicons/react/24/outline";
 import { useNavigate, useParams } from "react-router-dom";
 import ApiService from "../../services/api";
-import CreateSiniestroWizard from "./CreateWizard";
+import CreateSiniestroWizard from "./CreateWizard_1";
 import { toDateTimeValue } from "./utils";
 
 const toDateOnly = (value) => {
