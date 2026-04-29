@@ -29,6 +29,7 @@ export const buildInitialForm = () => ({
   lugarSiniestro: "",
   causalId: "",
   vehiculoPlacaDetalleSiniestro: "",
+  detallePerdida: "",
   observaciones: "",
   tercerosDetalleSiniestro: "",
   gravedadDetalleSiniestro: "",
@@ -237,13 +238,20 @@ export const buildSiniestroPayload = ({
     HoraSiniestro: toTimeValue(form.horaSiniestro),
     Localidad: form.localidad || null,
     LugarSiniestro: form.lugarSiniestro || null,
-    Gravedad: form.gravedad || null,
-    VehiculoPlaca: form.vehiculoPlaca || null,
+    Gravedad: form.gravedad || form.gravedadDetalleSiniestro || null,
+    VehiculoPlaca: form.vehiculoPlaca || form.vehiculoPlacaDetalleSiniestro || "",
+    DetallePerdida: form.detallePerdida || null,
+    TercerosDetalleSiniestro: form.tercerosDetalleSiniestro || null,
     Ramo: form.ramo || null,
     EjecutivoCia: form.ejecutivoCia || null,
     CausalId: toNumberOrNull(form.causalId),
     AlcoholemiaId: toNumberOrNull(form.alcoholemiaId),
-    Cantidadalcoholemia: toDecimalOrNull(form.cantidadAlcoholemia),
+    Cantidadalcoholemia: toDecimalOrNull(
+      form.cantidadAlcoholemia || form.cantidadAlcohol
+    ),
+    CantidadAlcoholemia: toDecimalOrNull(
+      form.cantidadAlcoholemia || form.cantidadAlcohol
+    ),
     FechaDenuncia: toDateOnly(form.fechaDenuncia),
     ComisariaId: toNumberOrNull(form.comisariaId),
     NroDenuncia: form.nroDenuncia || null,

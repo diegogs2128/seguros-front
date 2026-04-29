@@ -1084,6 +1084,7 @@ export default function CreateSiniestroWizard({
 
   useEffect(() => {
     if (!poliza) return;
+    if (mode === "edit") return;
     const polizaId = getPolizaDisplayValue(poliza, [
       "id",
       "Id",
@@ -1146,7 +1147,7 @@ export default function CreateSiniestroWizard({
       comercialSiniestroId: "",
     });
     setMovimientoError("");
-  }, [poliza, polizaRamo]);
+  }, [mode, poliza, polizaRamo]);
 
   const selectedCausalId = form.causalId;
   const selectedComisariaId = form.comisariaId;
@@ -1321,14 +1322,19 @@ export default function CreateSiniestroWizard({
 
   const requiresAlcoholQuantity = useMemo(() => {
     if (!selectedAlcoholemia?.nombre) return false;
-    return selectedAlcoholemia.nombre.toLowerCase() === "si";
+    const normalizedName = selectedAlcoholemia.nombre
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+    return ["si", "positivo", "positiva"].includes(normalizedName);
   }, [selectedAlcoholemia]);
 
   useEffect(() => {
-    if (!requiresAlcoholQuantity && form.cantidadAlcoholemia) {
+    if (selectedAlcoholemia && !requiresAlcoholQuantity && form.cantidadAlcoholemia) {
       setForm((prev) => ({ ...prev, cantidadAlcoholemia: "" }));
     }
-  }, [requiresAlcoholQuantity, form.cantidadAlcoholemia]);
+  }, [selectedAlcoholemia, requiresAlcoholQuantity, form.cantidadAlcoholemia]);
 
   useEffect(() => {
     if (!form.comisariaId) {
@@ -1525,9 +1531,23 @@ export default function CreateSiniestroWizard({
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (
+      name === "vehiculoPlacaDetalleSiniestro" ||
+      name === "vehiculoPlaca"
+    ) {
+      setPlacaQuery(value);
+    }
     setForm((prev) => ({
       ...prev,
       [name]: value,
+      ...(name === "vehiculoPlacaDetalleSiniestro"
+        ? { vehiculoPlaca: value }
+        : {}),
+      ...(name === "vehiculoPlaca" ? { vehiculoPlacaDetalleSiniestro: value } : {}),
+      ...(name === "gravedadDetalleSiniestro" ? { gravedad: value } : {}),
+      ...(name === "gravedad" ? { gravedadDetalleSiniestro: value } : {}),
+      ...(name === "cantidadAlcohol" ? { cantidadAlcoholemia: value } : {}),
+      ...(name === "cantidadAlcoholemia" ? { cantidadAlcohol: value } : {}),
     }));
   };
 
@@ -1535,6 +1555,7 @@ export default function CreateSiniestroWizard({
     setForm((prev) => ({
       ...prev,
       vehiculoPlaca: value,
+      vehiculoPlacaDetalleSiniestro: value,
     }));
     setPlacaQuery(value);
   };
@@ -1780,9 +1801,9 @@ export default function CreateSiniestroWizard({
         }
       });
 
-      console.log("Payload siniestro:", payload);
+      let savedResponse = null;
       if (mode === "edit") {
-        await ApiService.put(
+        savedResponse = await ApiService.put(
           `/Siniestro/Actualizar/${siniestroId || form.siniestroId || ""}`,
           formData,
           {
@@ -1790,12 +1811,11 @@ export default function CreateSiniestroWizard({
           }
         );
       } else {
-        console.log("FormData siniestro:", formData);
-        // await ApiService.post("/Siniestro/Crear", formData, {
-        //   headers: { "Content-Type": "multipart/form-data" },
-        // });
+        savedResponse = await ApiService.post("/Siniestro/Crear", formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
       }
-      onSaved?.();
+      onSaved?.(savedResponse);
     } catch (err) {
       console.error("Error guardando siniestro", err);
       setError(
@@ -1907,6 +1927,13 @@ export default function CreateSiniestroWizard({
                 estadosLoading={estadosLoading}
                 situacionOptions={situacionOptions}
                 situacionesLoading={situacionesLoading}
+                placaOptions={placaOptions}
+                placaLoading={placaLoading}
+                vehiculosLoading={vehiculosLoading}
+                allowCreateCausal
+                onCreateCausal={() => setCreateCausalModalOpen(true)}
+                onCreatePlaca={() => setVehicularUnidadesModalOpen(true)}
+                polizaId={polizaIdNumber}
               />
             )}
             {!isTransportes && (
@@ -1922,6 +1949,9 @@ export default function CreateSiniestroWizard({
                 comisariasLoading={comisariasLoading}
                 comisariaQuery={comisariaQuery}
                 handleComisariaChange={handleComisariaChange}
+                placaOptions={placaOptions}
+                placaLoading={placaLoading}
+                vehiculosLoading={vehiculosLoading}
                 allowCreateCausal
                 onCreateCausal={() => setCreateCausalModalOpen(true)}
                 onCreatePlaca= {() => setVehicularUnidadesModalOpen(true)}
@@ -1994,7 +2024,7 @@ export default function CreateSiniestroWizard({
               />
             </section>
 
-            {(
+            {!isTransportes && (
               <section>
                 <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
                   Estado del siniestro

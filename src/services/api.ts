@@ -1,6 +1,6 @@
 import axios, { AxiosRequestConfig } from "axios";
 
-export const API_BASE_URL = "https://localhost:7143/api";
+export const API_BASE_URL = "http://localhost:5078/api";
 //export const API_BASE_URL = "https://api.megacorredores.pe/api";
 
 const api = axios.create({

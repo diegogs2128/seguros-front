@@ -19,11 +19,33 @@ export default function SiniestroDetalles({
   comisariasLoading,
   comisariaQuery,
   handleComisariaChange,  
+  placaOptions = [],
+  placaLoading = false,
+  vehiculosLoading = false,
   allowCreateCausal = false,
   onCreateCausal,
   onCreatePlaca,
   polizaId, 
 }) {
+  const getVehiculoPlaca = (vehiculo) =>
+    vehiculo?.placa ??
+    vehiculo?.Placa ??
+    vehiculo?.vehiculoPlaca ??
+    vehiculo?.VehiculoPlaca ??
+    "";
+
+  const getVehiculoLabel = (vehiculo) => {
+    const placa = getVehiculoPlaca(vehiculo);
+    const detalles = [
+      vehiculo?.marca ?? vehiculo?.Marca,
+      vehiculo?.modelo ?? vehiculo?.Modelo,
+      vehiculo?.anio ?? vehiculo?.Anio ?? vehiculo?.anioFabricacion,
+    ]
+      .filter(Boolean)
+      .join(" - ");
+    return detalles ? `${placa} | ${detalles}` : placa;
+  };
+
   return (
     <section>
       <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
@@ -98,16 +120,35 @@ export default function SiniestroDetalles({
               name="vehiculoPlacaDetalleSiniestro"
               value={form.vehiculoPlacaDetalleSiniestro || ""}
               onChange={handleChange}
+              list="vehiculo-placa-suggestions"
               className="form-input mt-1 w-full"
+              placeholder={
+                placaLoading || vehiculosLoading
+                  ? "Buscando placas..."
+                  : "Ingrese o seleccione la placa"
+              }
             />
+            <datalist id="vehiculo-placa-suggestions">
+              {placaOptions.map((option, index) => {
+                const placa = getVehiculoPlaca(option);
+                if (!placa) return null;
+                return (
+                  <option
+                    key={`${placa}-${index}`}
+                    value={placa}
+                    label={getVehiculoLabel(option)}
+                  />
+                );
+              })}
+            </datalist>
         </div>
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-slate-600">
             Detalle de la pérdida
           </label>
           <textarea
-            name="observaciones"
-            value={form.observaciones || ""}
+            name="detallePerdida"
+            value={form.detallePerdida || ""}
             onChange={handleChange}
             rows={3}
             className="form-textarea mt-1 w-full"

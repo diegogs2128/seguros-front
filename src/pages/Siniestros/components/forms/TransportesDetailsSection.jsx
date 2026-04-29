@@ -35,15 +35,8 @@ export function TransporteReporteSection({ form, handleChange }) {
   return (
     <Section title="Datos de reporte">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Persona declarante" name="personaDeclarante" form={form} onChange={handleChange} />
-        <Field label="Contacto" name="contactoDeclarante" form={form} onChange={handleChange} />
-        <Field label="Correo" name="emailContacto" form={form} onChange={handleChange} type="email" />
         <Field label="Fecha aviso al corredor de seguros" name="fechaAvisoCorredor" form={form} onChange={handleChange} type="date" />
         <Field label="Fecha aviso a la empresa de seguros" name="fechaAvisoAseguradora" form={form} onChange={handleChange} type="date" />
-        <Field label="Fecha de reporte" name="fechaReporte" form={form} onChange={handleChange} type="date" />
-        <Field label="Hora de reporte" name="horaReporte" form={form} onChange={handleChange} type="time" />
-        <Field label="Fecha de siniestro" name="fechaSiniestro" form={form} onChange={handleChange} type="date" required />
-        <Field label="Hora de siniestro" name="horaSiniestro" form={form} onChange={handleChange} type="time" required />
         <div>
           <label className="block text-sm font-medium text-slate-600">Comentario</label>
           <select
@@ -131,6 +124,13 @@ export default function TransportesDetailsSection(props) {
     handleComisariaChange,
     estadoOptionsNormalized,
     estadosLoading,
+    placaOptions,
+    placaLoading,
+    vehiculosLoading,
+    allowCreateCausal,
+    onCreateCausal,
+    onCreatePlaca,
+    polizaId,
   } = props;
 
   return (
@@ -148,6 +148,13 @@ export default function TransportesDetailsSection(props) {
         comisariasLoading={comisariasLoading}
         comisariaQuery={comisariaQuery}
         handleComisariaChange={handleComisariaChange}
+        placaOptions={placaOptions}
+        placaLoading={placaLoading}
+        vehiculosLoading={vehiculosLoading}
+        allowCreateCausal={allowCreateCausal}
+        onCreateCausal={onCreateCausal}
+        onCreatePlaca={onCreatePlaca}
+        polizaId={polizaId}
         showPlaca
       />
       <TransporteAjustadorSection form={form} handleChange={handleChange} />
