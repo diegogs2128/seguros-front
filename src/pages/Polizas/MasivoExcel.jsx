@@ -3,8 +3,12 @@ import Swal from "sweetalert2";
 import {
   ArrowPathIcon,
   BuildingOffice2Icon,
+  CheckCircleIcon,
+  ClipboardDocumentListIcon,
   DocumentArrowUpIcon,
+  MinusCircleIcon,
   Squares2X2Icon,
+  XCircleIcon,
 } from "@heroicons/react/24/outline";
 import ApiService from "../../services/api";
 
@@ -24,6 +28,7 @@ export default function MasivoExcel() {
   const [loadingCombos, setLoadingCombos] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
+  const [resultado, setResultado] = useState(null);
 
   useEffect(() => {
     const cargarCombos = async () => {
@@ -148,10 +153,42 @@ export default function MasivoExcel() {
     formData.append("Archivo", archivo);
 
     setProcessing(true);
+    setResultado(null);
     try {
       const result = await ApiService.post(PROCESS_ENDPOINT, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
+
+      const data = result?.data;
+      const hasFile = data?.archivoBase64 && data?.nombreArchivo;
+
+      if (hasFile) {
+        const byteCharacters = atob(data.archivoBase64);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+          byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], {
+          type: data.contentType || "application/octet-stream",
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = data.nombreArchivo;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+
+        setResultado({
+          filasProcesadas: data.filasProcesadas ?? 0,
+          filasExitosas: data.filasExitosas ?? 0,
+          filasConError: data.filasConError ?? 0,
+          filasOmitidas: data.filasOmitidas ?? 0,
+          nombreArchivo: data.nombreArchivo,
+        });
+      }
 
       const message =
         result?.message ||
@@ -307,6 +344,148 @@ export default function MasivoExcel() {
           </button>
         </div>
       </form>
+
+      {resultado && (
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-[0.2em] text-violet-600">
+                Resultado del procesamiento
+              </p>
+              <h2 className="mt-1 text-lg font-semibold text-gray-900">
+                Resumen de importacion
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setResultado(null)}
+              className="text-sm text-gray-500 hover:text-gray-700"
+            >
+              Cerrar
+            </button>
+          </div>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex items-center gap-4 rounded-xl border border-violet-100 bg-violet-50 p-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-100">
+                <ClipboardDocumentListIcon className="h-6 w-6 text-violet-600" />
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-violet-600">
+                  Procesadas
+                </p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {resultado.filasProcesadas}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 rounded-xl border border-green-100 bg-green-50 p-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-100">
+                <CheckCircleIcon className="h-6 w-6 text-green-600" />
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-green-600">
+                  Exitosas
+                </p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {resultado.filasExitosas}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 rounded-xl border border-red-100 bg-red-50 p-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100">
+                <XCircleIcon className="h-6 w-6 text-red-600" />
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-red-600">
+                  Con error
+                </p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {resultado.filasConError}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gray-100">
+                <MinusCircleIcon className="h-6 w-6 text-gray-600" />
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-wide text-gray-600">
+                  Omitidas
+                </p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {resultado.filasOmitidas}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-3 rounded-xl border border-gray-100 bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-2">
+              <DocumentArrowUpIcon className="h-5 w-5 text-gray-400" />
+              <p className="text-sm text-gray-700">
+                Archivo generado:{" "}
+                <span className="font-medium text-gray-900">
+                  {resultado.nombreArchivo}
+                </span>
+              </p>
+            </div>
+            <p className="text-xs text-green-600 font-medium">
+              Archivo descargado automaticamente
+            </p>
+          </div>
+
+          {resultado.filasProcesadas > 0 && (
+            <div className="mt-5">
+              <div className="flex items-center justify-between text-xs font-medium text-gray-500 mb-2">
+                <span>Tasa de exito</span>
+                <span>
+                  {((resultado.filasExitosas / resultado.filasProcesadas) * 100).toFixed(1)}%
+                </span>
+              </div>
+              <div className="h-3 w-full overflow-hidden rounded-full bg-gray-200">
+                <div className="flex h-full">
+                  <div
+                    className="bg-green-500 transition-all"
+                    style={{
+                      width: `${(resultado.filasExitosas / resultado.filasProcesadas) * 100}%`,
+                    }}
+                  />
+                  <div
+                    className="bg-red-500 transition-all"
+                    style={{
+                      width: `${(resultado.filasConError / resultado.filasProcesadas) * 100}%`,
+                    }}
+                  />
+                  <div
+                    className="bg-gray-400 transition-all"
+                    style={{
+                      width: `${(resultado.filasOmitidas / resultado.filasProcesadas) * 100}%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="mt-2 flex gap-4 text-xs text-gray-500">
+                <span className="flex items-center gap-1">
+                  <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
+                  Exitosas
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="inline-block h-2 w-2 rounded-full bg-red-500" />
+                  Con error
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="inline-block h-2 w-2 rounded-full bg-gray-400" />
+                  Omitidas
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
