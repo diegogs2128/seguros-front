@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import ApiService from "../../services/api";
 import { AuthContext } from "../../context/AuthContext";
 import { MenuContext } from "../../context/MenuContext";
-import { useMicrosoftAuth } from "../../config/auth";
+import { useMicrosoftAuth as shouldUseMicrosoftAuth } from "../../config/auth";
 import logo from "./../../images/logo.png";
 
 export default function Login() {
@@ -15,7 +15,8 @@ export default function Login() {
   const { loginWithMicrosoft, loginUser, user } = useContext(AuthContext);
   const { setMenu } = useContext(MenuContext);
   const navigate = useNavigate();
-  const useMicrosoftAuth = import.meta.env.VITE_AUTH_USE_MICROSOFT === "true";
+  //const useMicrosoftAuth = shouldUseMicrosoftAuth;
+  const useMicrosoftAuth = false;
 
   useEffect(() => {
     const fetchMenuAndRedirect = async () => {

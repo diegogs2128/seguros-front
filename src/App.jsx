@@ -24,6 +24,7 @@ import Productos from "./pages/Productos/Productos";
 import CompaniaComision from "./pages/CompaniaComision/CompaniaComision";
 import NuevaPolizaPasoCliente from "./pages/Polizas/Registro/Create";
 import RegistroPdf from "./pages/Polizas/RegistroPdf";
+import MasivoExcel from "./pages/Polizas/MasivoExcel";
 import RepartoGeneralComision from "./pages/RepartoGeneralComisiones/RepartoGeneralComisiones";
 import PolizaList from "./pages/Polizas/Polizas/PolizaList";
 import DetallePrimas from "./pages/Polizas/Primas/DetallePrimas";
@@ -92,6 +93,7 @@ function App() {
         <Route path="/gestion/distrito" element={<Distritos />} />
         <Route path="/gestion/cliente" element={<Clientes />} />
         <Route path="/poliza/registro" element={<NuevaPolizaPasoCliente />} />
+        <Route path="/poliza/masivoexcel" element={<MasivoExcel />} />
         <Route path="/poliza/registro-pdf" element={<RegistroPdf />} />
         <Route path="/polizas/:id/primas" element={<DetallePrimas />} />
         <Route path="/polizas/:id/extractos" element={<ExtractoView />} />
