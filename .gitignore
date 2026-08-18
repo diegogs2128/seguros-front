@@ -112,3 +112,4 @@ dist-ssr/
 *.sln
 *.sw?
 
+node_modules

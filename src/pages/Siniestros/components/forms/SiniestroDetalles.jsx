@@ -1,5 +1,6 @@
 import React from "react";
 import { PlusIcon } from "@heroicons/react/24/outline";
+import { FieldError, fieldAria, fieldClass } from "./FieldFeedback";
 
 const comentarioOptions = [
   { value: "", label: "Seleccione una opción" },
@@ -18,15 +19,19 @@ export default function SiniestroDetalles({
   comisariaOptions,
   comisariasLoading,
   comisariaQuery,
-  handleComisariaChange,  
+  handleComisariaChange,
   placaOptions = [],
   placaLoading = false,
   vehiculosLoading = false,
   allowCreateCausal = false,
   onCreateCausal,
   onCreatePlaca,
-  polizaId, 
+  polizaId,
+  errors = {},
 }) {
+  const inputClass = (name) => fieldClass(errors, name, "form-input mt-1 w-full");
+  const selectClass = (name) => fieldClass(errors, name, "form-select mt-1 w-full");
+
   const getVehiculoPlaca = (vehiculo) =>
     vehiculo?.placa ??
     vehiculo?.Placa ??
@@ -61,8 +66,10 @@ export default function SiniestroDetalles({
             name="localidad"
             value={form.localidad || ""}
             onChange={handleChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("localidad")}
+            {...fieldAria(errors, "localidad")}
           />
+          <FieldError errors={errors} name="localidad" />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
@@ -73,9 +80,11 @@ export default function SiniestroDetalles({
             name="lugarSiniestro"
             value={form.lugarSiniestro || ""}
             onChange={handleChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("lugarSiniestro")}
+            {...fieldAria(errors, "lugarSiniestro")}
           />
-        </div>        
+          <FieldError errors={errors} name="lugarSiniestro" />
+        </div>
         <div>
           <div className="flex items-center justify-between gap-2">
             <label className="block text-sm font-medium text-slate-600">Causal</label>
@@ -94,8 +103,9 @@ export default function SiniestroDetalles({
             name="causalId"
             value={form.causalId || ""}
             onChange={handleChange}
-            className="form-select mt-1 w-full"
+            className={selectClass("causalId")}
             disabled={causalesLoading && !causalOptions.length}
+            {...fieldAria(errors, "causalId")}
           >
             <option value="">
               {causalesLoading ? "Cargando causales..." : "Seleccione una causal"}
@@ -106,6 +116,7 @@ export default function SiniestroDetalles({
               </option>
             ))}
           </select>
+          <FieldError errors={errors} name="causalId" />
         </div>
         <div>
           <div className="flex items-center justify-between gap-2">
@@ -114,20 +125,22 @@ export default function SiniestroDetalles({
               <PlusIcon className="h-4 w-4" />Nueva Placa
             </button>
           </div>
-            
+
             <input
               type="text"
               name="vehiculoPlacaDetalleSiniestro"
               value={form.vehiculoPlacaDetalleSiniestro || ""}
               onChange={handleChange}
               list="vehiculo-placa-suggestions"
-              className="form-input mt-1 w-full"
+              className={inputClass("vehiculoPlacaDetalleSiniestro")}
               placeholder={
                 placaLoading || vehiculosLoading
                   ? "Buscando placas..."
                   : "Ingrese o seleccione la placa"
               }
+              {...fieldAria(errors, "vehiculoPlacaDetalleSiniestro")}
             />
+            <FieldError errors={errors} name="vehiculoPlacaDetalleSiniestro" />
             <datalist id="vehiculo-placa-suggestions">
               {placaOptions.map((option, index) => {
                 const placa = getVehiculoPlaca(option);
@@ -151,8 +164,10 @@ export default function SiniestroDetalles({
             value={form.detallePerdida || ""}
             onChange={handleChange}
             rows={3}
-            className="form-textarea mt-1 w-full"
+            className={fieldClass(errors, "detallePerdida", "form-textarea mt-1 w-full")}
+            {...fieldAria(errors, "detallePerdida")}
           />
+          <FieldError errors={errors} name="detallePerdida" />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">Terceros</label>
@@ -161,8 +176,10 @@ export default function SiniestroDetalles({
             name="tercerosDetalleSiniestro"
             value={form.tercerosDetalleSiniestro || ""}
             onChange={handleChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("tercerosDetalleSiniestro")}
+            {...fieldAria(errors, "tercerosDetalleSiniestro")}
           />
+          <FieldError errors={errors} name="tercerosDetalleSiniestro" />
         </div>
 
         {/* Después de "gravedad", deben ir "denuncia", "comisaría", "número de denuncia", "fecha de denuncia", "comentario", "alcoholemia", "cantidad de alcohol" y "comentario". */}
@@ -174,8 +191,10 @@ export default function SiniestroDetalles({
             name="gravedadDetalleSiniestro"
             value={form.gravedadDetalleSiniestro || ""}
             onChange={handleChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("gravedadDetalleSiniestro")}
+            {...fieldAria(errors, "gravedadDetalleSiniestro")}
           />
+          <FieldError errors={errors} name="gravedadDetalleSiniestro" />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">Denuncia</label>
@@ -183,13 +202,15 @@ export default function SiniestroDetalles({
             name="tipoDenuncia"
             value={form.tipoDenuncia || ""}
             onChange={handleChange}
-            className="form-select mt-1 w-full"
+            className={selectClass("tipoDenuncia")}
+            {...fieldAria(errors, "tipoDenuncia")}
           >
             <option value="">Seleccione una opción</option>
             <option value="corresponde">Corresponde</option>
             <option value="exoneracion">Exoneración</option>
             <option value="no_realizada">No se realizó</option>
           </select>
+          <FieldError errors={errors} name="tipoDenuncia" />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">Comisaría</label>
@@ -199,14 +220,16 @@ export default function SiniestroDetalles({
             value={comisariaQuery}
             onChange={(e) => handleComisariaChange(e.target.value)}
             list="comisaria-suggestions"
-            className="form-input mt-1 w-full"
+            className={fieldClass(errors, "comisariaId", "form-input mt-1 w-full")}
             placeholder={
               comisariasLoading
                 ? "Buscando comisarías..."
                 : "Escriba para buscar la comisaría"
             }
             disabled={comisariasLoading && !comisariaOptions.length}
+            {...fieldAria(errors, "comisariaId")}
           />
+          <FieldError errors={errors} name="comisariaId" />
           <datalist id="comisaria-suggestions">
             {comisariaOptions.map((option) => (
               <option key={option.id} value={`${option.nombre} (${option.id})`}>
@@ -224,8 +247,10 @@ export default function SiniestroDetalles({
             name="nroDenuncia"
             value={form.nroDenuncia || ""}
             onChange={handleChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("nroDenuncia")}
+            {...fieldAria(errors, "nroDenuncia")}
           />
+          <FieldError errors={errors} name="nroDenuncia" />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
@@ -236,17 +261,20 @@ export default function SiniestroDetalles({
             name="fechaDenuncia"
             value={form.fechaDenuncia || ""}
             onChange={handleChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("fechaDenuncia")}
+            {...fieldAria(errors, "fechaDenuncia")}
           />
-        </div>        
+          <FieldError errors={errors} name="fechaDenuncia" />
+        </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">Alcoholemia</label>
           <select
             name="alcoholemiaId"
             value={form.alcoholemiaId || ""}
             onChange={handleChange}
-            className="form-select mt-1 w-full"
+            className={selectClass("alcoholemiaId")}
             disabled={alcoholemiasLoading && !alcoholemiaOptions.length}
+            {...fieldAria(errors, "alcoholemiaId")}
           >
             <option value="">
               {alcoholemiasLoading ? "Cargando alcoholemias..." : "Seleccione una opción"}
@@ -257,10 +285,12 @@ export default function SiniestroDetalles({
               </option>
             ))}
           </select>
+          <FieldError errors={errors} name="alcoholemiaId" />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
             Cantidad de alcohol
+            {requiresAlcoholQuantity && <span className="text-red-500"> *</span>}
           </label>
           <input
             type="number"
@@ -268,8 +298,10 @@ export default function SiniestroDetalles({
             name="cantidadAlcoholemia"
             value={form.cantidadAlcoholemia || ""}
             onChange={handleChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("cantidadAlcoholemia")}
+            {...fieldAria(errors, "cantidadAlcoholemia")}
           />
+          <FieldError errors={errors} name="cantidadAlcoholemia" />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">Comentario</label>
@@ -277,7 +309,8 @@ export default function SiniestroDetalles({
             name="comentarioDenuncia"
             value={form.comentarioDenuncia || ""}
             onChange={handleChange}
-            className="form-select mt-1 w-full"
+            className={selectClass("comentarioDenuncia")}
+            {...fieldAria(errors, "comentarioDenuncia")}
           >
             {comentarioOptions.map((item) => (
               <option key={item.value} value={item.value}>
@@ -285,8 +318,9 @@ export default function SiniestroDetalles({
               </option>
             ))}
           </select>
+          <FieldError errors={errors} name="comentarioDenuncia" />
         </div>
-        
+
       </div>
     </section>
   );

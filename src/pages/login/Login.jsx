@@ -72,9 +72,9 @@ export default function Login() {
     } catch (err) {
       setError(
         err?.message ||
-          (useMicrosoftAuth
-            ? "Error al iniciar sesión con Microsoft. Intenta nuevamente."
-            : "Error al iniciar sesión. Intenta nuevamente.")
+        (useMicrosoftAuth
+          ? "Error al iniciar sesión con Microsoft. Intenta nuevamente."
+          : "Error al iniciar sesión. Intenta nuevamente.")
       );
     } finally {
       setAuthenticating(false);

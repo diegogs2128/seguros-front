@@ -142,6 +142,31 @@ export const getSiniestroSectionOrder = (isTransportes) => {
   ];
 };
 
+/**
+ * Indica si una persona del formulario tiene algún dato cargado.
+ * Debe coincidir con el criterio de buildSiniestroPayload, porque de eso depende
+ * que el índice del payload se corresponda con el rastro.
+ */
+const personaTieneDatos = (persona) =>
+  Object.values(persona || {}).some((value) => {
+    if (typeof value === "string") return value.trim() !== "";
+    return value != null && value !== "";
+  });
+
+/**
+ * Devuelve, en el mismo orden en que buildSiniestroPayload arma
+ * PersonasInvolucradas, a qué pestaña e índice del formulario corresponde cada
+ * persona enviada. Sirve para traducir un error del backend del estilo
+ * personasInvolucradas[2].documentoIdentidad al campo visible en pantalla.
+ */
+export const buildPersonaTrail = ({ personas, personaTabs }) =>
+  personaTabs.flatMap((tab) => {
+    const lista = tab.multiple ? personas[tab.key] || [] : [personas[tab.key]];
+    return lista
+      .map((persona, indice) => (personaTieneDatos(persona) ? { tabKey: tab.key, indice } : null))
+      .filter(Boolean);
+  });
+
 export const buildSiniestroPayload = ({
   form,
   personas,
@@ -200,6 +225,9 @@ export const buildSiniestroPayload = ({
     Fecha: mov.timestamp || mov.fecha,
     FechaMostrar: mov.fecha,
     Gestion: mov.gestion,
+    // El backend guarda Responsable y Acciones en columnas distintas; antes
+    // recibía la descripción en las dos y el comercial elegido se perdía.
+    Responsable: mov.comercialSiniestroNombre || null,
     Descripcion: mov.descripcion || null,
     ProximoPaso: toDateOnly(mov.proximoPaso),
     ComercialSiniestroId: toNumberOrNull(mov.comercialSiniestroId),

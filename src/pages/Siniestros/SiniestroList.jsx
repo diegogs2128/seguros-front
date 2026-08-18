@@ -282,6 +282,25 @@ export default function SiniestroList() {
 
   const handleSubmitMovement = async () => {
     if (!movementTarget) return;
+
+    // Validación previa: la gestión es obligatoria en la BD y el próximo paso
+    // no puede quedar antes de la fecha del movimiento.
+    if (!movementForm.gestion.trim()) {
+      setMovementError("Ingrese la gestión realizada.");
+      return;
+    }
+    if (!movementForm.fecha) {
+      setMovementError("Indique la fecha del movimiento.");
+      return;
+    }
+    if (
+      movementForm.proximoPasoFecha &&
+      movementForm.proximoPasoFecha < movementForm.fecha
+    ) {
+      setMovementError("El próximo paso no puede ser anterior a la fecha del movimiento.");
+      return;
+    }
+
     setMovementLoading(true);
     setMovementError("");
     try {
@@ -297,8 +316,9 @@ export default function SiniestroList() {
         }
       );
 
-
       setMovementOpen(false);
+      // Recargar: el movimiento puede haber cambiado datos visibles del listado.
+      fetchSiniestros();
     } catch (err) {
       console.error("Error registrando movimiento", err);
       setMovementError(
@@ -534,13 +554,13 @@ export default function SiniestroList() {
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={10} className="px-4 py-10 text-center text-slate-500">
                     Cargando siniestros...
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-10 text-center text-slate-500">
+                  <td colSpan={10} className="px-4 py-10 text-center text-slate-500">
                     No se encontraron siniestros con los filtros aplicados.
                   </td>
                 </tr>

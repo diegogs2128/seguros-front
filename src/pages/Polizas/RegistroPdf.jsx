@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ApiService from "../../services/api";
 import Swal from "sweetalert2";
+import { tomarArchivoCompartido } from "../../services/archivoCompartido";
 
 export default function RegistroPdf() {
   const [ejecutivos, setEjecutivos] = useState([]);
@@ -12,8 +13,14 @@ export default function RegistroPdf() {
   const [monedas, setMonedas] = useState([]);
   const [formasPago, setFormasPago] = useState([]);
   const [dataList, setDataList] = useState([]);
+  const [tiposVigencia, setTiposVigencia] = useState([]);
   const [loading, setLoading] = useState(false);
   const [polizaData, setPolizaData] = useState(null);
+  // Qué no pudo resolver el análisis: RUC no registrado, moneda desconocida, fecha
+  // ilegible. Antes esos campos quedaban vacíos sin explicación.
+  const [advertencias, setAdvertencias] = useState([]);
+  const [errorCombos, setErrorCombos] = useState("");
+  const [cliente, setCliente] = useState(null);
   const [form, setForm] = useState({
     ejecutivoId: "",
     companiaId: "",
@@ -22,6 +29,17 @@ export default function RegistroPdf() {
     ciudadId: "",
     archivo: null,
   });
+  // Nombre del PDF que llegó desde la bandeja de correos. El input file no se puede
+  // rellenar por código, así que esto le confirma al usuario qué archivo está cargado.
+  const [archivoDeCorreo, setArchivoDeCorreo] = useState("");
+
+  useEffect(() => {
+    const compartido = tomarArchivoCompartido("registro-poliza");
+    if (compartido) {
+      setForm((f) => ({ ...f, archivo: compartido.file }));
+      setArchivoDeCorreo(compartido.file.name);
+    }
+  }, []);
 
   useEffect(() => {
     const loadCombos = async () => {
@@ -34,6 +52,7 @@ export default function RegistroPdf() {
           resGarantias,
           resMonedas,
           resFormaPago,
+          resTipoVigencia,
         ] = await Promise.all([
           ApiService.get("/Trabajador/ObtenerComerciales"),
           ApiService.get("/Producto/ObtenerProductosCompaniaRamos"),
@@ -42,7 +61,9 @@ export default function RegistroPdf() {
           ApiService.get("/Garantia/Obtener"),
           ApiService.get("/Moneda/Obtener"),
           ApiService.get("/FormaPago/Obtener"),
+          ApiService.get("/TipoVigencia/Obtener"),
         ]);
+        setTiposVigencia(resTipoVigencia.data || []);
         setEjecutivos(resEjecutivos.data || []);
         setEstados(resEstados.data || []);
         setCiudades(resCiudades.data || []);
@@ -62,7 +83,9 @@ export default function RegistroPdf() {
           companiaNombre,
         }));
         setCompanias(uniqueComp);
-      } catch {
+      } catch (err) {
+        // Antes esto se tragaba el error: los combos quedaban vacíos y la pantalla parecía
+        // rota sin decir por qué.
         setEjecutivos([]);
         setEstados([]);
         setCiudades([]);
@@ -70,10 +93,31 @@ export default function RegistroPdf() {
         setCompanias([]);
         setMonedas([]);
         setFormasPago([]);
+        setTiposVigencia([]);
+        setErrorCombos(
+          err.response?.data?.message ||
+            "No se pudieron cargar los catálogos. Recargue la página o avise a soporte."
+        );
       }
     };
     loadCombos();
   }, []);
+
+  // Muestra de quién es la póliza en lugar de dejar solo el número interno de cliente.
+  useEffect(() => {
+    const id = polizaData?.idCliente;
+    if (!id) {
+      setCliente(null);
+      return;
+    }
+    let vigente = true;
+    ApiService.get(`/Cliente/Obtener?clienteId=${id}`)
+      .then((r) => vigente && setCliente(r.data || null))
+      .catch(() => vigente && setCliente(null));
+    return () => {
+      vigente = false;
+    };
+  }, [polizaData?.idCliente]);
 
   useEffect(() => {
     if (form.companiaId) {
@@ -97,6 +141,7 @@ export default function RegistroPdf() {
 
   const handleFile = (e) => {
     setForm((f) => ({ ...f, archivo: e.target.files[0] }));
+    setArchivoDeCorreo("");
   };
 
   const parseValue = (type, value) => {
@@ -135,11 +180,28 @@ export default function RegistroPdf() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.archivo) {
-      Swal.fire("Error", "Debe seleccionar un archivo PDF", "error");
+
+    // El backend arma el prompt con la compañía y el movimiento elegidos. Enviarlos vacíos
+    // hacía que el análisis se ejecutara igual, con un prompt incompleto y resultados poco
+    // confiables, así que se validan acá.
+    const faltantes = [
+      [!form.ejecutivoId, "Ejecutivo"],
+      [!form.companiaId, "Compañía"],
+      [!form.productoId, "Producto"],
+      [!form.polizaEstadoId, "Estado Póliza"],
+      [!form.ciudadId, "Ciudad"],
+      [!form.archivo, "Archivo PDF"],
+    ]
+      .filter(([falta]) => falta)
+      .map(([, nombre]) => nombre);
+
+    if (faltantes.length > 0) {
+      Swal.fire("Faltan datos", `Complete: ${faltantes.join(", ")}.`, "warning");
       return;
     }
+
     setLoading(true);
+    setAdvertencias([]);
     try {
       const data = new FormData();
       data.append("IdEjecutivo", form.ejecutivoId);
@@ -152,6 +214,7 @@ export default function RegistroPdf() {
         headers: { "Content-Type": "multipart/form-data" },
       });
       setPolizaData(res.data ?? null);
+      setAdvertencias(res.data?.advertencias || []);
     } catch (err) {
       Swal.fire(
         "Error",
@@ -163,11 +226,45 @@ export default function RegistroPdf() {
   };
 
   const handleRegister = async () => {
+    // Lo que se va a guardar lo completó un modelo a partir de un PDF, así que conviene
+    // que el usuario confirme, y bloquear lo que sabemos que va a fallar.
+    const bloqueantes = [
+      [!polizaData?.numero, "el número de póliza"],
+      [!polizaData?.idCliente, "el cliente"],
+      [!polizaData?.idMoneda, "la moneda"],
+      [!polizaData?.fechaInicioVigencia, "el inicio de vigencia"],
+      [!polizaData?.fechaFinVigencia, "el fin de vigencia"],
+    ]
+      .filter(([falta]) => falta)
+      .map(([, nombre]) => nombre);
+
+    if (bloqueantes.length > 0) {
+      Swal.fire("Faltan datos", `Debe completar ${bloqueantes.join(", ")}.`, "warning");
+      return;
+    }
+
+    const { isConfirmed } = await Swal.fire({
+      title: "¿Registrar la póliza?",
+      html:
+        `Se creará la póliza <b>${polizaData.numero}</b>` +
+        (cliente?.razonSocial ? ` de <b>${cliente.razonSocial}</b>` : "") +
+        `, con ${polizaData.polizaPrimaCuotas?.length || 0} cuota(s).` +
+        (advertencias.length
+          ? `<br><br><span style="color:#b45309">Hay ${advertencias.length} advertencia(s) del análisis.</span>`
+          : ""),
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Registrar",
+      cancelButtonText: "Revisar",
+    });
+    if (!isConfirmed) return;
+
     try {
       setLoading(true);
       await ApiService.post("/Poliza/Crear", polizaData);
       Swal.fire("Éxito", "Póliza registrada correctamente", "success");
       setPolizaData(null);
+      setAdvertencias([]);
       setForm({
         ejecutivoId: "",
         companiaId: "",
@@ -187,8 +284,18 @@ export default function RegistroPdf() {
   };
 
   return (
-    <div className="max-w-3x12 mx-auto bg-white rounded-2xl p-8 shadow">
+    // Antes decía "max-w-3x12", que no es una clase de Tailwind y no existía en el CSS
+    // compilado: el contenedor no tenía ancho máximo y el formulario se estiraba a
+    // pantalla completa.
+    <div className="max-w-7xl mx-auto bg-white rounded-2xl p-8 shadow">
       <h1 className="text-2xl font-bold mb-6">Registro de Póliza desde PDF</h1>
+
+      {errorCombos && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {errorCombos}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -279,6 +386,12 @@ export default function RegistroPdf() {
               onChange={handleFile}
               className="form-input w-full"
             />
+            {archivoDeCorreo && (
+              <p className="mt-1 text-xs text-violet-700">
+                Cargado desde el correo: <strong>{archivoDeCorreo}</strong>.
+                Selecciona otro archivo si deseas reemplazarlo.
+              </p>
+            )}
           </div>
         </div>
         <div className="text-right">
@@ -293,6 +406,22 @@ export default function RegistroPdf() {
       {polizaData && (
         <div className="mt-8 space-y-6">
           <h2 className="text-xl font-semibold">Datos detectados</h2>
+
+          {advertencias.length > 0 && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              <p className="font-semibold">
+                El análisis no pudo resolver {advertencias.length} dato(s):
+              </p>
+              <ul className="mt-1 list-disc pl-5 space-y-0.5">
+                {advertencias.map((a, i) => (
+                  <li key={i}>{a}</li>
+                ))}
+              </ul>
+              <p className="mt-1 text-xs">
+                Complételos abajo antes de registrar. Lo que no aparece acá se leyó del documento.
+              </p>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">Número</label>
@@ -353,18 +482,32 @@ export default function RegistroPdf() {
                 onChange={handleDataChange}
                 className="form-input w-full"
               />
+              {/* El campo guarda un identificador interno; sin el nombre al lado, el
+                  usuario no tiene forma de saber si apunta al cliente correcto. */}
+              <p className={`mt-1 text-xs ${cliente ? "text-slate-500" : "text-amber-700"}`}>
+                {cliente
+                  ? `${cliente.numeroDocumento || ""} · ${cliente.razonSocial || ""}`
+                  : polizaData.idCliente
+                  ? "No se encontró ese cliente."
+                  : "Sin cliente asignado: regístrelo y vuelva a analizar el documento."}
+              </p>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">
                 Tipo Vigencia
               </label>
-              <input
-                type="number"
+              <select
                 name="idTipoVigencia"
                 value={polizaData.idTipoVigencia ?? ""}
                 onChange={handleDataChange}
-                className="form-input w-full"
-              />
+                className="form-select w-full">
+                <option value="">Seleccione...</option>
+                {tiposVigencia.map((t) => (
+                  <option key={t.tipoVigenciaId ?? t.id} value={t.tipoVigenciaId ?? t.id}>
+                    {t.nombre}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">

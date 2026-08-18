@@ -1,4 +1,5 @@
 // components/siniestro/InformacionGeneral.jsx
+import { FieldError, fieldAria, fieldClass } from "./FieldFeedback";
 
 export default function InformacionGeneral({
   form,
@@ -6,7 +7,11 @@ export default function InformacionGeneral({
   mode,
   estadosLoading,
   estadoOptionsNormalized,
+  errors = {},
 }) {
+  const inputClass = (name) => fieldClass(errors, name, "form-input mt-1 w-full");
+  const selectClass = (name) => fieldClass(errors, name, "form-select mt-1 w-full");
+
   return (
     <section>
       <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
@@ -22,9 +27,11 @@ export default function InformacionGeneral({
             name="nroSiniestroCompania"
             value={form.nroSiniestroCompania}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("nroSiniestroCompania")}
             placeholder="Ingrese el número entregado por la compañía"
+            {...fieldAria(errors, "nroSiniestroCompania")}
           />
+          <FieldError errors={errors} name="nroSiniestroCompania" />
         </div>
 
         <div>
@@ -36,9 +43,11 @@ export default function InformacionGeneral({
             name="ejecutivoCia"
             value={form.ejecutivoCia}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("ejecutivoCia")}
             placeholder="Ingrese el ejecutivo asignado"
+            {...fieldAria(errors, "ejecutivoCia")}
             />
+            <FieldError errors={errors} name="ejecutivoCia" />
         </div>
         <div>
             <label className="block text-sm font-medium text-slate-600">
@@ -49,8 +58,10 @@ export default function InformacionGeneral({
             name="fechaSiniestro"
             value={form.fechaSiniestro}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("fechaSiniestro")}
+            {...fieldAria(errors, "fechaSiniestro")}
             />
+            <FieldError errors={errors} name="fechaSiniestro" />
         </div>
         <div>
             <label className="block text-sm font-medium text-slate-600">
@@ -61,8 +72,10 @@ export default function InformacionGeneral({
             name="horaSiniestro"
             value={form.horaSiniestro}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("horaSiniestro")}
+            {...fieldAria(errors, "horaSiniestro")}
             />
+            <FieldError errors={errors} name="horaSiniestro" />
         </div>
         <div>
             <label className="block text-sm font-medium text-slate-600">
@@ -73,8 +86,10 @@ export default function InformacionGeneral({
             name="fechaReporte"
             value={form.fechaReporte}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("fechaReporte")}
+            {...fieldAria(errors, "fechaReporte")}
             />
+            <FieldError errors={errors} name="fechaReporte" />
         </div>
         <div>
             <label className="block text-sm font-medium text-slate-600">
@@ -85,8 +100,10 @@ export default function InformacionGeneral({
             name="horaReporte"
             value={form.horaReporte}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("horaReporte")}
+            {...fieldAria(errors, "horaReporte")}
             />
+            <FieldError errors={errors} name="horaReporte" />
         </div>
         <div>
             <label className="block text-sm font-medium text-slate-600">
@@ -97,9 +114,11 @@ export default function InformacionGeneral({
             name="emailContacto"
             value={form.emailContacto}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("emailContacto")}
             placeholder="correo@dominio.com"
+            {...fieldAria(errors, "emailContacto")}
             />
+            <FieldError errors={errors} name="emailContacto" />
         </div>
         <div>
             <label className="block text-sm font-medium text-slate-600">
@@ -110,10 +129,12 @@ export default function InformacionGeneral({
             name="contactoDeclarante"
             value={form.contactoDeclarante}
             onChange={onChange}
-            className="form-input mt-1 w-full"
+            className={inputClass("contactoDeclarante")}
             placeholder="Ingrese el número de contacto del asegurado"
+            {...fieldAria(errors, "contactoDeclarante")}
             />
-        </div>  
+            <FieldError errors={errors} name="contactoDeclarante" />
+        </div>
 
         {mode === "edit" && (
           <div>
@@ -124,8 +145,9 @@ export default function InformacionGeneral({
               name="estadoSiniestroId"
               value={form.estadoSiniestroId}
               onChange={onChange}
-              className="form-select mt-1 w-full"
+              className={selectClass("estadoSiniestroId")}
               disabled={estadosLoading && !estadoOptionsNormalized.length}
+              {...fieldAria(errors, "estadoSiniestroId")}
             >
               <option value="">
                 {estadosLoading ? "Cargando estados..." : "Seleccione un estado"}
@@ -136,6 +158,7 @@ export default function InformacionGeneral({
                 </option>
               ))}
             </select>
+            <FieldError errors={errors} name="estadoSiniestroId" />
           </div>
         )}
       </div>

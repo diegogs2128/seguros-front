@@ -4,10 +4,12 @@ import ApiService from "../../services/api";
 import CreateModal from "./Create";
 import EditModal from "./Edit";
 import DeleteModal from "./Delete";
+import FacturaModal from "./FacturaModal";
 import {
   PencilSquareIcon,
   TrashIcon,
   DocumentPlusIcon,
+  DocumentTextIcon,
 } from "@heroicons/react/24/outline";
 import Swal from "sweetalert2";
 
@@ -24,6 +26,8 @@ export default function PreliquidacionComision() {
   const [selectedRow, setSelectedRow] = useState(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleteRow, setDeleteRow] = useState(null);
+  const [facturaOpen, setFacturaOpen] = useState(false);
+  const [facturaRow, setFacturaRow] = useState(null);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
@@ -117,19 +121,22 @@ export default function PreliquidacionComision() {
               <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
                 Estado
               </th>
+              <th className="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">
+                Factura
+              </th>
               <th className="px-4 py-2"></th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={9} className="px-4 py-8 text-center text-gray-400">
                   Cargando...
                 </td>
               </tr>
             ) : rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={9} className="px-4 py-8 text-center text-gray-400">
                   Sin resultados
                 </td>
               </tr>
@@ -150,7 +157,26 @@ export default function PreliquidacionComision() {
                   </td>
                   <td className="px-4 py-2">{row.importe}</td>
                   <td className="px-4 py-2">{row.estadoNombre}</td>
+                  <td className="px-4 py-2">
+                    {row.numeroFactura ? (
+                      <span className="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                        {row.numeroFactura}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-gray-400">Sin factura</span>
+                    )}
+                  </td>
                   <td className="px-4 py-2 flex gap-2">
+                    <button
+                      className={`p-1 rounded ${row.numeroFactura ? "hover:bg-emerald-100 text-emerald-600" : "hover:bg-amber-100 text-amber-600"}`}
+                      title={row.numeroFactura ? "Ver factura" : "Emitir factura"}
+                      onClick={() => {
+                        setFacturaRow(row);
+                        setFacturaOpen(true);
+                      }}
+                    >
+                      <DocumentTextIcon className="w-5 h-5" />
+                    </button>
                     <button
                       className="p-1 rounded hover:bg-blue-100 text-blue-600"
                       title="Editar"
@@ -224,6 +250,12 @@ export default function PreliquidacionComision() {
         onClose={() => setDeleteOpen(false)}
         onConfirm={handleDelete}
         registro={deleteRow}
+      />
+      <FacturaModal
+        open={facturaOpen}
+        onClose={() => setFacturaOpen(false)}
+        preliquidacion={facturaRow}
+        onSaved={loadRows}
       />
     </div>
   );
