@@ -1,4 +1,5 @@
 import SiniestroCoreDetailsSection from "./SiniestroDetalles";
+import { FieldError, fieldAria, fieldClass } from "./FieldFeedback";
 
 const comentarioOptions = [
   { value: "", label: "Seleccione una opción" },
@@ -6,7 +7,7 @@ const comentarioOptions = [
   { value: "posterior_4_horas", label: "Posterior a las 4 horas" },
 ];
 
-const Field = ({ label, name, form, onChange, type = "text", required = false }) => (
+const Field = ({ label, name, form, onChange, type = "text", required = false, errors = {} }) => (
   <div>
     <label className="block text-sm font-medium text-slate-600">
       {label}
@@ -17,8 +18,10 @@ const Field = ({ label, name, form, onChange, type = "text", required = false })
       name={name}
       value={form[name] || ""}
       onChange={onChange}
-      className="form-input mt-1 w-full"
+      className={fieldClass(errors, name, "form-input mt-1 w-full")}
+      {...fieldAria(errors, name)}
     />
+    <FieldError errors={errors} name={name} />
   </div>
 );
 
@@ -31,19 +34,20 @@ const Section = ({ title, children }) => (
   </section>
 );
 
-export function TransporteReporteSection({ form, handleChange }) {
+export function TransporteReporteSection({ form, handleChange, errors = {} }) {
   return (
     <Section title="Datos de reporte">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Fecha aviso al corredor de seguros" name="fechaAvisoCorredor" form={form} onChange={handleChange} type="date" />
-        <Field label="Fecha aviso a la empresa de seguros" name="fechaAvisoAseguradora" form={form} onChange={handleChange} type="date" />
+        <Field label="Fecha aviso al corredor de seguros" name="fechaAvisoCorredor" form={form} onChange={handleChange} type="date" errors={errors} />
+        <Field label="Fecha aviso a la empresa de seguros" name="fechaAvisoAseguradora" form={form} onChange={handleChange} type="date" errors={errors} />
         <div>
           <label className="block text-sm font-medium text-slate-600">Comentario</label>
           <select
             name="comentarioAviso"
             value={form.comentarioAviso || ""}
             onChange={handleChange}
-            className="form-select mt-1 w-full"
+            className={fieldClass(errors, "comentarioAviso", "form-select mt-1 w-full")}
+            {...fieldAria(errors, "comentarioAviso")}
           >
             {comentarioOptions.map((item) => (
               <option key={item.value} value={item.value}>
@@ -51,21 +55,22 @@ export function TransporteReporteSection({ form, handleChange }) {
               </option>
             ))}
           </select>
+          <FieldError errors={errors} name="comentarioAviso" />
         </div>
       </div>
     </Section>
   );
 }
 
-export function TransporteAjustadorSection({ form, handleChange }) {
+export function TransporteAjustadorSection({ form, handleChange, errors = {} }) {
   return (
     <Section title="Ajustador">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="Nombre del ajustador" name="ajustadorNombre" form={form} onChange={handleChange} />
-        <Field label="Email ajustador" name="ajustadorEmail" form={form} onChange={handleChange} type="email" />
-        <Field label="Teléfono ajustador" name="ajustadorTelefono" form={form} onChange={handleChange} />
-        <Field label="Fecha con doc. completa sin ajustador" name="fechaDocCompletaSinAjustador" form={form} onChange={handleChange} type="date" />
-        <Field label="Fecha con doc. completa con ajustador" name="fechaDocCompletaConAjustador" form={form} onChange={handleChange} type="date" />
+        <Field label="Nombre del ajustador" name="ajustadorNombre" form={form} onChange={handleChange} errors={errors} />
+        <Field label="Email ajustador" name="ajustadorEmail" form={form} onChange={handleChange} type="email" errors={errors} />
+        <Field label="Teléfono ajustador" name="ajustadorTelefono" form={form} onChange={handleChange} errors={errors} />
+        <Field label="Fecha con doc. completa sin ajustador" name="fechaDocCompletaSinAjustador" form={form} onChange={handleChange} type="date" errors={errors} />
+        <Field label="Fecha con doc. completa con ajustador" name="fechaDocCompletaConAjustador" form={form} onChange={handleChange} type="date" errors={errors} />
       </div>
     </Section>
   );
@@ -76,6 +81,7 @@ export function TransporteTramiteSection({
   handleChange,
   estadoOptionsNormalized,
   estadosLoading,
+  errors = {},
 }) {
   return (
     <Section title="Datos del trámite">
@@ -86,8 +92,9 @@ export function TransporteTramiteSection({
             name="estadoSiniestroId"
             value={form.estadoSiniestroId || ""}
             onChange={handleChange}
-            className="form-select mt-1 w-full"
+            className={fieldClass(errors, "estadoSiniestroId", "form-select mt-1 w-full")}
             disabled={estadosLoading && !estadoOptionsNormalized.length}
+            {...fieldAria(errors, "estadoSiniestroId")}
           >
             <option value="">
               {estadosLoading ? "Cargando estados..." : "Seleccione un estado"}
@@ -98,12 +105,13 @@ export function TransporteTramiteSection({
               </option>
             ))}
           </select>
+          <FieldError errors={errors} name="estadoSiniestroId" />
         </div>
-        <Field label="Fecha" name="fechaDatosTramite" form={form} onChange={handleChange} type="date" required />
-        <Field label="Importe del siniestro" name="importeSiniestro" form={form} onChange={handleChange} type="number" />
-        <Field label="Deducible aplicado" name="deducibleDescripcion" form={form} onChange={handleChange} />
-        <Field label="Beneficiario" name="beneficiario" form={form} onChange={handleChange} />
-        <Field label="Fecha de pago de indemnización" name="fechaPagoIndemnizacion" form={form} onChange={handleChange} type="date" />
+        <Field label="Fecha" name="fechaDatosTramite" form={form} onChange={handleChange} type="date" required errors={errors} />
+        <Field label="Importe del siniestro" name="importeSiniestro" form={form} onChange={handleChange} type="number" errors={errors} />
+        <Field label="Deducible aplicado" name="deducibleDescripcion" form={form} onChange={handleChange} errors={errors} />
+        <Field label="Beneficiario" name="beneficiario" form={form} onChange={handleChange} errors={errors} />
+        <Field label="Fecha de pago de indemnización" name="fechaPagoIndemnizacion" form={form} onChange={handleChange} type="date" errors={errors} />
       </div>
     </Section>
   );
@@ -131,11 +139,12 @@ export default function TransportesDetailsSection(props) {
     onCreateCausal,
     onCreatePlaca,
     polizaId,
+    errors = {},
   } = props;
 
   return (
     <div className="space-y-8">
-      <TransporteReporteSection form={form} handleChange={handleChange} />
+      <TransporteReporteSection form={form} handleChange={handleChange} errors={errors} />
       <SiniestroCoreDetailsSection
         form={form}
         handleChange={handleChange}
@@ -155,14 +164,16 @@ export default function TransportesDetailsSection(props) {
         onCreateCausal={onCreateCausal}
         onCreatePlaca={onCreatePlaca}
         polizaId={polizaId}
+        errors={errors}
         showPlaca
       />
-      <TransporteAjustadorSection form={form} handleChange={handleChange} />
+      <TransporteAjustadorSection form={form} handleChange={handleChange} errors={errors} />
       <TransporteTramiteSection
         form={form}
         handleChange={handleChange}
         estadoOptionsNormalized={estadoOptionsNormalized}
         estadosLoading={estadosLoading}
+        errors={errors}
       />
     </div>
   );

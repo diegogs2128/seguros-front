@@ -5,7 +5,7 @@ import {
   EyeIcon,
   PlusCircleIcon,
 } from "@heroicons/react/24/outline";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import ApiService from "../../../services/api";
 import ModalEditarAviso from "./ModalEditarAviso";
@@ -14,15 +14,25 @@ import ModalNuevoAviso from "./ModalNuevoAviso";
 export default function DetallePrimas() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const emailContext = location.state?.emailContext;
+
   const [primas, setPrimas] = useState([]);
   const [poliza, setPoliza] = useState(null);
   const [loading, setLoading] = useState(false);
   const [openEditar, setOpenEditar] = useState(false);
   const [openNuevo, setOpenNuevo] = useState(false);
   const [avisoSeleccionado, setAvisoSeleccionado] = useState(null);
+
   useEffect(() => {
     loadPolizas();
   }, [id]);
+
+  useEffect(() => {
+    if (emailContext) {
+      setOpenNuevo(true);
+    }
+  }, [emailContext]);
   const loadPolizas = async () => {
     setLoading(true);
     try {
@@ -225,6 +235,7 @@ export default function DetallePrimas() {
         idPoliza={id}
         onClose={() => setOpenNuevo(false)}
         onSave={loadPolizas}
+        emailContext={emailContext}
       />
     </div>
   );

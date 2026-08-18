@@ -8,13 +8,27 @@ import {
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import AvisosModal from "./AvisosModal";
+import ImportarPdfModal from "./ImportarPdfModal";
 import Swal from "sweetalert2";
+import { tomarArchivoCompartido } from "../../services/archivoCompartido";
 
 export default function DetalleAvisos() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [openManual, setOpenManual] = useState(false);
+  const [openPdf, setOpenPdf] = useState(false);
   const [file, setFile] = useState(null);
+  // PDF que el usuario mandó desde la bandeja de correos: al entrar a la
+  // preliquidación elegida, el modal de importación se abre ya con el archivo.
+  const [archivoDeCorreo, setArchivoDeCorreo] = useState(null);
+
+  useEffect(() => {
+    const compartido = tomarArchivoCompartido("liquidacion");
+    if (compartido) {
+      setArchivoDeCorreo(compartido.file);
+      setOpenPdf(true);
+    }
+  }, []);
   const [detalles, setDetalles] = useState([]);
   const [loadingDetalles, setLoadingDetalles] = useState(false);
   const [page, setPage] = useState(1);
@@ -250,6 +264,13 @@ export default function DetalleAvisos() {
             )}
           </button>
         </form>
+        <button
+          className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded shadow font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
+          onClick={() => setOpenPdf(true)}
+          disabled={totalAvisos >= importePreliquidacion}
+        >
+          <PlusCircleIcon className="w-5 h-5" /> Importar liquidación PDF
+        </button>
       </div>
 
       <p className="mb-4 text-sm text-slate-600">
@@ -357,6 +378,32 @@ export default function DetalleAvisos() {
         open={openManual}
         onClose={() => setOpenManual(false)}
         onAdd={handleAgregarAvisos}
+      />
+      <ImportarPdfModal
+        open={openPdf}
+        onClose={() => setOpenPdf(false)}
+        preliquidacionId={id}
+        archivoInicial={archivoDeCorreo}
+        onImported={(resp) => {
+          loadDetalles();
+          // El detalle importa: si se corrigieron primas existentes contra el documento
+          // de la compañía, el usuario tiene que enterarse acá y no descubrirlo después.
+          const d = resp?.data || {};
+          const partes = [
+            `${d.avisosCreados ?? 0} aviso(s) registrado(s)`,
+            d.primasCreadas ? `${d.primasCreadas} prima(s) creada(s)` : null,
+            d.primasCorregidas ? `${d.primasCorregidas} prima(s) corregida(s) con los importes del documento` : null,
+          ].filter(Boolean);
+          Swal.fire({
+            icon: "success",
+            title: "Importado",
+            html: `${partes.join("<br>")}${
+              (d.advertencias || []).length
+                ? `<hr class="my-2"><div style="text-align:left;font-size:.85em">${d.advertencias.join("<br>")}</div>`
+                : ""
+            }`,
+          });
+        }}
       />
     </div>
   );

@@ -1,4 +1,5 @@
 import { PlusIcon } from "@heroicons/react/24/outline";
+import { FieldError, fieldAria, fieldClass } from "./FieldFeedback";
 
 export default function DetallesReparacion({
   isTransportes,
@@ -7,6 +8,7 @@ export default function DetallesReparacion({
   talleresLoading,
   tallerOptions,
   setCreateTallerModalOpen,
+  errors = {},
 }) {
   if (isTransportes) return null;
 
@@ -17,7 +19,7 @@ export default function DetallesReparacion({
       </h3>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        
+
         {/* Taller */}
         <div>
           <div className="flex items-center justify-between gap-2">
@@ -38,8 +40,9 @@ export default function DetallesReparacion({
             name="tallerId"
             value={form.tallerId}
             onChange={handleChange}
-            className="form-select mt-1 w-full"
+            className={fieldClass(errors, "tallerId", "form-select mt-1 w-full")}
             disabled={talleresLoading && !tallerOptions.length}
+            {...fieldAria(errors, "tallerId")}
           >
             <option value="">
               {talleresLoading
@@ -52,12 +55,13 @@ export default function DetallesReparacion({
               </option>
             ))}
           </select>
+          <FieldError errors={errors} name="tallerId" />
         </div>
 
         {/* Inputs simples */}
-        <Input label="Asesor" name="asesorReparacion" form={form} handleChange={handleChange} />
-        <Input label="Contacto" name="contactoReparacion" form={form} handleChange={handleChange} />
-        <Input label="Email Asesor" name="emailAsesorReparacion" form={form} handleChange={handleChange} />
+        <Input label="Asesor" name="asesorReparacion" form={form} handleChange={handleChange} errors={errors} />
+        <Input label="Contacto" name="contactoReparacion" form={form} handleChange={handleChange} errors={errors} />
+        <Input label="Email Asesor" name="emailAsesorReparacion" form={form} handleChange={handleChange} errors={errors} />
 
         {/* Monto aprobado */}
         <div>
@@ -81,10 +85,12 @@ export default function DetallesReparacion({
               name="montoAprobado"
               value={form.montoAprobado || ""}
               onChange={handleChange}
-              className="w-full rounded-r-md border-slate-300"
+              className={fieldClass(errors, "montoAprobado", "w-full rounded-r-md border-slate-300")}
               placeholder="0.00"
+              {...fieldAria(errors, "montoAprobado")}
             />
           </div>
+          <FieldError errors={errors} name="montoAprobado" />
         </div>
 
         {/* Deducible aplicado */}
@@ -93,7 +99,7 @@ export default function DetallesReparacion({
             Deducible aplicado
           </label>
 
-          <div className="flex rounded-md border border-slate-300">
+          <div className={fieldClass(errors, "deducibleDescripcion", "flex rounded-md border border-slate-300")}>
             <select
               name="monedaDeducibleAplicado"
               value={form.monedaDeducibleAplicado || "S/."}
@@ -111,8 +117,10 @@ export default function DetallesReparacion({
               onChange={handleChange}
               className="w-full rounded-r-md px-3"
               placeholder="0.00 o descripción"
+              {...fieldAria(errors, "deducibleDescripcion")}
             />
           </div>
+          <FieldError errors={errors} name="deducibleDescripcion" />
         </div>
 
         {/* Otros campos */}
@@ -122,6 +130,7 @@ export default function DetallesReparacion({
           type="number"
           form={form}
           handleChange={handleChange}
+          errors={errors}
         />
 
         <Input
@@ -130,6 +139,7 @@ export default function DetallesReparacion({
           type="date"
           form={form}
           handleChange={handleChange}
+          errors={errors}
         />
 
         {/* Observaciones */}
@@ -142,8 +152,10 @@ export default function DetallesReparacion({
             name="observacionesReparacion"
             value={form.observacionesReparacion || ""}
             onChange={handleChange}
-            className="form-textarea mt-1 w-full"
+            className={fieldClass(errors, "observacionesReparacion", "form-textarea mt-1 w-full")}
+            {...fieldAria(errors, "observacionesReparacion")}
           />
+          <FieldError errors={errors} name="observacionesReparacion" />
         </div>
       </div>
     </section>
@@ -152,7 +164,7 @@ export default function DetallesReparacion({
 
 
 /* Subcomponente reutilizable */
-function Input({ label, name, form, handleChange, type = "text" }) {
+function Input({ label, name, form, handleChange, type = "text", errors = {} }) {
   return (
     <div>
       <label className="block text-sm font-medium text-slate-600">
@@ -163,8 +175,10 @@ function Input({ label, name, form, handleChange, type = "text" }) {
         name={name}
         value={form[name] || ""}
         onChange={handleChange}
-        className="form-input mt-1 w-full"
+        className={fieldClass(errors, name, "form-input mt-1 w-full")}
+        {...fieldAria(errors, name)}
       />
+      <FieldError errors={errors} name={name} />
     </div>
   );
 }

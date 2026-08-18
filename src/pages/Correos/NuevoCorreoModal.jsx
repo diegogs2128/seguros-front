@@ -9,6 +9,7 @@ import {
 
 const defaultState = {
   to: "",
+  cc: "",
   subject: "",
 };
 
@@ -18,7 +19,7 @@ export default function NuevoCorreoModal({
   onSend,
   loading,
   defaultSignature = "",
-  feedback,
+  initial = null,
   error,
 }) {
   const [form, setForm] = useState(defaultState);
@@ -28,13 +29,21 @@ export default function NuevoCorreoModal({
 
   useEffect(() => {
     if (open) {
-      setForm(defaultState);
+      setForm({
+        to: initial?.to || "",
+        cc: initial?.cc || "",
+        subject: initial?.subject || "",
+      });
       setAttachments([]);
       if (editorRef.current) {
-        editorRef.current.innerHTML = defaultSignature || "";
+        // La firma vive solo aquí: el envío manda el cuerpo tal cual está en el
+        // editor, sin volver a agregarla (antes salía duplicada en el correo).
+        editorRef.current.innerHTML =
+          initial?.body ??
+          (defaultSignature ? `<p><br/></p>${defaultSignature}` : "");
       }
     }
-  }, [open, defaultSignature]);
+  }, [open, initial, defaultSignature]);
 
   if (!open) return null;
 
@@ -104,6 +113,16 @@ export default function NuevoCorreoModal({
               />
             </label>
             <label className="text-sm font-medium text-gray-700">
+              CC
+              <input
+                type="text"
+                value={form.cc}
+                onChange={(e) => setForm((prev) => ({ ...prev, cc: e.target.value }))}
+                placeholder="copia@dominio.com (opcional)"
+                className="mt-1 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-violet-300 focus:outline-none focus:ring-2 focus:ring-violet-500"
+              />
+            </label>
+            <label className="text-sm font-medium text-gray-700 sm:col-span-2">
               Asunto
               <input
                 type="text"
@@ -203,7 +222,6 @@ export default function NuevoCorreoModal({
             </div>
           )}
 
-          {feedback && <p className="text-sm text-green-600">{feedback}</p>}
           {error && <p className="text-sm text-red-600">{error}</p>}
 
           <div className="flex justify-end gap-2">

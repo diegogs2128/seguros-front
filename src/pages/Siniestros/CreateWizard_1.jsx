@@ -17,10 +17,18 @@ import {
 } from "./utils";
 import {
   buildInitialForm,
+  buildPersonaTrail,
   buildSiniestroPayload,
   getPolizaDisplayValue,
   getSiniestroSectionOrder,
 } from "./createHelpers";
+import {
+  descripcionError,
+  mapearErroresBackend,
+  primerPasoConError,
+  validarSiniestro,
+} from "./siniestroValidation";
+import { ErrorSummary } from "./components/forms/FieldFeedback";
 
 import { VehicularUnidadCreateModal } from "../Polizas/Extractos/VehicularUnidades";
 import CreateCausalModal from "./Causales/Create";
@@ -158,6 +166,19 @@ const formatFileSize = (bytes) => {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 };
 
+/** Mensaje de error de un campo de persona. */
+const PersonaFieldError = ({ mensaje }) =>
+  mensaje ? (
+    <p role="alert" className="mt-1 text-xs font-medium text-rose-600">
+      {mensaje}
+    </p>
+  ) : null;
+
+const personaInputClass = (mensaje) =>
+  mensaje
+    ? "form-input mt-1 w-full !border-rose-400 !ring-1 !ring-rose-300"
+    : "form-input mt-1 w-full";
+
 const PersonaTabs = ({
   personas,
   onPersonaChange,
@@ -165,6 +186,8 @@ const PersonaTabs = ({
   onPersonaRemove,
   companiasOptions = [],
   companiasLoading = false,
+  errors = {},
+  focusTarget = null,
 }) => {
   const [activeTab, setActiveTab] = useState(personaTabs[0].key);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -177,6 +200,14 @@ const PersonaTabs = ({
       setActiveIndex(0);
     }
   }, [personas, activeTab, activeIndex]);
+
+  // El panel de errores puede pedir saltar a una persona que está en otra
+  // pestaña; hay que abrirla antes de poder enfocar el input.
+  useEffect(() => {
+    if (focusTarget?.tipo !== "persona") return;
+    setActiveTab(focusTarget.tab);
+    setActiveIndex(focusTarget.indice || 0);
+  }, [focusTarget]);
 
   const activeTabConfig = personaTabs.find((tab) => tab.key === activeTab);
   const personasList = activeTabConfig?.multiple
@@ -194,23 +225,48 @@ const PersonaTabs = ({
     onPersonaChange(activeTab, updated, activeIndex);
   };
 
+  // Error del campo de la persona que se está viendo.
+  const errorDe = (campo) => errors[`persona.${activeTab}.${activeIndex}.${campo}`];
+  const nombreCampo = (campo) => `persona.${activeTab}.${activeIndex}.${campo}`;
+
+  /** Cantidad de errores de una pestaña, para marcarla con un contador. */
+  const erroresDeTab = (tabKey) =>
+    Object.keys(errors).filter((clave) => clave.startsWith(`persona.${tabKey}.`)).length;
+
+  /** Cantidad de errores de una persona concreta dentro de la pestaña activa. */
+  const erroresDeIndice = (indice) =>
+    Object.keys(errors).filter((clave) => clave.startsWith(`persona.${activeTab}.${indice}.`)).length;
+
   return (
     <div className="rounded-xl border border-slate-200 p-4">
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {personaTabs.map((tab) => {
           const isActive = tab.key === activeTab;
+          const cantidadErrores = erroresDeTab(tab.key);
           return (
             <button
               key={tab.key}
               type="button"
               onClick={() => setActiveTab(tab.key)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+              className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
                 isActive
                   ? "bg-[#1e8b9c] text-white shadow"
+                  : cantidadErrores
+                  ? "bg-rose-100 text-rose-700 hover:bg-rose-200"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
               {tab.label}
+              {cantidadErrores > 0 && (
+                <span
+                  className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs font-bold ${
+                    isActive ? "bg-white text-rose-600" : "bg-rose-500 text-white"
+                  }`}
+                  title={`${cantidadErrores} campo(s) con error`}
+                >
+                  {cantidadErrores}
+                </span>
+              )}
             </button>
           );
         })}
@@ -218,20 +274,26 @@ const PersonaTabs = ({
       {activeTabConfig?.multiple && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <div className="flex flex-wrap gap-2">
-            {personasList.map((_, index) => (
-              <button
-                key={`${activeTab}-${index}`}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                className={`rounded-lg border px-3 py-1 text-sm font-semibold transition ${
-                  activeIndex === index
-                  ? "border-[#1e8b9c] bg-[#1e8b9c]/10 text-[#1e8b9c]"
-                    : "border-slate-200 text-slate-600 hover:border-[#1e8b9c]/50"
-                }`}
-              >
-                {`${singularLabel} ${index + 1}`}
-              </button>
-            ))}
+            {personasList.map((_, index) => {
+              const conError = erroresDeIndice(index) > 0;
+              return (
+                <button
+                  key={`${activeTab}-${index}`}
+                  type="button"
+                  onClick={() => setActiveIndex(index)}
+                  className={`rounded-lg border px-3 py-1 text-sm font-semibold transition ${
+                    activeIndex === index
+                      ? "border-[#1e8b9c] bg-[#1e8b9c]/10 text-[#1e8b9c]"
+                      : conError
+                      ? "border-rose-300 bg-rose-50 text-rose-600"
+                      : "border-slate-200 text-slate-600 hover:border-[#1e8b9c]/50"
+                  }`}
+                >
+                  {`${singularLabel} ${index + 1}`}
+                  {conError && <span className="ml-1 text-rose-500">•</span>}
+                </button>
+              );
+            })}
           </div>
           <div className="flex gap-2">
             <button
@@ -263,66 +325,66 @@ const PersonaTabs = ({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
           <label className="block text-sm font-medium text-slate-600">
-             Nombres completos 
-             {/* <span className="text-red-500">*</span> */}
+             Nombres completos
+             <span className="text-red-500"> *</span>
           </label>
           <input
             type="text"
+            name={nombreCampo("nombreCompleto")}
             value={current.nombreCompleto}
             onChange={(e) => handleFieldChange("nombreCompleto", e.target.value)}
-            className="form-input mt-1 w-full"
+            className={personaInputClass(errorDe("nombreCompleto"))}
             placeholder="Ingrese el nombre completo"
           />
+          <PersonaFieldError mensaje={errorDe("nombreCompleto")} />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
             Doc. identidad
-            {/* {activeTab !== "lesionados" && activeTab !== "terceros" && (
-              <span className="text-red-500"> *</span>
-            )} */}
+            <span className="text-red-500"> *</span>
           </label>
           <input
             type="text"
+            name={nombreCampo("documentoIdentidad")}
             value={current.documentoIdentidad}
             onChange={(e) =>
               handleFieldChange("documentoIdentidad", e.target.value)
             }
-            className="form-input mt-1 w-full"
+            className={personaInputClass(errorDe("documentoIdentidad"))}
             placeholder="Número de documento"
           />
+          <PersonaFieldError mensaje={errorDe("documentoIdentidad")} />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
             F. nacimiento
-            {/* {activeTab !== "lesionados" && activeTab !== "terceros" && (
-              <span className="text-red-500"> *</span>
-            )} */}
           </label>
           <input
             type="date"
+            name={nombreCampo("fechaNacimiento")}
             value={current.fechaNacimiento}
             onChange={(e) =>
               handleFieldChange("fechaNacimiento", e.target.value)
             }
-            className="form-input mt-1 w-full"
+            className={personaInputClass(errorDe("fechaNacimiento"))}
           />
+          <PersonaFieldError mensaje={errorDe("fechaNacimiento")} />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
             Lic. de conducir
-            {/* {activeTab === "conductor" && (
-              <span className="text-red-500"> *</span>
-            )} */}
           </label>
           <input
             type="text"
+            name={nombreCampo("licenciaConducir")}
             value={current.licenciaConducir}
             onChange={(e) =>
               handleFieldChange("licenciaConducir", e.target.value)
             }
-            className="form-input mt-1 w-full"
+            className={personaInputClass(errorDe("licenciaConducir"))}
             placeholder="Número de licencia"
           />
+          <PersonaFieldError mensaje={errorDe("licenciaConducir")} />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
@@ -330,11 +392,13 @@ const PersonaTabs = ({
           </label>
           <input
             type="text"
+            name={nombreCampo("categoria")}
             value={current.categoria}
             onChange={(e) => handleFieldChange("categoria", e.target.value)}
-            className="form-input mt-1 w-full"
+            className={personaInputClass(errorDe("categoria"))}
             placeholder="Categoría del brevete"
           />
+          <PersonaFieldError mensaje={errorDe("categoria")} />
         </div>
         <div>
           <label className="block text-sm font-medium text-slate-600">
@@ -342,13 +406,15 @@ const PersonaTabs = ({
           </label>
           <input
             type="text"
+            name={nombreCampo("celular")}
             value={current.celular}
             onChange={(e) => handleFieldChange("celular", e.target.value)}
-            className="form-input mt-1 w-full"
+            className={personaInputClass(errorDe("celular"))}
             placeholder="Número de contacto"
           />
+          <PersonaFieldError mensaje={errorDe("celular")} />
         </div>
-        
+
         {activeTab === "lesionados" && (
           <>
             <div>
@@ -357,10 +423,12 @@ const PersonaTabs = ({
               </label>
               <input
                 type="text"
+                name={nombreCampo("diagnostico")}
                 value={current.diagnostico}
                 onChange={(e) => handleFieldChange("diagnostico", e.target.value)}
-                className="form-input mt-1 w-full"
+                className={personaInputClass(errorDe("diagnostico"))}
               />
+              <PersonaFieldError mensaje={errorDe("diagnostico")} />
             </div>
             <div>
               <label className="block text-sm font-medium text-slate-600">
@@ -368,10 +436,12 @@ const PersonaTabs = ({
               </label>
               <input
                 type="text"
+                name={nombreCampo("centroMedico")}
                 value={current.centroMedico}
                 onChange={(e) => handleFieldChange("centroMedico", e.target.value)}
-                className="form-input mt-1 w-full"
+                className={personaInputClass(errorDe("centroMedico"))}
               />
+              <PersonaFieldError mensaje={errorDe("centroMedico")} />
             </div>
           </>
         )}
@@ -383,10 +453,12 @@ const PersonaTabs = ({
               </label>
               <input
                 type="text"
+                name={nombreCampo("placa")}
                 value={current.placa}
                 onChange={(e) => handleFieldChange("placa", e.target.value)}
-                className="form-input mt-1 w-full"
+                className={personaInputClass(errorDe("placa"))}
               />
+              <PersonaFieldError mensaje={errorDe("placa")} />
             </div>
             <div>
             <label className="block text-sm font-medium text-slate-600">
@@ -758,6 +830,12 @@ export default function CreateSiniestroWizard({
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // Errores por campo: los produce validarSiniestro() y también el backend
+  // (traducidos con mapearErroresBackend). Alimentan tanto el panel resumen
+  // como el mensaje debajo de cada input.
+  const [fieldErrors, setFieldErrors] = useState({});
+  // Campo al que hay que saltar cuando el usuario hace clic en el panel.
+  const [focusTarget, setFocusTarget] = useState(null);
   const [personas, setPersonas] = useState(buildInitialPersonas);
   const [documentos, setDocumentos] = useState([]);
   const [documentosLista, setDocumentosLista] = useState([]);
@@ -1549,6 +1627,10 @@ export default function CreateSiniestroWizard({
       ...(name === "cantidadAlcohol" ? { cantidadAlcoholemia: value } : {}),
       ...(name === "cantidadAlcoholemia" ? { cantidadAlcohol: value } : {}),
     }));
+
+    // Al corregir un campo su error desaparece de inmediato, en vez de esperar
+    // al próximo intento de guardado.
+    limpiarError(name);
   };
 
   const handlePlacaChange = (value) => {
@@ -1594,6 +1676,15 @@ export default function CreateSiniestroWizard({
   };
 
   const handlePersonaChange = (rol, updatedPersona, index = 0) => {
+    // Se limpian los errores de los campos que efectivamente cambiaron. Va fuera
+    // del updater de setPersonas: un updater debe ser puro.
+    const anterior = Array.isArray(personas[rol]) ? personas[rol][index] : personas[rol];
+    Object.keys(updatedPersona || {}).forEach((campo) => {
+      if (anterior?.[campo] !== updatedPersona[campo]) {
+        limpiarError(`persona.${rol}.${index}.${campo}`);
+      }
+    });
+
     setPersonas((prev) => {
       if (Array.isArray(prev[rol])) {
         const nextList = [...prev[rol]];
@@ -1740,28 +1831,88 @@ export default function CreateSiniestroWizard({
     });
   };
 
-  const validateStepOne = () => {
-    if (!form.polizaId) {
-      return "Debe seleccionar una póliza válida";
-    }
-    if (!form.nroSiniestroCompania) {
-      return "Ingrese el número de siniestro de la compañía";
-    }
-    if (!form.fechaSiniestro) {
-      return "Indique la fecha del siniestro";
-    }
-    if (!form.horaSiniestro) {
-      return "Indique la hora del siniestro";
-    }
-    return "";
-  };
+  /** Quita el error de un campo (o de una clave compuesta de colección). */
+  const limpiarError = useCallback((clave) => {
+    if (!clave) return;
+    setFieldErrors((prev) => {
+      if (!prev[clave]) return prev;
+      const siguiente = { ...prev };
+      delete siguiente[clave];
+      return siguiente;
+    });
+  }, []);
+
+  /** Corre la validación completa y deja los errores en pantalla. */
+  const validarTodo = useCallback(() => {
+    const { errores } = validarSiniestro({
+      form,
+      personas,
+      personaTabs,
+      documentos,
+      documentosLista,
+      movimientos,
+      isTransportes,
+      requiresAlcoholQuantity,
+    });
+    return errores;
+  }, [
+    documentos,
+    documentosLista,
+    form,
+    isTransportes,
+    movimientos,
+    personas,
+    requiresAlcoholQuantity,
+  ]);
+
+  /**
+   * Lleva el foco al campo que el usuario eligió en el panel de errores.
+   * Para personas hay que abrir antes la pestaña correcta, de eso se encarga
+   * PersonaTabs mediante focusTarget.
+   */
+  const irAlCampo = useCallback((item) => {
+    const { focus, paso } = item;
+    setCurrentStep(paso);
+    setFocusTarget(focus);
+
+    const selector =
+      focus.tipo === "persona"
+        ? `[name="persona.${focus.tab}.${focus.indice}.${focus.campo}"]`
+        : focus.tipo === "campo"
+        ? `[name="${focus.name}"]`
+        : focus.tipo === "movimiento"
+        ? `[data-field="movimiento.${focus.indice}.gestion"]`
+        : focus.tipo === "listaDocumento"
+        ? `[data-field="listaDocumento.${focus.indice}.documento"]`
+        : `[data-field="documento.${focus.indice}"]`;
+
+    // El cambio de paso o de pestaña se aplica en el próximo render, por eso
+    // el foco se pide después de que React haya pintado.
+    requestAnimationFrame(() => {
+      const elemento = document.querySelector(selector);
+      if (!elemento) return;
+      elemento.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (typeof elemento.focus === "function") elemento.focus({ preventScroll: true });
+    });
+  }, []);
 
   const handleNext = () => {
-    const validation = validateStepOne();
-    if (validation) {
-      setError(validation);
+    // Solo se evalúa el paso 1: mostrar acá los errores del paso 2 sería señalar
+    // campos que el usuario todavía no vio.
+    const errores = validarTodo();
+    const erroresPaso1 = Object.fromEntries(
+      Object.entries(errores).filter(([clave]) => descripcionError(clave).paso === 1)
+    );
+
+    setFieldErrors(erroresPaso1);
+
+    const claves = Object.keys(erroresPaso1);
+    if (claves.length) {
+      setError("");
+      irAlCampo(descripcionError(claves[0]));
       return;
     }
+
     setError("");
     setCurrentStep(2);
   };
@@ -1774,8 +1925,20 @@ export default function CreateSiniestroWizard({
     e.preventDefault();
     setError("");
 
-    if (!form.localidad || !form.lugarSiniestro) {
-      setError("Debe indicar la localidad y lugar del siniestro");
+    // Validación completa antes de tocar la red: así el usuario ve todo lo que
+    // falta de una sola vez y no descubre los errores de a uno.
+    const errores = validarTodo();
+    setFieldErrors(errores);
+
+    if (Object.keys(errores).length) {
+      const paso = primerPasoConError(errores);
+      if (paso && paso !== currentStep) setCurrentStep(paso);
+      // El panel de errores está al inicio del formulario.
+      requestAnimationFrame(() => {
+        document
+          .getElementById("siniestro-error-summary")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       return;
     }
 
@@ -1793,24 +1956,25 @@ export default function CreateSiniestroWizard({
         toDecimalOrNull,
         toNumberOrNull,
       });
-      const formData = new FormData();
-      formData.append("Registro", JSON.stringify(payload));
-      documentos.forEach((doc) => {
-        if (doc.file) {
-          formData.append("Archivos", doc.file, doc.name);
-        }
-      });
 
       let savedResponse = null;
       if (mode === "edit") {
+        // El endpoint de actualización recibe JSON ([FromBody]); enviar
+        // multipart devolvía 415. Los adjuntos en edición se gestionan por
+        // /Siniestro/{id}/Documentos.
         savedResponse = await ApiService.put(
           `/Siniestro/Actualizar/${siniestroId || form.siniestroId || ""}`,
-          formData,
-          {
-            headers: { "Content-Type": "multipart/form-data" },
-          }
+          { ...payload, SiniestroId: Number(siniestroId || form.siniestroId) }
         );
       } else {
+        const formData = new FormData();
+        formData.append("Registro", JSON.stringify(payload));
+        documentos.forEach((doc) => {
+          if (doc.file) {
+            formData.append("Archivos", doc.file, doc.name);
+          }
+        });
+
         savedResponse = await ApiService.post("/Siniestro/Crear", formData, {
           headers: { "Content-Type": "multipart/form-data" },
         });
@@ -1818,9 +1982,27 @@ export default function CreateSiniestroWizard({
       onSaved?.(savedResponse);
     } catch (err) {
       console.error("Error guardando siniestro", err);
+
+      // El backend devuelve errors: { campo: mensaje }. Se traducen a las
+      // claves del formulario para poder mostrarlos en el campo exacto.
+      const erroresBackend = err?.response?.data?.errors;
+      if (erroresBackend && Object.keys(erroresBackend).length) {
+        const rastro = buildPersonaTrail({ personas, personaTabs });
+        const mapeados = mapearErroresBackend(erroresBackend, rastro);
+        setFieldErrors(mapeados);
+
+        const paso = primerPasoConError(mapeados);
+        if (paso && paso !== currentStep) setCurrentStep(paso);
+        requestAnimationFrame(() => {
+          document
+            .getElementById("siniestro-error-summary")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
       setError(
         err?.response?.data?.message ||
-          "No se pudo registrar el siniestro. Intente nuevamente"
+          "No se pudo registrar el siniestro. Revise su conexión e intente nuevamente."
       );
     }
     setLoading(false);
@@ -1865,9 +2047,9 @@ export default function CreateSiniestroWizard({
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900">
       <PageHeader
-        title="Nuevo siniestro1"
-        subtitle="Registro de siniestro1"
-        backLabel="Volver a siniestros1"          
+        title={mode === "edit" ? "Editar siniestro" : "Nuevo siniestro"}
+        subtitle="Registro de siniestro"
+        backLabel="Volver a siniestros"
         onCancel={onCancel}
       />
 
@@ -1889,6 +2071,10 @@ export default function CreateSiniestroWizard({
           </div>
         )}
 
+        <div id="siniestro-error-summary">
+          <ErrorSummary errors={fieldErrors} onGoTo={irAlCampo} />
+        </div>
+
         {currentStep === 1 && (
           <div className="space-y-8">
             <InformacionGeneral
@@ -1897,6 +2083,7 @@ export default function CreateSiniestroWizard({
               mode={mode}
               estadosLoading={estadosLoading}
               estadoOptionsNormalized={estadoOptionsNormalized}
+              errors={fieldErrors}
             />
 
             <ResponsablesContacto
@@ -1904,6 +2091,7 @@ export default function CreateSiniestroWizard({
               onChange={handleChange}
               ejecutivosComercialesLoading={ejecutivosComercialesLoading}
               ejecutivosComercialesOptions={ejecutivosComercialesOptions}
+              errors={fieldErrors}
             />
           </div>
         )}
@@ -1934,6 +2122,7 @@ export default function CreateSiniestroWizard({
                 onCreateCausal={() => setCreateCausalModalOpen(true)}
                 onCreatePlaca={() => setVehicularUnidadesModalOpen(true)}
                 polizaId={polizaIdNumber}
+                errors={fieldErrors}
               />
             )}
             {!isTransportes && (
@@ -1956,6 +2145,7 @@ export default function CreateSiniestroWizard({
                 onCreateCausal={() => setCreateCausalModalOpen(true)}
                 onCreatePlaca= {() => setVehicularUnidadesModalOpen(true)}
                 polizaId={polizaIdNumber}
+                errors={fieldErrors}
               />
             )}
 
@@ -1966,6 +2156,7 @@ export default function CreateSiniestroWizard({
                 </h3>
                 <p className="text-sm text-slate-500">
                   Complete la información de conductor, copiloto, lesionados y terceros vinculados al siniestro.
+                  Si carga datos de una persona, el nombre y el documento son obligatorios.
                 </p>
               </div>
               <PersonaTabs
@@ -1975,6 +2166,8 @@ export default function CreateSiniestroWizard({
                 onPersonaRemove={handlePersonaRemove}
                 companiasOptions={companias}
                 companiasLoading={companiasLoading}
+                errors={fieldErrors}
+                focusTarget={focusTarget}
               />
             </section>
 
@@ -1986,6 +2179,7 @@ export default function CreateSiniestroWizard({
                 talleresLoading={talleresLoading}
                 tallerOptions={tallerOptions}
                 setCreateTallerModalOpen={setCreateTallerModalOpen}
+                errors={fieldErrors}
               />
             )}
 
@@ -1995,17 +2189,20 @@ export default function CreateSiniestroWizard({
               onDraftChange={setDocumentoListaDraft}
               onAdd={handleAddDocumentoLista}
               onEdit={handleEditDocumentoLista}
+              errors={fieldErrors}
             />
 
             <ObservacionesSection
               value={form.observaciones}
               onChange={handleChange}
+              errors={fieldErrors}
             />
 
             <DocumentosSiniestroSection
               documentos={documentos}
               onAdd={handleDocumentAdd}
               onRemove={handleDocumentRemove}
+              errors={fieldErrors}
             />
 
             <section>
@@ -2021,106 +2218,18 @@ export default function CreateSiniestroWizard({
                 error={movimientoError}
                 comercialesOptions={comercialesSiniestrosOptions}
                 comercialesLoading={comercialesSiniestrosLoading}
+                errors={fieldErrors}
               />
             </section>
 
             {!isTransportes && (
-              <section>
-                <h3 className="mb-4 text-lg font-semibold text-slate-700 dark:text-slate-100">
-                  Estado del siniestro
-                </h3>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">Estado del Siniestro</label>
-                    <select
-                      name="estadoSiniestroId"
-                      value={form.estadoSiniestroId}
-                      onChange={handleChange}
-                      className="form-select mt-1 w-full"
-                      disabled={estadosLoading && !estadoOptionsNormalized.length}
-                    >
-                      <option value="">
-                        {estadosLoading ? "Cargando estados..." : "Seleccione un estado"}
-                      </option>
-                      {estadoOptionsNormalized.map((estado) => (
-                        <option key={estado.id} value={estado.id}>
-                          {estado.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">Fecha</label>
-                    <input
-                      type="date"
-                      name="fechaDatosTramite"
-                      value={form.fechaDatosTramite || ""}
-                      onChange={handleChange}
-                      className="form-input mt-1 w-full"
-                    />
-                  </div>
-                  {/* <div>
-                    <label className="block text-sm font-medium text-slate-600">Situación</label>
-                    <select
-                      name="situacionEventoId"
-                      value={form.situacionEventoId}
-                      onChange={handleChange}
-                      className="form-select mt-1 w-full"
-                      disabled={situacionesLoading && !situacionOptions.length}
-                    >
-                      <option value="">
-                        {situacionesLoading ? "Cargando situaciones..." : "Seleccione una situación"}
-                      </option>
-                      {situacionOptions.map((option) => (
-                        <option key={option.id} value={option.id}>
-                          {option.nombre}
-                        </option>
-                      ))}
-                    </select>
-                  </div> */}
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">Importe del siniestro</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      name="importeSiniestro"
-                      value={form.importeSiniestro}
-                      onChange={handleChange}
-                      className="form-input mt-1 w-full"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">Deducible aplicado</label>
-                    <input
-                      type="text"
-                      name="deducibleDescripcion"
-                      value={form.deducibleDescripcion}
-                      onChange={handleChange}
-                      className="form-input mt-1 w-full"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">Beneficiario</label>
-                    <input
-                      type="text"
-                      name="beneficiario"
-                      value={form.beneficiario || ""}
-                      onChange={handleChange}
-                      className="form-input mt-1 w-full"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-600">Fecha de pago de indemnización</label>
-                    <input
-                      type="date"
-                      name="fechaPagoIndemnizacion"
-                      value={form.fechaPagoIndemnizacion || ""}
-                      onChange={handleChange}
-                      className="form-input mt-1 w-full"
-                    />
-                  </div>
-                </div>
-              </section>
+              <EstadoSiniestroSection
+                form={form}
+                handleChange={handleChange}
+                estadosLoading={estadosLoading}
+                estadoOptionsNormalized={estadoOptionsNormalized}
+                errors={fieldErrors}
+              />
             )}
           </div>
         )}

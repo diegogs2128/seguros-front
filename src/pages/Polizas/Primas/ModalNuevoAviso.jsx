@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ApiService from "../../../services/api";
 
-export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
+export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave, emailContext }) {
   const [form, setForm] = useState({
     avisoCobranza: "",
     idTipo: "",
@@ -32,7 +32,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
     if (open) {
       cargarDataInicial();
       setForm({
-        avisoCobranza: "",
+        avisoCobranza: emailContext?.subject || "",
         idTipo: "",
         idMoneda: "",
         numeroDocumento: "",
@@ -46,7 +46,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
         sumaAsegurada: "",
         idFormaPago: "",
         numeroConvenio: "",
-        motivo: "",
+        motivo: emailContext?.subject || "",
         porcentajeComision: "",
         comision: "",
         fechaSolicitud: "",
@@ -158,6 +158,7 @@ export default function ModalNuevoAviso({ open, idPoliza, onClose, onSave }) {
         FechaSolicitud: form.fechaSolicitud || null,
         FechaEntrega: form.fechaEntrega || null,
         FechaVencimiento: form.fechaVencimiento || null,
+        GraphMessageId: emailContext?.id || null,
       };
       await ApiService.post("/PolizaPrima/Crear", data);
       onSave();

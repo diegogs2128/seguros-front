@@ -12,10 +12,13 @@ import {
   TrashIcon,
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import Swal from "sweetalert2";
 export default function PolizaList() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const emailContext = location.state?.emailContext;
+
   const [polizas, setPolizas] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -118,11 +121,21 @@ export default function PolizaList() {
   };
 
   const handlePrimas = (poliza) => {
-    navigate(`/polizas/${poliza.id}/primas`);
+    navigate(`/polizas/${poliza.id}/primas`, { state: { emailContext } });
   };
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-lg">
+      {emailContext && (
+        <div className="mb-4 bg-violet-100 border-l-4 border-violet-500 p-4 rounded-md">
+          <p className="text-sm text-violet-700 font-semibold">
+            Gestionando correo: <span className="font-normal">{emailContext.subject || "(Sin asunto)"}</span>
+          </p>
+          <p className="text-xs text-violet-600 mt-1">
+            Seleccione la póliza correspondiente haciendo clic en el icono de Primas (💲) para registrar el movimiento.
+          </p>
+        </div>
+      )}
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold">Pólizas</h1>
         <button
